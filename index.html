@@ -1438,5 +1438,98 @@ upd = function() {
   syncChatTop(false);
 };
 </script>
+<script>
+(function() {
+  const SB_URL = 'https://supabase.co';
+  const SB_KEY = 'sb_publishable_ZiC0CKHb4Hig-jxNmTL7xA_Xn9W3V1W';
+  let topTimer = null;
+
+  function getLeague(bal) {
+    if (bal >= 20000000) return 'XIII • Создатель';
+    if (bal >= 10000000) return 'XII • Миф';
+    if (bal >= 5000000) return 'XI • Легенда';
+    if (bal >= 3000000) return 'X • Император';
+    if (bal >= 1000000) return 'IX • Титан';
+    if (bal >= 500000) return 'VIII • Лорд';
+    if (bal >= 350000) return 'VII • Барон';
+    if (bal >= 250000) return 'VI • Магнат';
+    if (bal >= 100000) return 'V • Элита';
+    if (bal >= 50000) return 'IV • Мастер';
+    if (bal >= 25000) return 'III • Охотник';
+    if (bal >= 10000) return 'II • Искатель';
+    if (bal >= 5000) return 'I • Старт';
+    return 'Новичок';
+  }
+
+  async function syncSupabaseTop(openWindow, silent) {
+    const modal = document.getElementById('topModal');
+    const box = document.getElementById('topListBox');
+    if (!modal || !box) return;
+
+    const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    const uid = u?.id ? 'tg_' + u.id : ('guest_' + (st.nick || 'anon').replace(/\s+/g, '_'));
+    const nm = st.nick || (u?.username ? '@' + u.username : (u?.first_name || 'Игрок'));
+
+    if (openWindow && !silent) {
+      modal.classList.add('open');
+      box.innerHTML = '<div style="text-align:center;padding:20px;color:#7dd3fc">⏳ Загрузка игроков чата...</div>';
+    }
+
+    const headers = {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json'
+    };
+
+    try {
+      await fetch(`${SB_URL}/rest/v1/players?on_conflict=id`, {
+        method: 'POST',
+        headers: { ...headers, 'Prefer': 'resolution=merge-duplicates' },
+        body: JSON.stringify({ id: uid, name: nm, bal: Math.floor(st.bal) })
+      });
+    } catch (e) {}
+
+    if (openWindow && modal.classList.contains('open')) {
+      try {
+        const r = await fetch(`${SB_URL}/rest/v1/players?select=id,name,bal&order=bal.desc&limit=50`, { headers });
+        const list = await r.json();
+        const medals = ['🥇', '🥈', '🥉'];
+        box.innerHTML = Array.isArray(list) && list.length ? list.map((p, i) => {
+          const m = medals[i] || `<span style="color:#64748b">#${i + 1}</span>`;
+          const isMe = (p.id === uid);
+          return `<div class="row" style="padding:9px 12px;border-color:${isMe ? '#38bdf8' : (i < 3 ? '#fbbf24' : 'rgba(255,255,255,0.1)')}">
+            <div style="display:flex;align-items:center;gap:8px;overflow:hidden">
+              <b style="font-size:15px;min-width:24px">${m}</b>
+              <div style="overflow:hidden">
+                <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name} ${isMe ? '(Вы)' : ''}</div>
+                <div style="font-size:10px;color:#94a3b8">${getLeague(p.bal)}</div>
+              </div>
+            </div>
+            <b style="color:#38bdf8;font-size:13px;white-space:nowrap">${kf(p.bal)} 💎</b>
+          </div>`;
+        }).join('') : '<div style="text-align:center;padding:16px">Пока пусто!</div>';
+      } catch (e) {
+        box.innerHTML = '<div style="text-align:center;color:#f87171">Ошибка загрузки базы</div>';
+      }
+    }
+  }
+
+  window.openTop = function() {
+    syncSupabaseTop(true, false);
+    clearInterval(topTimer);
+    topTimer = setInterval(() => {
+      if (document.getElementById('topModal')?.classList.contains('open')) syncSupabaseTop(true, true);
+      else clearInterval(topTimer);
+    }, 5000);
+  };
+
+  setTimeout(() => syncSupabaseTop(false, true), 1200);
+  const prevUpd = window.upd;
+  window.upd = function() {
+    if (typeof prevUpd === 'function') prevUpd();
+    syncSupabaseTop(false, true);
+  };
+})();
+</script>
 
 
