@@ -1424,3 +1424,24 @@ window.openTop = async function() {
   window.openTop = runOfficialTop;
 })();
 </script>
+<script>
+(function(){
+  const admBox = document.querySelector('#admModal .mbox');
+  if (!admBox || document.getElementById('extraPromoBtns')) return;
+
+  const extra = document.createElement('div');
+  extra.id = 'extraPromoBtns';
+  extra.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px';
+  extra.innerHTML = `
+    <button class="btn btn-acc" style="padding:7px 4px;font-size:11px" onclick="genCode('G',2500)">+2.5K 💎</button>
+    <button class="btn btn-acc" style="padding:7px 4px;font-size:11px" onclick="genCode('G',5000)">+5K 💎</button>
+    <button class="btn" style="background:#f472b6;color:#fff;padding:7px 4px;font-size:11px" onclick="genCode('T',1)">+1 🎟</button>
+    <button class="btn" style="background:#f472b6;color:#fff;padding:7px 4px;font-size:11px" onclick="genCode('T',10)">+10 🎟</button>
+  `;
+
+  const genOut = document.getElementById('genOut');
+  if (genOut && genOut.parentNode) {
+    genOut.parentNode.insertBefore(extra, genOut);
+  }
+})();
+</script>
