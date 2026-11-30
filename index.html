@@ -1111,3 +1111,34 @@ function switchTabSafe(id, btn) {
   if (id === 'games' && typeof renderGames === 'function') renderGames();
 }
 </script>
+<script>
+(function(){
+  // 1. Возвращаем заголовок "1 Сезон" в верхнюю панель, если его нет
+  const top = document.querySelector('.top');
+  if (top && !document.getElementById('s1Badge')) {
+    const b = document.createElement('div');
+    b.id = 's1Badge';
+    b.style.cssText = 'width:100%;text-align:center;font-size:11px;font-weight:900;color:#7dd3fc;letter-spacing:1px;margin-bottom:4px';
+    b.innerText = '❄️ CRYSTAL DROP • 1 СЕЗОН ❄️';
+    top.prepend(b);
+  }
+
+  // 2. Принудительно показываем Главную вкладку и скрываем лишние
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.remove('act');
+    t.style.display = 'none';
+  });
+  const home = document.getElementById('t-home');
+  if (home) {
+    home.classList.add('act');
+    home.style.display = 'flex';
+  }
+
+  // 3. Делаем нижнее меню видимым и кликабельным
+  const nav = document.getElementById('superNav') || document.querySelector('.nav');
+  if (nav) {
+    nav.style.display = 'flex';
+    nav.style.zIndex = '999999';
+  }
+})();
+</script>
