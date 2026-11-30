@@ -968,3 +968,20 @@ function spinCsCaseFinal() {
   }, 4750);
 }
 </script>
+<script>
+(function(){
+  if (!document.getElementById('t-games')) {
+    const gDiv = document.createElement('div');
+    gDiv.className = 'tab';
+    gDiv.id = 't-games';
+    const tasksTab = document.getElementById('t-tasks');
+    if (tasksTab && tasksTab.parentNode) {
+      tasksTab.parentNode.insertBefore(gDiv, tasksTab.nextSibling);
+    } else {
+      document.body.appendChild(gDiv);
+    }
+  }
+  const nav = document.querySelector('.nav');
+  if (nav) nav.style.display = 'flex';
+})();
+</script>
