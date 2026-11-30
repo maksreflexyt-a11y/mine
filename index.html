@@ -1169,3 +1169,23 @@ function switchTabSafe(id, btn) {
   }
 })();
 </script>
+<div id="splashScreen" style="position:fixed;inset:0;background:radial-gradient(circle at top,#0c2d48 0%,#03070d 85%);z-index:1000000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
+  <div style="padding:5px 14px;background:rgba(56,189,248,0.18);border:1px solid #38bdf8;border-radius:16px;font-size:12px;font-weight:900;color:#7dd3fc;letter-spacing:1.2px;margin-bottom:14px">❄️ ОФИЦИАЛЬНЫЙ ЗАПУСК ❄️</div>
+  <div style="font-size:74px;margin-bottom:10px;filter:drop-shadow(0 0 28px rgba(56,189,248,0.7))">💎</div>
+  <h1 style="font-size:28px;font-weight:900;margin-bottom:8px;letter-spacing:0.5px">CRYSTAL DROP</h1>
+  <div style="font-size:16px;font-weight:800;color:#fde047;margin-bottom:14px">1-Й СЕЗОН • ЗИМНИЙ ДРОП</div>
+  <p style="font-size:13px;color:#cbd5e1;max-width:300px;line-height:1.5;margin-bottom:26px">Лови падающие кристаллы, открывай 3D-кейсы с подарками Telegram и дойди до топ-лиги к <b>12 декабря</b>!</p>
+  <button onclick="enterSeasonOne()" style="width:100%;max-width:280px;padding:16px 24px;border-radius:18px;border:none;background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 8px 30px rgba(56,189,248,0.5)">▶️ Играть • 1 Сезон</button>
+</div>
+
+<script>
+function enterSeasonOne() {
+  if (typeof sfx === 'function') sfx('win');
+  const sp = document.getElementById('splashScreen');
+  if (sp) {
+    sp.style.transition = 'opacity 0.3s ease';
+    sp.style.opacity = '0';
+    setTimeout(() => sp.remove(), 300);
+  }
+}
+</script>
