@@ -1251,3 +1251,60 @@ window.openTop = async function() {
   }
 };
 </script>
+<script>
+(function(){
+  const URL = 'https://supabase.co';
+  const KEY = 'sb_publishable_ZiC0CKHb4Hig-jxNmTL7xA_Xn9W3V1W';
+  const HDR = { 'apikey': KEY, 'Content-Type': 'application/json' };
+
+  async function showRealTop() {
+    let modal = document.getElementById('liveTopModal') || document.getElementById('topModal');
+    let box = document.getElementById('liveTopList') || document.getElementById('topListBox');
+    if (!modal || !box) return;
+
+    modal.style.display = 'flex';
+    modal.classList.add('open');
+    box.innerHTML = '<div style="text-align:center;padding:20px;color:#7dd3fc">⏳ Загрузка игроков...</div>';
+
+    const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    const myId = u?.id ? 'tg_' + u.id : ('g_' + ((typeof st !== 'undefined' && st.nick) ? st.nick : 'player').replace(/\s+/g, '_'));
+    const myName = (typeof st !== 'undefined' && st.nick) ? st.nick : (u?.username ? '@' + u.username : (u?.first_name || 'Игрок'));
+    const myBal = typeof st !== 'undefined' ? Math.floor(st.bal || 0) : 0;
+
+    try {
+      await fetch(`${URL}/rest/v1/players?on_conflict=id`, {
+        method: 'POST',
+        headers: { ...HDR, 'Prefer': 'resolution=merge-duplicates' },
+        body: JSON.stringify({ id: myId, name: myName, bal: myBal })
+      });
+
+      const r = await fetch(`${URL}/rest/v1/players?select=id,name,bal&order=bal.desc&limit=50`, { headers: HDR });
+      const list = await r.json();
+
+      if (!Array.isArray(list)) {
+        box.innerHTML = `<div style="text-align:center;color:#f87171;font-size:12px">Ответ сервера: ${JSON.stringify(list)}</div>`;
+        return;
+      }
+
+      const medals = ['🥇', '🥈', '🥉'];
+      const fmt = n => n >= 1e6 ? +(n / 1e6).toFixed(2) + ' M' : (n >= 1e3 ? +(n / 1e3).toFixed(2) + ' K' : n);
+
+      box.innerHTML = list.length ? list.map((p, i) => {
+        const m = medals[i] || `<span style="color:#64748b">#${i + 1}</span>`;
+        const isMe = p.id === myId;
+        return `<div style="background:rgba(255,255,255,0.06);border:1px solid ${isMe ? '#38bdf8' : 'rgba(255,255,255,0.1)'};border-radius:14px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center">
+          <b>${m} ${p.name} ${isMe ? '(Вы)' : ''}</b>
+          <b style="color:#38bdf8">${fmt(p.bal)} 💎</b>
+        </div>`;
+      }).join('') : '<div style="text-align:center;padding:16px">Пока пусто!</div>';
+    } catch (e) {
+      box.innerHTML = `<div style="text-align:center;color:#f87171;font-size:12px">Ошибка: ${e.message}</div>`;
+    }
+  }
+
+  document.querySelectorAll('.top .pill').forEach(pill => {
+    if (pill.innerText.includes('Топ')) pill.onclick = showRealTop;
+  });
+  window.openTop = showRealTop;
+})();
+</script>
