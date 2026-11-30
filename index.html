@@ -225,13 +225,13 @@ function applyTh() {
 function nextTheme() { st.th = (st.th + 1) % THEMES.length; save(); applyTh(); }
 
 const TRACKS = [
-  { name: 'Выкл', notes: [] },
-  { name: 'Jingle Bells 🔔', notes: },
-  { name: 'Ёлочка 🎄', notes: },
-  { name: 'Щедрик ✨', notes: },
-  { name: 'Merry Xmas 🎅', notes: },
-  { name: 'Тихая ночь ❄️', notes: },
-  { name: 'Зимний Синт 🌌', notes: }
+  { name: 'Выкл', notes: '' },
+  { name: 'Jingle Bells 🔔', notes: '659,659,659,0,659,659,659,0,659,784,523,587,659' },
+  { name: 'Ёлочка 🎄', notes: '392,659,659,587,659,523,392,392,392,659,659,698,880,784' },
+  { name: 'Щедрик ✨', notes: '659,587,659,523,659,587,659,523,659,587,659,523' },
+  { name: 'Merry Xmas 🎅', notes: '392,523,523,587,523,494,440,440,440,587,587,659,587,523,494,392' },
+  { name: 'Тихая ночь ❄️', notes: '392,440,392,330,0,392,440,392,330,0,587,587,494,0,523,523,392' },
+  { name: 'Зимний Синт 🌌', notes: '261,329,392,523,493,392,329,293,349,440,587,523,440,349' }
 ];
 let curTr = 0, trInt = null, trStep = 0;
 function toggleMusic() {
@@ -239,9 +239,10 @@ function toggleMusic() {
   const tr = TRACKS[curTr];
   document.getElementById('musicPill').innerText = '🎵 ' + tr.name;
   clearInterval(trInt); trStep = 0;
-  if (!tr.notes.length) return;
+  if (!tr.notes) return;
+  const seq = tr.notes.split(',').map(Number);
   trInt = setInterval(() => {
-    const f = tr.notes[trStep++ % tr.notes.length];
+    const f = seq[trStep++ % seq.length];
     if (!f) return;
     try {
       if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -455,6 +456,142 @@ function clickSap(idx) {
 function takeSap() {
   if (!sapAct || sapBank <= 0) return;
   sapAct = false; st.bal += sapBank; sfx('win'); save(); upd(); toast(`💰 Забрано +${sapBank} 💎!`); setTimeout(renderGames, 1200);
+}
+const STAR_CASES = [
+  {
+    id: 'free', name: '🎁 Бесплатный Кейс', price: 0, desc: '1 бесплатный прокрут • 50–200 💎, 🎟 или Мишка 15 ⭐️',
+    items: [
+      { ico: '💎', n: '50 💎', w: 35, r: 'rar-blue', t: 'gem', v: 50 },
+      { ico: '💎', n: '100 💎', w: 25, r: 'rar-blue', t: 'gem', v: 100 },
+      { ico: '🎟', n: '+1 Билет', w: 18, r: 'rar-purp', t: 'tk', v: 1 },
+      { ico: '💎', n: '200 💎', w: 11, r: 'rar-purp', t: 'gem', v: 200 },
+      { ico: '🎟', n: '+2 Билета', w: 7, r: 'rar-pink', t: 'tk', v: 2 },
+      { ico: '🧸', n: 'Мишка 15 ⭐️', w: 3, r: 'rar-red', t: 'gift', v: 'Подарок Мишка (15 ⭐️)' },
+      { ico: '❤️', n: 'Сердце 15 ⭐️', w: 1, r: 'rar-gold', t: 'gift', v: 'Подарок Сердечко (15 ⭐️)' }
+    ]
+  },
+  {
+    id: 'c25', name: '⭐️ Серебряный Кейс (25 ⭐️)', price: 25, desc: 'Мишка/Сердце 15 ⭐️, Подарок 25 ⭐️, 50 ⭐️, Кубок 100 ⭐️',
+    items: [
+      { ico: '💎', n: '250 💎', w: 30, r: 'rar-blue', t: 'gem', v: 250 },
+      { ico: '🎟', n: '+3 Билета', w: 24, r: 'rar-blue', t: 'tk', v: 3 },
+      { ico: '🧸', n: 'Мишка 15 ⭐️', w: 16, r: 'rar-purp', t: 'gift', v: 'Подарок Мишка (15 ⭐️)' },
+      { ico: '❤️', n: 'Сердце 15 ⭐️', w: 12, r: 'rar-purp', t: 'gift', v: 'Подарок Сердечко (15 ⭐️)' },
+      { ico: '🎁', n: 'Подарок 25 ⭐️', w: 9, r: 'rar-pink', t: 'gift', v: 'Подарок Telegram (25 ⭐️)' },
+      { ico: '🌹', n: 'Роза 25 ⭐️', w: 5, r: 'rar-pink', t: 'gift', v: 'Подарок Роза (25 ⭐️)' },
+      { ico: '⭐️', n: '50 Звёзд ⭐️', w: 3, r: 'rar-red', t: 'gift', v: '50 Звёзд Telegram ⭐️' },
+      { ico: '🏆', n: 'Кубок 100 ⭐️', w: 1, r: 'rar-gold', t: 'gift', v: 'Подарок Кубок (100 ⭐️)' }
+    ]
+  },
+  {
+    id: 'c50', name: '🔮 Эпический Кейс (50 ⭐️)', price: 50, desc: 'Подарки 25–50 ⭐️, 100–150 ⭐️, Бриллиант или +6 🎟',
+    items: [
+      { ico: '🎟', n: '+6 Билетов', w: 28, r: 'rar-blue', t: 'tk', v: 6 },
+      { ico: '💎', n: '750 💎', w: 24, r: 'rar-blue', t: 'gem', v: 750 },
+      { ico: '🎁', n: 'Подарок 25 ⭐️', w: 18, r: 'rar-purp', t: 'gift', v: 'Подарок Telegram (25 ⭐️)' },
+      { ico: '🚀', n: 'Ракета 50 ⭐️', w: 12, r: 'rar-pink', t: 'gift', v: 'Подарок Ракета (50 ⭐️)' },
+      { ico: '🎂', n: 'Торт 50 ⭐️', w: 9, r: 'rar-pink', t: 'gift', v: 'Подарок Торт (50 ⭐️)' },
+      { ico: '⭐️', n: '100 Звёзд ⭐️', w: 5, r: 'rar-red', t: 'gift', v: '100 Звёзд Telegram ⭐️' },
+      { ico: '💎', n: 'Бриллиант 100 ⭐️', w: 3, r: 'rar-red', t: 'gift', v: 'Подарок Бриллиант (100 ⭐️)' },
+      { ico: '⭐️', n: '150 Звёзд ⭐️', w: 1, r: 'rar-gold', t: 'gift', v: '150 Звёзд Telegram ⭐️' }
+    ]
+  },
+  {
+    id: 'c100', name: '👑 Легендарный Кейс (100 ⭐️)', price: 100, desc: 'Ракета/Торт 50 ⭐️, Кубок/Кольцо 100 ⭐️, 250 ⭐️ или NFT 👑!',
+    items: [
+      { ico: '💎', n: '2.5 K 💎 + 12 🎟', w: 28, r: 'rar-purp', t: 'combo', v: 2500 },
+      { ico: '🚀', n: 'Ракета 50 ⭐️', w: 22, r: 'rar-purp', t: 'gift', v: 'Подарок Ракета (50 ⭐️)' },
+      { ico: '🎂', n: 'Торт 50 ⭐️', w: 18, r: 'rar-pink', t: 'gift', v: 'Подарок Торт (50 ⭐️)' },
+      { ico: '🏆', n: 'Кубок 100 ⭐️', w: 12, r: 'rar-pink', t: 'gift', v: 'Подарок Кубок (100 ⭐️)' },
+      { ico: '💍', n: 'Кольцо 100 ⭐️', w: 9, r: 'rar-red', t: 'gift', v: 'Подарок Кольцо (100 ⭐️)' },
+      { ico: '⭐️', n: '150 Звёзд ⭐️', w: 6, r: 'rar-red', t: 'gift', v: '150 Звёзд Telegram ⭐️' },
+      { ico: '⭐️', n: '250 Звёзд ⭐️', w: 3, r: 'rar-gold', t: 'gift', v: '250 Звёзд Telegram ⭐️' },
+      { ico: '👑', n: 'NFT ПОДАРОК TG', w: 2, r: 'rar-gold', t: 'gift', v: 'Редкий NFT-подарок Telegram 👑' }
+    ]
+  }
+];
+
+function renderCasesBox() {
+  const wrap = document.getElementById('casesWrap');
+  if (!wrap) return;
+  wrap.innerHTML = `<div class="game-box" style="border-color:#fbbf24;margin-top:10px"><h3 style="font-size:16px;color:#fde047">⭐️ Звёздные Кейсы (CS:GO Рулетка)</h3>` +
+    STAR_CASES.map(c => {
+      const dis = (c.price === 0 && st.freeCase) ? 'disabled' : '';
+      const bTxt = c.price === 0 ? (st.freeCase ? 'Открыто ✅' : 'Бесплатно 🎁') : `${c.price} ⭐️`;
+      return `<div class="case-card"><div><b style="font-size:13px">${c.name}</b><div style="font-size:10px;color:#94a3b8;margin-top:2px">${c.desc}</div></div><button class="btn ${c.price > 0 ? 'btn-acc' : ''}" ${dis} onclick="openCaseBox('${c.id}')">${bTxt}</button></div>`;
+    }).join('') + `</div>`;
+}
+
+let actCase = null, caseSpin = false;
+function pickW(items) {
+  const tot = items.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * tot;
+  for (const it of items) { if (r < it.w) return it; r -= it.w; }
+  return items;
+}
+
+function openCaseBox(id) {
+  const c = STAR_CASES.find(x => x.id === id);
+  if (!c || (c.price === 0 && st.freeCase)) return;
+  if (c.price > 0) {
+    const code = prompt(`⭐️ Кейс «${c.name}» стоит ${c.price} ⭐️.\n\nВведи код от @maksyuga или нажми «Отмена», чтобы купить прокрут за ${c.price} ⭐️:`);
+    if (code === null) {
+      const url = `https://t.me{encodeURIComponent('Привет, @maksyuga! Хочу купить открытие кейса: ' + c.name)}`;
+      if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url);
+      else window.open(url, '_blank');
+      return;
+    }
+    const clean = code.trim().toUpperCase();
+    if (!clean.startsWith(`CASE-${c.price}-`) || (st.usedCases || []).includes(clean)) { toast('❌ Неверный код кейса!'); return; }
+    st.usedCases = st.usedCases || []; st.usedCases.push(clean); save();
+  }
+  actCase = c;
+  document.getElementById('caseTitle').innerText = c.name;
+  document.getElementById('casePrizeDesc').innerText = c.desc;
+  const strip = document.getElementById('csStrip');
+  strip.style.transition = 'none'; strip.style.transform = 'translateX(-43px)';
+  strip.innerHTML = Array.from({ length: 20 }, (_, i) => {
+    const it = c.items[i % c.items.length];
+    return `<div class="cs-item ${it.r}"><span>${it.ico}</span><b>${it.n}</b></div>`;
+  }).join('');
+  const btn = document.getElementById('caseSpinBtn'); btn.disabled = false; btn.onclick = spinCsCase;
+  document.getElementById('caseModal').classList.add('open');
+}
+
+function spinCsCase() {
+  if (!actCase || caseSpin) return;
+  if (actCase.price === 0) { if (st.freeCase) return; st.freeCase = true; save(); }
+  caseSpin = true; document.getElementById('caseSpinBtn').disabled = true;
+  const win = pickW(actCase.items), winIdx = 28, strip = document.getElementById('csStrip');
+  strip.style.transition = 'none'; strip.style.transform = 'translateX(-43px)';
+  strip.innerHTML = Array.from({ length: 36 }, (_, i) => {
+    const it = (i === winIdx) ? win : pickW(actCase.items);
+    return `<div class="cs-item ${it.r}" id="csC_${i}"><span>${it.ico}</span><b>${it.n}</b></div>`;
+  }).join('');
+  const targetX = -(winIdx * 92 + 43 + (Math.floor(Math.random() * 52) - 26));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    strip.style.transition = 'transform 4.6s cubic-bezier(0.12, 0.85, 0.18, 1)';
+    strip.style.transform = `translateX(${targetX}px)`;
+  }));
+  let lastS = 0; const stTs = performance.now();
+  (function tickLoop(now) {
+    if (!caseSpin) return;
+    const mat = new WebKitCSSMatrix(window.getComputedStyle(strip).transform);
+    const curS = Math.floor(Math.abs(mat.m41) / 92);
+    if (curS !== lastS) { lastS = curS; sfx('tick'); }
+    if (now - stTs < 4600) requestAnimationFrame(tickLoop);
+  })(stTs);
+
+  setTimeout(() => {
+    caseSpin = false;
+    const wc = document.getElementById('csC_' + winIdx); if (wc) wc.style.transform = 'scale(1.08)';
+    sfx('win');
+    if (win.t === 'gem') { st.bal += win.v; toast(`🎉 Выигрыш: ${win.n}!`); }
+    else if (win.t === 'tk') { st.tk += win.v; checkTickets(); toast(`🎉 Выигрыш: ${win.n}!`); }
+    else if (win.t === 'combo') { st.bal += win.v; st.tk += 12; checkTickets(); toast(`🎉 ДЖЕКПОТ: ${win.n}!`); }
+    else alert(`🎁 ПОЗДРАВЛЯЕМ! ТВОЙ ПРИЗ:\n\nПриз: ${win.v}\nЧек: #WIN-${Math.floor(1000 + Math.random() * 9000)}\nИгрок: ${st.nick || 'Игрок'}\n\nСделай скриншот и отправь @maksyuga в чат!`);
+    save(); upd(); renderGames();
+  }, 4750);
 }
 function doTask(id, rew, btn) {
   if (st.done.includes(id)) return;
