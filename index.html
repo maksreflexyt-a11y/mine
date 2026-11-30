@@ -1092,3 +1092,22 @@ function verifyUserReceipt() {
   }
 }
 </script>
+<div id="superNav" style="position:fixed;bottom:10px;left:10px;right:10px;max-width:390px;margin:0 auto;background:#0f141d;border:1.5px solid #38bdf8;border-radius:20px;display:flex;padding:5px;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,0.9)">
+  <button onclick="switchTabSafe('home',this)" style="flex:1;background:rgba(255,255,255,0.14);border:none;color:#fff;padding:6px 2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;gap:2px"><span style="font-size:17px">💎</span>Главная</button>
+  <button onclick="switchTabSafe('tasks',this)" style="flex:1;background:none;border:none;color:#94a3b8;padding:6px 2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;gap:2px"><span style="font-size:17px">📋</span>Задания</button>
+  <button onclick="switchTabSafe('games',this)" style="flex:1;background:none;border:none;color:#94a3b8;padding:6px 2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;gap:2px"><span style="font-size:17px">🎮</span>Игры</button>
+  <button onclick="switchTabSafe('air',this)" style="flex:1;background:none;border:none;color:#94a3b8;padding:6px 2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;gap:2px"><span style="font-size:17px">🪙</span>Airdrop</button>
+  <button onclick="switchTabSafe('s2',this)" style="flex:1;background:none;border:none;color:#94a3b8;padding:6px 2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;gap:2px"><span style="font-size:17px">❄️</span>2 Сезон</button>
+</div>
+
+<script>
+function switchTabSafe(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => { t.classList.remove('act'); t.style.display = 'none'; });
+  const target = document.getElementById('t-' + id);
+  if (target) { target.classList.add('act'); target.style.display = 'flex'; }
+  document.querySelectorAll('#superNav button').forEach(b => { b.style.background = 'none'; b.style.color = '#94a3b8'; });
+  if (btn) { btn.style.background = 'rgba(255,255,255,0.14)'; btn.style.color = '#fff'; }
+  if (id === 'air' && typeof renderAir === 'function') renderAir();
+  if (id === 'games' && typeof renderGames === 'function') renderGames();
+}
+</script>
