@@ -1142,3 +1142,30 @@ function switchTabSafe(id, btn) {
   }
 })();
 </script>
+<script>
+(function(){
+  // 1. Убираем лишнюю надпись из верхней шапки
+  const oldTopBadge = document.getElementById('s1Badge');
+  if (oldTopBadge) oldTopBadge.remove();
+
+  // 2. Добавляем плашку "1 СЕЗОН" прямо в главную карточку игры рядом с кнопкой Play
+  const dropCard = document.querySelector('.drop-card > div');
+  if (dropCard && !document.getElementById('cardS1Tag')) {
+    const tag = document.createElement('div');
+    tag.id = 'cardS1Tag';
+    tag.style.cssText = 'display:inline-block;background:rgba(56,189,248,0.2);border:1px solid #38bdf8;color:#7dd3fc;font-size:10px;font-weight:900;padding:2px 8px;border-radius:8px;margin-bottom:5px';
+    tag.innerText = '❄️ 1 СЕЗОН';
+    dropCard.prepend(tag);
+  }
+
+  // 3. Делаем плашку "Цель / Airdrop" под балансом полностью кликабельной
+  const lgBar = document.querySelector('.lg-bar');
+  if (lgBar) {
+    lgBar.onclick = function() {
+      const airNavBtn = document.querySelectorAll('#superNav button')[3] || document.getElementById('nAir');
+      if (typeof switchTabSafe === 'function') switchTabSafe('air', airNavBtn);
+      else if (typeof go === 'function') go('air', airNavBtn);
+    };
+  }
+})();
+</script>
