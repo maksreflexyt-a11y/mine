@@ -1308,3 +1308,119 @@ window.openTop = async function() {
   window.openTop = showRealTop;
 })();
 </script>
+<script src="https://jsdelivr.net"></script>
+<script>
+(function(){
+  const sb = window.supabase.createClient(
+    'https://yjgjyhhlmfdurtrkivbs.supabase.co',
+    'sb_publishable_ZiC0CKHb4Hig-jxNmTL7xA_Xn9W3V1W'
+  );
+
+  async function runOfficialTop() {
+    let modal = document.getElementById('liveTopModal') || document.getElementById('topModal');
+    let box = document.getElementById('liveTopList') || document.getElementById('topListBox');
+    if (!modal || !box) return;
+
+    modal.style.display = 'flex';
+    modal.classList.add('open');
+    box.innerHTML = '<div style="text-align:center;padding:20px;color:#7dd3fc">⏳ Синхронизация с базой...</div>';
+
+    const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    const myId = u?.id ? 'tg_' + u.id : ('g_' + ((typeof st !== 'undefined' && st.nick) ? st.nick : 'player').replace(/\s+/g, '_'));
+    const myName = (typeof st !== 'undefined' && st.nick) ? st.nick : (u?.username ? '@' + u.username : (u?.first_name || 'Игрок'));
+    const myBal = typeof st !== 'undefined' ? Math.floor(st.bal || 0) : 0;
+
+    // 1. Сохраняем или обновляем текущего игрока
+    const { error: upErr } = await sb.from('players').upsert({ id: myId, name: myName, bal: myBal });
+    if (upErr) {
+      box.innerHTML = `<div style="text-align:center;color:#f87171;font-size:12px">Ошибка записи: ${upErr.message}</div>`;
+      return;
+    }
+
+    // 2. Получаем весь список игроков по убыванию кристаллов
+    const { data: list, error: selErr } = await sb
+      .from('players')
+      .select('id, name, bal')
+      .order('bal', { ascending: false })
+      .limit(50);
+
+    if (selErr) {
+      box.innerHTML = `<div style="text-align:center;color:#f87171;font-size:12px">Ошибка чтения: ${selErr.message}</div>`;
+      return;
+    }
+
+    const medals = ['🥇', '🥈', '🥉'];
+    const fmt = n => n >= 1e6 ? +(n / 1e6).toFixed(2) + ' M' : (n >= 1e3 ? +(n / 1e3).toFixed(2) + ' K' : n);
+
+    box.innerHTML = (list && list.length) ? list.map((p, i) => {
+      const m = medals[i] || `<span style="color:#64748b">#${i + 1}</span>`;
+      const isMe = p.id === myId;
+      return `<div style="background:rgba(255,255,255,0.06);border:1px solid ${isMe ? '#38bdf8' : 'rgba(255,255,255,0.1)'};border-radius:14px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center">
+        <b>${m} ${p.name} ${isMe ? '(Вы)' : ''}</b>
+        <b style="color:#38bdf8">${fmt(p.bal)} 💎</b>
+      </div>`;
+    }).join('') : '<div style="text-align:center;padding:16px">Пока пусто!</div>';
+  }
+
+  // Также переводим генератор и проверку промокодов на официальный клиент Supabase
+  window.genCode = async function(kind, val) {
+    const uses = parseInt(document.getElementById('admUses')?.value || '1', 10);
+    const rnd = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const code = kind === 'C' ? `CASE-${val}-${rnd}` : `CD-${kind}${val}-${rnd}`;
+    if (kind === 'C') {
+      document.getElementById('genOut').innerHTML = `Ключ кейса (${val} ⭐️):<br><span style="font-size:15px;color:#fde047;user-select:all">${code}</span>`;
+      if (typeof toast === 'function') toast('Ключ кейса готов!');
+      return;
+    }
+    const { error } = await sb.from('promos').insert({ code, kind, val, uses_left: uses, used_by: [] });
+    if (error) {
+      document.getElementById('genOut').innerHTML = `<span style="color:#f87171">Ошибка: ${error.message}</span>`;
+    } else {
+      document.getElementById('genOut').innerHTML = `Код на ${uses} чел.:<br><span style="font-size:15px;color:#fde047;user-select:all">${code}</span>`;
+      if (typeof toast === 'function') toast('✅ Промокод сохранён!');
+    }
+  };
+
+  window.openPromo = async function() {
+    const raw = prompt('🎟 Введи промокод (или секретный код):');
+    if (!raw) return;
+    const code = raw.trim().toUpperCase();
+    if (code === 'MAKS2026') { document.getElementById('admModal')?.classList.add('open'); return; }
+    if (typeof st !== 'undefined' && (st.done || []).includes('p_' + code)) {
+      if (typeof toast === 'function') toast('❌ Ты уже вводил этот код!');
+      return;
+    }
+
+    const { data: rows, error } = await sb.from('promos').select('*').eq('code', code);
+    if (error || !rows || !rows.length) {
+      if (typeof toast === 'function') toast('❌ Неверный промокод!');
+      return;
+    }
+    const p = rows;
+    const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    const uid = u?.id ? 'tg_' + u.id : ('g_' + (st?.nick || 'anon'));
+    if ((p.used_by || []).includes(uid)) { if (typeof toast === 'function') toast('❌ Ты уже активировал этот код!'); return; }
+    if (p.uses_left <= 0) { if (typeof toast === 'function') toast('⏳ Лимит активаций исчерпан!'); return; }
+
+    await sb.from('promos').update({
+      uses_left: p.uses_left - 1,
+      used_by: [...(p.used_by || []), uid]
+    }).eq('code', code);
+
+    if (typeof st !== 'undefined') {
+      st.done = st.done || [];
+      st.done.push('p_' + code);
+      if (p.kind === 'G') { st.bal += p.val; if (typeof toast === 'function') toast(`🎉 Промокод: +${p.val} 💎!`); }
+      else if (p.kind === 'T') { st.tk += p.val; if (typeof checkTickets === 'function') checkTickets(); if (typeof toast === 'function') toast(`🎉 Промокод: +${p.val} 🎟!`); }
+      if (typeof sfx === 'function') sfx('win');
+      if (typeof save === 'function') save();
+      if (typeof upd === 'function') upd();
+    }
+  };
+
+  document.querySelectorAll('.top .pill').forEach(pill => {
+    if (pill.innerText.includes('Топ')) pill.onclick = runOfficialTop;
+  });
+  window.openTop = runOfficialTop;
+})();
+</script>
