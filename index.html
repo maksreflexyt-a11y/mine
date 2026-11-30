@@ -8,61 +8,92 @@
 <style>
 :root{--bg1:#0c2d48;--bg2:#03070d;--acc:#38bdf8;--glow:rgba(56,189,248,0.35)}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none}
-body{background:radial-gradient(circle at top,var(--bg1) 0%,var(--bg2) 80%);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 14px 86px;overflow-x:hidden;transition:background 0.4s}
-.top{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px}
-.pill{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);padding:6px 11px;border-radius:18px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;cursor:pointer}
-.tab{display:none;width:100%;max-width:400px;flex-direction:column;align-items:center;gap:11px}.tab.act{display:flex}
-.ava{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--acc),#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 0 28px var(--glow)}
-.bal{font-size:38px;font-weight:900;letter-spacing:-0.5px;display:flex;align-items:center;gap:8px}
-.lg-bar{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:10px 12px;cursor:pointer}
+body{background:radial-gradient(circle at top,var(--bg1) 0%,var(--bg2) 80%);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 14px 86px;overflow-x:hidden}
+body>*:not(.bg-scene):not(.snow):not(.arena):not(.modal):not(.nav):not(.toast){position:relative;z-index:2}
+.bg-scene{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.aurora{position:absolute;top:-15%;left:-20%;width:140%;height:55%;background:radial-gradient(ellipse at 50% 40%,var(--glow),transparent 70%);filter:blur(28px);animation:aur 9s ease-in-out infinite alternate}
+@keyframes aur{0%{transform:translateX(-6%) scale(1)}100%{transform:translateX(6%) scale(1.12)}}
+.bg-svg{position:absolute;bottom:0;left:0;width:100%;height:42vh;min-height:220px}
+.snow{position:fixed;top:-10px;color:rgba(255,255,255,0.45);pointer-events:none;z-index:1;animation:sFall linear infinite}
+@keyframes sFall{to{transform:translateY(105vh) rotate(360deg)}}
+.top{width:100%;max-width:400px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;margin-bottom:10px}
+.pill{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);padding:5px 10px;border-radius:16px;font-size:11px;font-weight:700;cursor:pointer}
+.tab{display:none;width:100%;max-width:400px;flex-direction:column;align-items:center;gap:10px}.tab.act{display:flex}
+.ava{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--acc),#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 0 28px var(--glow)}
+.frame-ice{box-shadow:0 0 25px #38bdf8,inset 0 0 12px #bae6fd!important;border:2.5px solid #7dd3fc!important}
+.frame-gold{box-shadow:0 0 28px #fbbf24,inset 0 0 12px #fef08a!important;border:2.5px solid #facc15!important}
+.frame-fire{box-shadow:0 0 28px #f43f5e,inset 0 0 12px #fda4af!important;border:2.5px solid #fb7185!important}
+.frame-king{box-shadow:0 0 32px #a855f7,inset 0 0 15px #e9d5ff!important;border:3px solid #c084fc!important}
+.bal{font-size:38px;font-weight:900;display:flex;align-items:center;gap:8px}
+.lg-bar{width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:10px 12px;cursor:pointer}
+.air-badge{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:900}
 .track{height:7px;background:rgba(0,0,0,0.5);border-radius:7px;overflow:hidden;margin-top:6px}
 .fill{height:100%;width:8%;background:linear-gradient(90deg,var(--acc),#a855f7);transition:width 0.3s}
-.drop-card{width:100%;background:linear-gradient(135deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02));border:1.5px solid var(--acc);border-radius:22px;padding:15px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 28px var(--glow)}
+.drop-card{width:100%;background:linear-gradient(135deg,rgba(255,255,255,0.1),rgba(255,255,255,0.03));border:1.5px solid var(--acc);border-radius:22px;padding:15px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 28px var(--glow)}
 .tk-pill{background:rgba(244,114,182,0.18);border:1px solid #f472b6;color:#f9a8d4;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
-.btn{background:#fff;color:#000;border:none;padding:10px 16px;border-radius:13px;font-size:12px;font-weight:800;cursor:pointer;transition:transform 0.08s}
-.btn:active{transform:scale(0.95)}.btn:disabled{background:#1f242d;color:#64748b}
+.btn{background:#fff;color:#000;border:none;padding:9px 15px;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer}.btn:disabled{background:#1f242d;color:#64748b}
 .btn-acc{background:linear-gradient(135deg,var(--acc),#6366f1);color:#fff}
-.farm-btn{width:100%;padding:14px;border-radius:16px;font-size:14px;font-weight:900;background:rgba(255,255,255,0.07);color:#fff;border:1px solid rgba(255,255,255,0.15);cursor:pointer}
-.farm-btn.ready{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#000;border:none;box-shadow:0 0 24px var(--glow)}
-.row{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.farm-btn{width:100%;padding:14px;border-radius:16px;font-size:14px;font-weight:900;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.16);cursor:pointer}
+.farm-btn.ready{background:linear-gradient(90deg,#38bdf8,#818cf8);color:#000;border:none}
+.row{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.game-box{width:100%;background:rgba(255,255,255,0.06);border:1.5px solid var(--acc);border-radius:20px;padding:14px;text-align:center}
+.sap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:220px;margin:10px auto}
+.sap-cell{aspect-ratio:1;background:rgba(56,189,248,0.14);border:1.5px solid var(--acc);border-radius:14px;font-size:26px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.case-card{background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px;margin-top:8px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cs-viewport{position:relative;width:100%;height:104px;background:#050a14;border:2px solid #fbbf24;border-radius:16px;overflow:hidden;margin:12px 0;box-shadow:inset 0 0 24px rgba(0,0,0,0.9)}
+.cs-needle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#facc15;transform:translateX(-50%);z-index:10;box-shadow:0 0 12px #facc15}
+.cs-strip{display:flex;align-items:center;height:100%;gap:6px;padding-left:50%;will-change:transform}
+.cs-item{min-width:86px;height:86px;border-radius:12px;background:rgba(255,255,255,0.06);border-bottom:4px solid #38bdf8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center;flex-shrink:0}
+.cs-item span{font-size:28px;margin-bottom:3px}.cs-item b{font-size:9px;line-height:1.15;color:#e2e8f0}
+.rar-blue{border-bottom-color:#38bdf8}.rar-purp{border-bottom-color:#a855f7}.rar-pink{border-bottom-color:#ec4899}.rar-red{border-bottom-color:#ef4444}.rar-gold{border-bottom-color:#fbbf24;box-shadow:0 0 15px rgba(251,191,36,0.35)}
 .arena{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,var(--bg1),#000);z-index:200;flex-direction:column;padding:14px}.arena.open{display:flex}
 .hud{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.65);border:1px solid var(--acc);border-radius:16px;padding:10px 16px;font-size:16px;font-weight:900}
 .field{flex:1;position:relative;overflow:hidden;margin-top:10px;border-radius:20px;touch-action:manipulation}
-.item{position:absolute;top:-45px;font-size:36px;cursor:pointer;padding:6px;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.8))}
-.nav{position:fixed;bottom:8px;left:10px;right:10px;max-width:390px;margin:0 auto;background:#0f141d;border:1px solid rgba(255,255,255,0.12);border-radius:20px;display:flex;padding:5px;z-index:80}
+.item{position:absolute;top:-45px;font-size:36px;cursor:pointer;padding:6px}
+.nav{position:fixed;bottom:8px;left:10px;right:10px;max-width:390px;margin:0 auto;background:#0f141d;border:1px solid rgba(255,255,255,0.14);border-radius:20px;display:flex;padding:5px;z-index:80}
 .nb{flex:1;background:none;border:none;color:#64748b;padding:6px 2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;gap:2px;cursor:pointer}
-.nb span{font-size:17px}.nb.act{background:rgba(255,255,255,0.1);color:#fff}
+.nb span{font-size:17px}.nb.act{background:rgba(255,255,255,0.12);color:#fff}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:220;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}
-.mbox{width:100%;max-width:350px;background:#111827;border:2px solid var(--acc);border-radius:22px;padding:16px;text-align:center}
+.mbox{width:100%;max-width:360px;background:#111827;border:2px solid var(--acc);border-radius:22px;padding:16px;text-align:center}
 @keyframes pop{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-65px) scale(1.3)}}
 .pop{position:fixed;font-size:22px;font-weight:900;pointer-events:none;z-index:260;animation:pop 0.6s forwards}
 .toast{position:fixed;top:14px;background:#38bdf8;color:#000;padding:7px 14px;border-radius:14px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:0.2s;z-index:300}.toast.show{opacity:1}
 </style>
 </head>
-  <body>
+<body>
 <div class="toast" id="toast"></div>
 
-<div id="splash" style="position:fixed;inset:0;background:radial-gradient(circle at top,#0c2d48,#03070d);z-index:350;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center">
-  <div style="font-size:68px;margin-bottom:8px;filter:drop-shadow(0 0 24px rgba(56,189,248,0.7))">💎</div>
-  <div style="padding:4px 14px;background:rgba(56,189,248,0.18);border:1px solid #38bdf8;border-radius:20px;font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:8px">🏆 1-Й СЕЗОН • @maksyuga</div>
-  <h1 style="font-size:28px;font-weight:900;margin-bottom:10px">CRYSTAL DROP</h1>
-  <p style="font-size:13px;color:#cbd5e1;max-width:290px;margin-bottom:20px">Лови падающие кристаллы, копи розовые билетики 🎟 без лимита, открывай лиги от <b>5 K</b> до <b>20 M</b> и забери тайный <b>Airdrop</b> сезона!</p>
-  <button class="btn btn-acc" style="padding:14px 42px;font-size:16px;border-radius:16px" onclick="document.getElementById('splash').remove()">🚀 ИГРАТЬ</button>
+<div class="bg-scene">
+  <div class="aurora"></div>
+  <svg class="bg-svg" viewBox="0 0 400 240" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.55"/><stop offset="100%" stop-color="#061224" stop-opacity="0.9"/></linearGradient>
+      <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f2942" stop-opacity="0.85"/><stop offset="100%" stop-color="#030811" stop-opacity="0.98"/></linearGradient>
+    </defs>
+    <polygon points="-20,240 75,85 180,240" fill="url(#m1)"/><polygon points="120,240 245,65 370,240" fill="url(#m1)"/><polygon points="270,240 365,105 440,240" fill="url(#m1)"/>
+    <path d="M0,175 Q110,145 210,178 T400,165 L400,240 L0,240 Z" fill="url(#m2)"/>
+    <g fill="#071526">
+      <polygon points="34,142 22,172 46,172"/><polygon points="34,156 18,190 50,190"/><polygon points="368,136 354,170 382,170"/><polygon points="368,152 350,192 386,192"/>
+    </g>
+    <polygon points="92,195 98,176 105,195 98,202" fill="#38bdf8" opacity="0.65"/><polygon points="295,192 302,172 309,192 302,200" fill="#38bdf8" opacity="0.65"/>
+  </svg>
 </div>
 
 <div class="top">
   <div class="pill" id="uPill" onclick="editNick()">💎 Игрок</div>
-  <div class="pill" onclick="nextTheme()">🎨 Фон: Зима ❄️</div>
+  <div class="pill" id="thPill" onclick="nextTheme()">🎨 Зима</div>
+  <div class="pill" id="musicPill" onclick="toggleMusic()">🎵 Выкл</div>
   <div class="pill" onclick="openTop()">🏆 Топ</div>
 </div>
 
 <div class="tab act" id="t-home">
-  <div class="ava">💎</div>
+  <div class="ava" id="avaBox" onclick="openStyleShop()">💎</div>
   <div class="bal"><span>💎</span><span id="balV">0</span></div>
 
   <div class="lg-bar" onclick="go('air',document.getElementById('nAir'))">
-    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800">
-      <span id="lgCur" style="color:#38bdf8">Старт (до 5 K)</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800">
+      <span id="lgCur" style="color:#38bdf8">Новичок</span>
+      <span class="air-badge">🪙 Airdrop</span>
       <span id="lgNext" style="color:#94a3b8">Цель: 5 K ></span>
     </div>
     <div class="track"><div class="fill" id="lgFill"></div></div>
@@ -72,41 +103,39 @@ body{background:radial-gradient(circle at top,var(--bg1) 0%,var(--bg2) 80%);colo
     <div style="text-align:left">
       <div style="font-size:17px;font-weight:900;margin-bottom:4px">Crystal Drop • 30с</div>
       <div class="tk-pill">🎟 <b id="tkV">3</b></div>
-      <div style="font-size:10px;color:#7dd3fc;margin-top:5px" id="tkTimer">+3 билета раз в 24ч (копятся!)</div>
+      <div style="font-size:10px;color:#7dd3fc;margin-top:5px">+3 розовых билета каждые 24 часа</div>
     </div>
     <button class="btn" id="playBtn" onclick="startDrop()">Play</button>
   </div>
 
-  <button class="farm-btn" id="farmBtn" onclick="handleFarm()">Start Farming (💎 +300)</button>
+  <button class="farm-btn" id="farmBtn" onclick="handleFarm()">Start Farming (💎 +57.6)</button>
 
   <div class="row">
-    <div style="text-align:left"><b>🎁 Ежедневный бонус (24ч)</b><div style="font-size:11px;color:#f472b6">+3 розовых билета 🎟 и +200 💎</div></div>
+    <div style="text-align:left"><b>🎁 Ежедневный бонус (24ч)</b><div style="font-size:11px;color:#f472b6">+1 розовый билет 🎟</div></div>
     <button class="btn" onclick="claimDaily()">Забрать</button>
   </div>
-</div>
 
-<div class="tab" id="t-tasks">
-  <h3 style="width:100%;font-size:16px">📋 Задания и Промокоды</h3>
-  <div class="row"><div><b>📢 Вступить в наш чат</b><div style="font-size:11px;color:#38bdf8">+100 💎</div></div><button class="btn" id="tsk1" onclick="doTask('chat',100,this)">Start</button></div>
-  <div class="row"><div><b>🔥 Поставить реакцию на закреп</b><div style="font-size:11px;color:#38bdf8">+50 💎</div></div><button class="btn" id="tsk2" onclick="doTask('react',50,this)">Start</button></div>
-  <div class="row"><div><b>👥 Пригласить друга</b><div style="font-size:11px;color:#38bdf8">+250 💎 и +1 🎟</div></div><button class="btn" onclick="inviteFr()">Invite</button></div>
-  <div class="row"><div><b>💬 Написать в чат «Я в Crystal Drop»</b><div style="font-size:11px;color:#38bdf8">+150 💎</div></div><button class="btn" id="tsk3" onclick="doTask('msg',150,this)">Start</button></div>
-  <div class="row" style="border-color:#f472b6"><div><b>🎟 Ввести промокод</b><div style="font-size:11px;color:#f9a8d4">Код на 💎 или билеты 🎟 от админа</div></div><button class="btn btn-acc" onclick="openPromo()">Ввести</button></div>
-</div>
-
-<div class="tab" id="t-games">
-  <div style="width:100%;background:rgba(255,255,255,0.05);border:1.5px dashed #38bdf8;border-radius:22px;padding:28px 16px;text-align:center;margin-top:10px">
-    <div style="font-size:54px;margin-bottom:8px">🎮🚧</div>
-    <h3 style="font-size:19px;margin-bottom:6px">Мини-игры • Скоро!</h3>
-    <p style="font-size:12px;color:#94a3b8;line-height:1.45">Раздел мини-игр и дуэлей на розовые билетики 🎟 уже в разработке от <b>@maksyuga</b>. Следи за новостями в закрепе чата!</p>
+  <div class="row">
+    <div style="text-align:left"><b>🎭 Аватарки и Рамки</b><div style="font-size:11px;color:#7dd3fc">Скины и неоновые рамки профиля</div></div>
+    <button class="btn" onclick="openStyleShop()">Открыть</button>
   </div>
 </div>
+<div class="tab" id="t-tasks">
+  <h3 style="width:100%;font-size:16px">📋 Задания и Промокоды</h3>
+  <div class="row"><div><b>📢 Вступить в наш чат</b><div style="font-size:11px;color:#38bdf8">+50 💎</div></div><button class="btn" id="tsk1" onclick="doTask('chat',50,this)">Start</button></div>
+  <div class="row"><div><b>🔥 Реакция на закреп</b><div style="font-size:11px;color:#38bdf8">+25 💎</div></div><button class="btn" id="tsk2" onclick="doTask('react',25,this)">Start</button></div>
+  <div class="row"><div><b>👥 Пригласить друга</b><div style="font-size:11px;color:#38bdf8">+50 💎 и +1 🎟</div></div><button class="btn" onclick="inviteFr()">Invite</button></div>
+  <div class="row"><div><b>💬 Написать «Я в Crystal Drop»</b><div style="font-size:11px;color:#38bdf8">+50 💎</div></div><button class="btn" id="tsk3" onclick="doTask('msg',50,this)">Start</button></div>
+  <div class="row" style="border-color:#f472b6"><div><b>🎟 Ввести промокод</b><div style="font-size:11px;color:#f9a8d4">Одноразовые коды на 💎, 🎟 и кейсы</div></div><button class="btn btn-acc" onclick="openPromo()">Ввести</button></div>
+</div>
+
+<div class="tab" id="t-games"></div>
 
 <div class="tab" id="t-air">
   <div style="width:100%;background:linear-gradient(135deg,#1e1b4b,#0f172a);border:1.5px solid #818cf8;border-radius:20px;padding:12px;text-align:center">
-    <div style="font-size:11px;color:#a5b4fc;font-weight:800">⏳ ДО РАЗДАЧИ AIRDROP (12 ДЕКАБРЯ):</div>
-    <div style="font-size:20px;font-weight:900;color:#fff;margin:3px 0" id="seasonTmr">15д 23ч 59м</div>
-    <p style="font-size:11px;color:#cbd5e1">Достигай лиг от <b>5 K</b> до <b>20 M</b>. Что скрыто внутри каждой лиги — тайна до финала! В конце сезона появится кнопка выдачи чека.</p>
+    <div style="font-size:11px;color:#a5b4fc;font-weight:800">⏳ ДО ОТКРЫТИЯ НАГРАД (12 ДЕКАБРЯ):</div>
+    <div style="font-size:20px;font-weight:900;color:#fff;margin:3px 0" id="seasonTmr">11д 23ч 59м</div>
+    <p style="font-size:11px;color:#cbd5e1">Достигай лиг от <b>5 K</b> до <b>20 M</b>. 12 декабря нажми на свою лигу, чтобы открыть награду и получить чек!</p>
   </div>
   <div id="airList" style="width:100%;display:flex;flex-direction:column;gap:7px"></div>
 </div>
@@ -116,40 +145,22 @@ body{background:radial-gradient(circle at top,var(--bg1) 0%,var(--bg2) 80%);colo
     <div style="font-size:56px;margin-bottom:8px">❄️🎄✨</div>
     <div style="display:inline-block;padding:4px 12px;background:rgba(56,189,248,0.2);border-radius:14px;font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:8px">СТАРТ ПОСЛЕ 12 ДЕКАБРЯ</div>
     <h2 style="font-size:22px;margin-bottom:8px">2-Й СЕЗОН • ЗИМНИЙ ИВЕНТ</h2>
-    <p style="font-size:12px;color:#e0f2fe;line-height:1.5;margin-bottom:12px">После завершения 1-го Сезона и выдачи всех Airdrop-наград стартует масштабное зимнее обновление: новые режимы, новогодние боксы, ускорители фарма и супер-призы от <b>@maksyuga</b>!</p>
-    <div style="font-size:11px;color:#7dd3fc;background:rgba(0,0,0,0.35);padding:8px;border-radius:12px">Успей набить максимальную лигу в 1-м Сезоне!</div>
+    <p style="font-size:12px;color:#e0f2fe;line-height:1.5">После раздачи Airdrop 1-го Сезона стартует большое зимнее обновление от <b>@maksyuga</b>!</p>
   </div>
 </div>
 
 <div class="arena" id="arena">
-  <div class="hud">
-    <span>⏱ <b id="tmV" style="color:#fff">30</b>s</span>
-    <span id="frzTag" style="color:#38bdf8;display:none">❄️ FREEZE!</span>
-    <span style="color:#38bdf8">💎 <b id="scV">0</b></span>
-  </div>
+  <div class="hud"><span>⏱ <b id="tmV">30</b>s</span><span id="frzTag" style="color:#38bdf8;display:none">❄️ FREEZE!</span><span style="color:#38bdf8">💎 <b id="scV">0</b></span></div>
   <div class="field" id="field"></div>
 </div>
 
-<div class="modal" id="admModal">
-  <div class="mbox">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <b style="color:#38bdf8">👑 Генератор промокодов (@maksyuga)</b>
-      <button class="btn" style="padding:4px 10px" onclick="document.getElementById('admModal').classList.remove('open')">✖</button>
-    </div>
-    <p style="font-size:11px;color:#94a3b8;margin-bottom:10px">Создай код, который начислит игроку кристаллы 💎 или билеты 🎟:</p>
-    <div style="display:flex;gap:6px;margin-bottom:8px">
-      <button class="btn btn-acc" style="flex:1" onclick="genPromo('gem',5000)">+5 K 💎</button>
-      <button class="btn btn-acc" style="flex:1" onclick="genPromo('gem',25000)">+25 K 💎</button>
-      <button class="btn btn-acc" style="flex:1" onclick="genPromo('gem',100000)">+100 K 💎</button>
-    </div>
-    <div style="display:flex;gap:6px;margin-bottom:10px">
-      <button class="btn" style="flex:1;background:#f472b6;color:#fff" onclick="genPromo('tk',3)">+3 🎟</button>
-      <button class="btn" style="flex:1;background:#f472b6;color:#fff" onclick="genPromo('tk',10)">+10 🎟</button>
-      <button class="btn" style="flex:1;background:#f472b6;color:#fff" onclick="genPromo('tk',25)">+25 🎟</button>
-    </div>
-    <div id="genOut" style="background:#03070d;border:1px solid #38bdf8;border-radius:12px;padding:10px;font-size:13px;font-weight:800;color:#7dd3fc;word-break:break-all">Нажми кнопку выше для создания кода</div>
-  </div>
-</div>
+<div class="modal" id="styleModal"><div class="mbox" style="max-height:80vh;overflow-y:auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="color:#38bdf8">🎭 Аватарки и Рамки</b><button class="btn" style="padding:4px 10px" onclick="document.getElementById('styleModal').classList.remove('open')">✖</button></div><div id="styleList" style="display:flex;flex-direction:column;gap:7px"></div></div></div>
+
+<div class="modal" id="caseModal"><div class="mbox" style="max-width:370px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b id="caseTitle" style="color:#fbbf24">🎁 Открытие кейса</b><button class="btn" style="padding:4px 10px" onclick="document.getElementById('caseModal').classList.remove('open')">✖</button></div><div class="cs-viewport"><div class="cs-needle"></div><div class="cs-strip" id="csStrip"></div></div><p id="casePrizeDesc" style="font-size:12px;color:#cbd5e1;margin-bottom:12px"></p><button class="btn btn-acc" id="caseSpinBtn" style="width:100%;padding:12px;font-size:14px">🎰 Открыть кейс</button></div></div>
+
+<div class="modal" id="topModal"><div class="mbox" style="max-height:80vh;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="color:#fbbf24">🏆 Топ игроков чата</b><button class="btn" style="padding:4px 10px" onclick="document.getElementById('topModal').classList.remove('open')">✖</button></div><div id="topListBox" style="overflow-y:auto;display:flex;flex-direction:column;gap:6px;text-align:left"></div></div></div>
+
+<div class="modal" id="admModal"><div class="mbox" style="max-height:85vh;overflow-y:auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#38bdf8">👑 Генератор (@maksyuga)</b><button class="btn" style="padding:4px 10px" onclick="document.getElementById('admModal').classList.remove('open')">✖</button></div><div style="font-size:11px;color:#94a3b8;margin-bottom:6px">Лимит активаций на 1 код: <select id="admUses" style="background:#03070d;color:#fff;border:1px solid #38bdf8;border-radius:6px;padding:2px 6px"><option value="1">1 чел.</option><option value="2">2 чел.</option><option value="3">3 чел.</option></select></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px"><button class="btn btn-acc" onclick="genCode('G',20)">+20 💎</button><button class="btn btn-acc" onclick="genCode('G',50)">+50 💎</button><button class="btn btn-acc" onclick="genCode('G',100)">+100 💎</button><button class="btn btn-acc" onclick="genCode('G',200)">+200 💎</button><button class="btn btn-acc" onclick="genCode('G',500)">+500 💎</button><button class="btn btn-acc" onclick="genCode('G',1000)">+1K 💎</button></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:6px"><button class="btn" style="background:#f472b6;color:#fff" onclick="genCode('T',3)">+3 🎟</button><button class="btn" style="background:#f472b6;color:#fff" onclick="genCode('T',6)">+6 🎟</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px"><button class="btn" style="background:#fbbf24;color:#000" onclick="genCode('C',25)">Кейс 25⭐️</button><button class="btn" style="background:#fbbf24;color:#000" onclick="genCode('C',50)">Кейс 50⭐️</button><button class="btn" style="background:#fbbf24;color:#000" onclick="genCode('C',100)">Кейс 100⭐️</button></div><div id="genOut" style="background:#03070d;border:1px solid #38bdf8;border-radius:12px;padding:9px;font-size:12px;font-weight:800;color:#7dd3fc">Выбери награду выше</div></div></div>
 
 <div class="nav">
   <button class="nb act" id="nHome" onclick="go('home',this)"><span>💎</span>Главная</button>
@@ -159,536 +170,213 @@ body{background:radial-gradient(circle at top,var(--bg1) 0%,var(--bg2) 80%);colo
   <button class="nb" id="nS2" onclick="go('s2',this)"><span>❄️</span>2 Сезон</button>
 </div>
 <script>
-const SK = 'crystal_drop_v1';
-let st = JSON.parse(localStorage.getItem(SK) || 'null') || {
-  bal: 0, tk: 3, tkTs: Date.now(), farmEnd: 0, dailyTs: 0, nick: '', done: [], theme: 0
+const SB_URL = 'https://supabase.co';
+const SB_KEY = 'sb_publishable_ZiC0CKHb4Hig-jxNmTL7xA_Xn9W3V1W';
+const SB_HDR = { 'apikey': SB_KEY, 'Content-Type': 'application/json' };
+
+const KEY = 'crystal_drop_v2';
+let st = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+  bal: 0, tk: 3, tkTs: Date.now(), farmEnd: 0, dailyTs: 0,
+  nick: '', th: 0, done: [], ownedStyles: [], curAva: '💎', curFrame: '',
+  freeCase: false, usedCases: []
 };
+const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+const toast = m => { const t = document.getElementById('toast'); t.innerText = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); };
+const kf = n => n >= 1e6 ? +(n / 1e6).toFixed(2) + ' M' : (n >= 1e3 ? +(n / 1e3).toFixed(2) + ' K' : Math.round(n * 10) / 10);
 
-const THEMES = [
-  { name: 'Зима ❄️', bg1: '#0c2d48', bg2: '#03070d', acc: '#38bdf8', glow: 'rgba(56,189,248,0.35)' },
-  { name: 'Изумруд 🌿', bg1: '#063729', bg2: '#020605', acc: '#34d399', glow: 'rgba(52,211,153,0.35)' },
-  { name: 'Кибер 🔮', bg1: '#2e1065', bg2: '#090514', acc: '#c084fc', glow: 'rgba(192,132,252,0.35)' },
-  { name: 'Золото 👑', bg1: '#422006', bg2: '#0c0802', acc: '#fbbf24', glow: 'rgba(251,191,36,0.35)' }
-];
-
-function save() {
-  localStorage.setItem(SK, JSON.stringify(st));
-}
-function toast(m) {
-  const t = document.getElementById('toast');
-  t.innerText = m;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
-}
-function kf(n) {
-  if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, '') + ' M';
-  if (n >= 1e3) return (n / 1e3).toFixed(2).replace(/\.00$/, '') + ' K';
-  return Math.floor(n).toLocaleString('en-US');
-}
-function applyTheme() {
-  const th = THEMES[st.theme % THEMES.length];
-  const r = document.documentElement.style;
-  r.setProperty('--bg1', th.bg1);
-  r.setProperty('--bg2', th.bg2);
-  r.setProperty('--acc', th.acc);
-  r.setProperty('--glow', th.glow);
-  document.querySelector('.top .pill:nth-child(2)').innerText = '🎨 Фон: ' + th.name;
-}
-function nextTheme() {
-  st.theme = (st.theme + 1) % THEMES.length;
-  applyTheme();
-  save();
-}
-function go(id, el) {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
-  document.getElementById('t-' + id).classList.add('act');
-  if (el) {
-    document.querySelectorAll('.nb').forEach(x => x.classList.remove('act'));
-    el.classList.add('act');
-  }
-}
-function editNick() {
-  const v = prompt('Твой @username:', st.nick);
-  if (v && v.trim()) {
-    st.nick = v.trim();
-    document.getElementById('uPill').innerText = '💎 ' + st.nick;
-    save();
-  }
-}
-
-function checkTickets() {
-  const diff = Date.now() - (st.tkTs || Date.now());
-  if (diff >= 86400000) {
-    const days = Math.floor(diff / 86400000);
-    st.tk += days * 3;
-    st.tkTs += days * 86400000;
-    save();
-  }
-  document.getElementById('tkV').innerText = st.tk;
-  document.getElementById('playBtn').disabled = st.tk <= 0;
-  const rem = Math.max(0, 86400000 - (Date.now() - st.tkTs));
-  const h = String(Math.floor(rem / 3600000)).padStart(2, '0');
-  const m = String(Math.floor((rem % 3600000) / 60000)).padStart(2, '0');
-  document.getElementById('tkTimer').innerText = `+3 🎟 через ${h}:${m} (билеты копятся!)`;
-}
-
-function handleFarm() {
-  const now = Date.now();
-  if (!st.farmEnd) {
-    st.farmEnd = now + 7200000;
-    save();
-    updFarm();
-    toast('💎 Фарминг запущен на 2 часа!');
-  } else if (now >= st.farmEnd) {
-    st.farmEnd = 0;
-    st.bal += 300;
-    save();
-    upd();
-    updFarm();
-    toast('🎉 Собрано +300 💎!');
-  } else {
-    toast('⏳ Фарминг ещё идёт...');
-  }
-}
-
-function updFarm() {
-  const btn = document.getElementById('farmBtn');
-  if (!st.farmEnd) {
-    btn.className = 'farm-btn';
-    btn.innerText = 'Start Farming (💎 +300)';
-  } else if (Date.now() >= st.farmEnd) {
-    btn.className = 'farm-btn ready';
-    btn.innerText = 'Claim 300 💎';
-  } else {
-    const rem = st.farmEnd - Date.now();
-    const h = String(Math.floor(rem / 3600000)).padStart(2, '0');
-    const m = String(Math.floor((rem % 3600000) / 60000)).padStart(2, '0');
-    const s = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
-    const prog = Math.floor(((7200000 - rem) / 7200000) * 300);
-    btn.className = 'farm-btn';
-    btn.innerText = `Farming 💎 ${prog}/300 • ${h}:${m}:${s}`;
-  }
-}
-
-let gRun = false, gScore = 0, gSec = 30, gFrozen = false, tInt = null, sInt = null;
-function popTxt(x, y, txt, col) {
-  const d = document.createElement('div');
-  d.className = 'pop';
-  d.innerText = txt;
-  d.style.color = col;
-  d.style.left = x + 'px';
-  d.style.top = y + 'px';
-  document.body.appendChild(d);
-  setTimeout(() => d.remove(), 600);
-}
-
-function startDrop() {
-  checkTickets();
-  if (gRun || st.tk <= 0) { toast('🎟 Нужен розовый билет!'); return; }
-  st.tk--;
-  save();
-  checkTickets();
-
-  gRun = true;
-  gScore = 0;
-  gSec = 30;
-  gFrozen = false;
-  document.getElementById('scV').innerText = '0';
-  document.getElementById('tmV').innerText = '30';
-  document.getElementById('frzTag').style.display = 'none';
-  const fld = document.getElementById('field');
-  fld.innerHTML = '';
-  document.getElementById('arena').classList.add('open');
-
-  tInt = setInterval(() => {
-    if (gFrozen) return;
-    gSec--;
-    document.getElementById('tmV').innerText = gSec;
-    if (gSec <= 0) endDrop();
-  }, 1000);
-
-  sInt = setInterval(() => {
-    if (!gRun) return;
-    const r = Math.random();
-    let type = 'c1', ico = '💎', val = 10;
-    if (r < 0.22) { type = 'bm'; ico = '💣'; }
-    else if (r < 0.28) { type = 'fr'; ico = '❄️'; }
-    else if (r < 0.42) { type = 'c3'; ico = '👑'; val = 50; }
-    else if (r < 0.68) { type = 'c2'; ico = '💠'; val = 25; }
-
-    const el = document.createElement('div');
-    el.className = 'item';
-    el.innerText = ico;
-    const maxW = Math.max(240, fld.clientWidth - 52);
-    el.style.left = (8 + Math.floor(Math.random() * maxW)) + 'px';
-    const spd = gFrozen ? 4.2 : (1.7 + Math.random() * 0.7);
-    el.style.transition = `top ${spd}s linear`;
-    fld.appendChild(el);
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        el.style.top = (fld.clientHeight + 50) + 'px';
-      });
-    });
-
-    el.onpointerdown = (ev) => {
-      ev.preventDefault();
-      if (!gRun || el.dataset.hit) return;
-      el.dataset.hit = '1';
-      try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light'); } catch (e) {}
-      if (type === 'bm') {
-        gScore = Math.max(0, gScore - 60);
-        popTxt(ev.clientX, ev.clientY, '-60 💣', '#f87171');
-      } else if (type === 'fr') {
-        gFrozen = true;
-        document.getElementById('frzTag').style.display = 'inline';
-        popTxt(ev.clientX, ev.clientY, '❄️ FREEZE!', '#38bdf8');
-        setTimeout(() => {
-          gFrozen = false;
-          document.getElementById('frzTag').style.display = 'none';
-        }, 3000);
-      } else {
-        gScore += val;
-        popTxt(ev.clientX, ev.clientY, `+${val}`, val === 50 ? '#fde047' : '#38bdf8');
-      }
-      document.getElementById('scV').innerText = gScore;
-      el.remove();
-    };
-    setTimeout(() => { if (el.parentNode) el.remove(); }, 4500);
-  }, 380);
-}
-
-function endDrop() {
-  clearInterval(tInt);
-  clearInterval(sInt);
-  gRun = false;
-  document.getElementById('field').innerHTML = '';
-  document.getElementById('arena').classList.remove('open');
-  if (gScore > 0) {
-    st.bal += gScore;
-    save();
-    upd();
-  }
-  toast(`🎉 Собрано: +${gScore} 💎!`);
-}
 let aCtx = null;
 function sfx(type) {
   try {
     if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (aCtx.state === 'suspended') aCtx.resume();
-    const o = aCtx.createOscillator(), g = aCtx.createGain();
+    const o = aCtx.createOscillator(), g = aCtx.createGain(), now = aCtx.currentTime;
     o.connect(g); g.connect(aCtx.destination);
-    const now = aCtx.currentTime;
-    if (type === 'gem') {
-      o.type = 'sine'; o.frequency.setValueAtTime(780, now); o.frequency.exponentialRampToValueAtTime(1320, now + 0.11);
-      g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      o.start(now); o.stop(now + 0.12);
-    } else if (type === 'frz') {
-      o.type = 'triangle'; o.frequency.setValueAtTime(1200, now); o.frequency.exponentialRampToValueAtTime(520, now + 0.25);
-      g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-      o.start(now); o.stop(now + 0.26);
-    } else if (type === 'bm') {
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(38, now + 0.28);
-      g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
-      o.start(now); o.stop(now + 0.29);
-    } else {
-      o.type = 'triangle'; o.frequency.setValueAtTime(523, now); o.frequency.setValueAtTime(659, now + 0.08); o.frequency.setValueAtTime(784, now + 0.16);
-      g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-      o.start(now); o.stop(now + 0.3);
-    }
+    if (type === 'gem') { o.type = 'sine'; o.frequency.setValueAtTime(780, now); o.frequency.exponentialRampToValueAtTime(1320, now + 0.1); g.gain.setValueAtTime(0.13, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11); o.start(now); o.stop(now + 0.11); }
+    else if (type === 'tick') { o.type = 'triangle'; o.frequency.setValueAtTime(920, now); o.frequency.exponentialRampToValueAtTime(320, now + 0.035); g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.04); o.start(now); o.stop(now + 0.04); }
+    else if (type === 'bm') { o.type = 'sawtooth'; o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(38, now + 0.28); g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.29); o.start(now); o.stop(now + 0.29); }
+    else { o.type = 'triangle'; o.frequency.setValueAtTime(523, now); o.frequency.setValueAtTime(659, now + 0.08); o.frequency.setValueAtTime(784, now + 0.16); g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3); o.start(now); o.stop(now + 0.3); }
   } catch (e) {}
 }
 
-// Подключаем звуки к ловле кристаллов, бомб и снежинок в арене
-const _fld = document.getElementById('field');
-if (_fld) {
-  _fld.addEventListener('pointerdown', (ev) => {
-    const it = ev.target.closest('.item');
-    if (!it) return;
-    if (it.innerText === '💣') sfx('bm');
-    else if (it.innerText === '❄️') sfx('frz');
-    else sfx('gem');
-  }, true);
+for (let i = 0; i < 16; i++) {
+  const s = document.createElement('div');
+  s.className = 'snow'; s.innerText = '❄';
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.fontSize = (8 + Math.random() * 9) + 'px';
+  s.style.animationDuration = (6 + Math.random() * 8) + 's';
+  s.style.animationDelay = (-Math.random() * 10) + 's';
+  document.body.appendChild(s);
 }
 
-function claimDaily() {
-  if (Date.now() - (st.dailyTs || 0) < 86400000) { toast('⏳ Ежедневный бонус уже забран!'); return; }
-  st.dailyTs = Date.now();
-  st.bal += 200;
-  st.tk += 3;
-  sfx('win');
-  save(); upd(); checkTickets();
-  toast('🎁 +200 💎 и +3 розовых билета 🎟!');
+const THEMES = [
+  { n: 'Зима', b1: '#0c2d48', b2: '#03070d', a: '#38bdf8', g: 'rgba(56,189,248,0.35)' },
+  { n: 'Кибер', b1: '#2e1065', b2: '#05020d', a: '#c084fc', g: 'rgba(192,132,252,0.35)' },
+  { n: 'Изумруд', b1: '#064e3b', b2: '#020806', a: '#34d399', g: 'rgba(52,211,153,0.35)' },
+  { n: 'Золото', b1: '#451a03', b2: '#090501', a: '#fbbf24', g: 'rgba(251,191,36,0.35)' }
+];
+function applyTh() {
+  const t = THEMES[st.th % THEMES.length];
+  document.documentElement.style.setProperty('--bg1', t.b1);
+  document.documentElement.style.setProperty('--bg2', t.b2);
+  document.documentElement.style.setProperty('--acc', t.a);
+  document.documentElement.style.setProperty('--glow', t.g);
+  document.getElementById('thPill').innerText = '🎨 ' + t.n;
 }
+function nextTheme() { st.th = (st.th + 1) % THEMES.length; save(); applyTh(); }
 
-function doTask(id, rew, btn) {
-  if (st.done.includes(id)) { toast('✅ Уже выполнено!'); return; }
-  st.done.push(id);
-  st.bal += rew;
-  btn.disabled = true; btn.innerText = 'Done';
-  sfx('win');
-  save(); upd();
-  toast(`🎉 Задание выполнено: +${rew} 💎!`);
+const TRACKS = [
+  { name: 'Выкл', notes: [] },
+  { name: 'Jingle Bells 🔔', notes: },
+  { name: 'Ёлочка 🎄', notes: },
+  { name: 'Щедрик ✨', notes: },
+  { name: 'Merry Xmas 🎅', notes: },
+  { name: 'Тихая ночь ❄️', notes: },
+  { name: 'Зимний Синт 🌌', notes: }
+];
+let curTr = 0, trInt = null, trStep = 0;
+function toggleMusic() {
+  curTr = (curTr + 1) % TRACKS.length;
+  const tr = TRACKS[curTr];
+  document.getElementById('musicPill').innerText = '🎵 ' + tr.name;
+  clearInterval(trInt); trStep = 0;
+  if (!tr.notes.length) return;
+  trInt = setInterval(() => {
+    const f = tr.notes[trStep++ % tr.notes.length];
+    if (!f) return;
+    try {
+      if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (aCtx.state === 'suspended') aCtx.resume();
+      const o = aCtx.createOscillator(), g = aCtx.createGain();
+      o.type = curTr === 6 ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(f, aCtx.currentTime);
+      g.gain.setValueAtTime(0.05, aCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, aCtx.currentTime + 0.22);
+      o.connect(g); g.connect(aCtx.destination);
+      o.start(); o.stop(aCtx.currentTime + 0.23);
+    } catch (e) {}
+  }, 260);
 }
-
-function inviteFr() {
-  if (!st.done.includes('fr_ok')) {
-    st.done.push('fr_ok');
-    st.bal += 250;
-    st.tk += 1;
-    sfx('win');
-    save(); upd(); checkTickets();
-    toast('👥 +250 💎 и +1 розовый билет 🎟!');
-  }
-  const url = 'https://t.me' + encodeURIComponent('https://t.me') + '&text=' + encodeURIComponent('💎 Залетай в Crystal Drop! Лови кристаллы, копи билетики и забирай тайный Airdrop сезона!');
-  if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url);
-  else window.open(url, '_blank');
-}
-
-// Админ-Генератор промокодов (секретный вход по коду MAKS2026)
-function openPromo() {
-  const v = prompt('Введи промокод от @maksyuga:', '');
-  if (!v) return;
-  const code = v.trim().toUpperCase();
-  if (code === 'MAKS2026') {
-    document.getElementById('admModal').classList.add('open');
-    return;
-  }
-  if (st.done.includes('p_' + code)) { toast('❌ Этот промокод уже активирован!'); return; }
-
-  // Формат сгенерированных кодов: CD-G-25000-XXXX или CD-T-10-XXXX
-  const m = code.match(/^CD-(G|T)-(\d+)-[A-Z0-9]{4}$/);
-  const STATIC = { 'CRYSTAL1': ['G', 5000], 'WINTER26': ['G', 15000], 'TICKET5': ['T', 5] };
-  let kind = null, val = 0;
-  if (m) { kind = m[1]; val = parseInt(m[2], 10); }
-  else if (STATIC[code]) { kind = STATIC[code][0]; val = STATIC[code][1]; }
-
-  if (kind && val > 0) {
-    st.done.push('p_' + code);
-    if (kind === 'G') { st.bal += val; toast(`💎 Промокод принят: +${kf(val)} 💎!`); }
-    else { st.tk += val; checkTickets(); toast(`🎟 Промокод принят: +${val} 🎟!`); }
-    sfx('win');
-    save(); upd();
-  } else {
-    toast('❌ Неверный промокод');
-  }
-}
-
-function genPromo(type, amount) {
-  const rnd = Math.random().toString(36).substring(2, 6).toUpperCase();
-  const prefix = type === 'gem' ? 'G' : 'T';
-  const code = `CD-${prefix}-${amount}-${rnd}`;
-  const label = type === 'gem' ? `+${kf(amount)} 💎` : `+${amount} 🎟`;
-  document.getElementById('genOut').innerHTML = `Код готов (${label}):<br><span style="font-size:18px;color:#fff;user-select:all">${code}</span>`;
-  try { navigator.clipboard?.writeText(code); toast('📋 Код скопирован!'); } catch (e) {}
-}
-
-// 13 Лиг Airdrop от 5 K до 20 M (тайна до 12 декабря)
 const LEAGUES = [
-  { n: 'Лига I • Старт', req: 5000, ico: '🥉' },
-  { n: 'Лига II • Искатель', req: 10000, ico: '🔹' },
-  { n: 'Лига III • Охотник', req: 25000, ico: '💠' },
-  { n: 'Лига IV • Мастер', req: 50000, ico: '🥈' },
-  { n: 'Лига V • Элита', req: 100000, ico: '💎' },
-  { n: 'Лига VI • Магнат', req: 250000, ico: '🔮' },
-  { n: 'Лига VII • Барон', req: 350000, ico: '⚡' },
-  { n: 'Лига VIII • Лорд', req: 500000, ico: '🥇' },
-  { n: 'Лига IX • Титан', req: 1000000, ico: '🔥' },
-  { n: 'Лига X • Император', req: 3000000, ico: '🚀' },
-  { n: 'Лига XI • Легенда', req: 5000000, ico: '👑' },
-  { n: 'Лига XII • Миф', req: 10000000, ico: '🌌' },
-  { n: 'Лига XIII • Создатель', req: 20000000, ico: '🏆' }
+  { n: 'Лига I • Старт', req: 5000, rew: 'Снятие ограничений в чате на 24ч / Закреп поста на 12ч' },
+  { n: 'Лига II • Искатель', req: 10000, rew: 'Закреп любого сообщения в чате на 24ч' },
+  { n: 'Лига III • Охотник', req: 25000, rew: 'Уникальный префикс/титул в чате на 7 дней' },
+  { n: 'Лига IV • Мастер', req: 50000, rew: 'Кастомный префикс в чате на 14 дней + бонус 🎟' },
+  { n: 'Лига V • Элита', req: 100000, rew: 'Права Модератора на 3 дня или 15 Звёзд Telegram ⭐️' },
+  { n: 'Лига VI • Магнат', req: 250000, rew: '25 Звёзд Telegram ⭐️ или Подарок Telegram 🎁' },
+  { n: 'Лига VII • Барон', req: 350000, rew: '50 Звёзд Telegram ⭐️ (Ракета / Торт 🚀)' },
+  { n: 'Лига VIII • Лорд', req: 500000, rew: '100 Звёзд Telegram ⭐️ + вечный VIP-префикс' },
+  { n: 'Лига IX • Титан', req: 1000000, rew: '250 Звёзд Telegram ⭐️ или редкий Telegram Gift 🎁' },
+  { n: 'Лига X • Император', req: 3000000, rew: '350 Звёзд Telegram ⭐️ + права Админа на 7 дней' },
+  { n: 'Лига XI • Легенда', req: 5000000, rew: '500 Звёзд Telegram ⭐️ + VIP-статус навсегда' },
+  { n: 'Лига XII • Миф', req: 10000000, rew: '750 Звёзд Telegram ⭐️ + эксклюзивный подарок 👑' },
+  { n: 'Лига XIII • Создатель', req: 20000000, rew: 'Главный приз сезона: NFT-подарок Telegram 👑 или 1000 ⭐️' }
 ];
 
-const DROP_DATE = new Date('2026-12-12T18:00:00+02:00').getTime();
+const STYLES = [
+  { id: 'av_snow', type: 'ava', ico: '❄️', name: 'Аватар «Снежинка»', cost: 250 },
+  { id: 'av_fox', type: 'ava', ico: '🦊', name: 'Аватар «Полярный Лис»', cost: 600 },
+  { id: 'av_drg', type: 'ava', ico: '🐉', name: 'Аватар «Ледяной Дракон»', cost: 1500 },
+  { id: 'fr_ice', type: 'frame', cls: 'frame-ice', ico: '💠', name: 'Рамка «Ледяной Щит»', cost: 400 },
+  { id: 'fr_gold', type: 'frame', cls: 'frame-gold', ico: '🌟', name: 'Рамка «Золото Лидера»', cost: 1200 },
+  { id: 'fr_fire', type: 'frame', cls: 'frame-fire', ico: '🔥', name: 'Рамка «Огненный Неон»', cost: 2500 },
+  { id: 'fr_king', type: 'frame', cls: 'frame-king', ico: '👑', name: 'Рамка «Корона Создателя»', cost: 5000 }
+];
 
-function renderAir() {
-  const isEnd = Date.now() >= DROP_DATE;
-  let curName = 'Новичок', nextReq = LEAGUES[0].req, prevReq = 0;
-  for (let i = 0; i < LEAGUES.length; i++) {
-    if (st.bal >= LEAGUES[i].req) {
-      curName = LEAGUES[i].n;
-      prevReq = LEAGUES[i].req;
-      nextReq = LEAGUES[i + 1] ? LEAGUES[i + 1].req : LEAGUES[i].req;
-    } else {
-      nextReq = LEAGUES[i].req;
-      break;
-    }
-  }
-  document.getElementById('lgCur').innerText = curName;
-  document.getElementById('lgNext').innerText = st.bal >= 20000000 ? 'MAX Лига 👑' : `Цель: ${kf(nextReq)} >`;
-  const pct = st.bal >= 20000000 ? 100 : Math.min(100, Math.max(4, ((st.bal - prevReq) / (nextReq - prevReq)) * 100));
-  document.getElementById('lgFill').style.width = pct + '%';
+function applyStyle() {
+  const a = document.getElementById('avaBox');
+  if (!a) return;
+  a.innerText = st.curAva || '💎';
+  a.className = 'ava ' + (st.curFrame || '');
+}
 
-  document.getElementById('airList').innerHTML = LEAGUES.map((lg, i) => {
-    const ok = st.bal >= lg.req;
-    const btnTxt = isEnd && ok ? 'Забрать чек' : (ok ? 'Достигнуто ✅' : `🔒 ${kf(lg.req)}`);
-    return `<div class="row" style="border-color:${ok ? '#38bdf8' : 'rgba(255,255,255,0.08)'}" onclick="clickLeague(${i})">
-      <div style="text-align:left">
-        <b>${lg.ico} ${lg.n}</b>
-        <div style="font-size:11px;color:${ok ? '#7dd3fc' : '#94a3b8'}">Порог: ${kf(lg.req)} 💎 • <i>Тайный приз</i></div>
-      </div>
-      <button class="btn ${ok ? 'btn-acc' : ''}" style="padding:7px 11px;font-size:11px">${btnTxt}</button>
-    </div>`;
+function openStyleShop() {
+  document.getElementById('styleModal').classList.add('open');
+  document.getElementById('styleList').innerHTML = STYLES.map(s => {
+    const has = (st.ownedStyles || []).includes(s.id);
+    const act = (s.type === 'ava' && st.curAva === s.ico) || (s.type === 'frame' && st.curFrame === s.cls);
+    return `<div class="row"><div style="text-align:left"><b>${s.ico} ${s.name}</b><div style="font-size:11px;color:#38bdf8">${has ? 'Куплено' : s.cost + ' 💎'}</div></div><button class="btn ${act ? 'btn-acc' : ''}" onclick="buyStyle('${s.id}')">${act ? 'Надето ✅' : (has ? 'Надеть' : s.cost + ' 💎')}</button></div>`;
   }).join('');
 }
 
-function clickLeague(i) {
-  const lg = LEAGUES[i];
-  const ok = st.bal >= lg.req;
-  const isEnd = Date.now() >= DROP_DATE;
-  if (!ok) {
-    toast(`🔒 Нужно ещё ${kf(lg.req - st.bal)} 💎 до этой лиги!`);
-    return;
+function buyStyle(id) {
+  const it = STYLES.find(x => x.id === id);
+  if (!it) return;
+  st.ownedStyles = st.ownedStyles || [];
+  if (!st.ownedStyles.includes(id)) {
+    if (st.bal < it.cost) { toast(`❌ Нужно ${it.cost} 💎!`); return; }
+    st.bal -= it.cost; st.ownedStyles.push(id); sfx('win');
   }
-  if (isEnd) {
-    const u = st.nick || 'Игрок';
-    alert(`🎁 ЧЕК AIRDROP #CD-${Math.floor(1000 + Math.random() * 9000)}\n\nИгрок: ${u}\nДостигнута: ${lg.n} (${kf(lg.req)})\nОбщий баланс: ${kf(st.bal)} 💎\n\nСделай скриншот и отправь @maksyuga в чат!`);
-  } else {
-    toast(`✅ ${lg.n} достигнута! Жди 12 декабря для выдачи чека`);
-  }
+  if (it.type === 'ava') st.curAva = (st.curAva === it.ico) ? '💎' : it.ico;
+  else st.curFrame = (st.curFrame === it.cls) ? '' : it.cls;
+  save(); upd(); applyStyle(); openStyleShop();
 }
 
-function updSeasonTmr() {
-  const rem = Math.max(0, DROP_DATE - Date.now());
-  if (rem === 0) {
-    document.getElementById('seasonTmr').innerText = '🎉 РАЗДАЧА AIRDROP ОТКРЫТА!';
-    return;
+function go(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('act'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('act'));
+  document.getElementById('t-' + id).classList.add('act');
+  if (el) el.classList.add('act');
+  if (id === 'air') renderAir();
+  if (id === 'games') renderGames();
+}
+
+function editNick() {
+  const n = prompt('Твой ник в топе чата:', st.nick);
+  if (n !== null && n.trim()) { st.nick = n.trim().slice(0, 18); save(); upd(); syncTop(false); }
+}
+
+function checkTickets() {
+  const diff = Date.now() - (st.tkTs || Date.now());
+  if (diff >= 86400000) {
+    const d = Math.floor(diff / 86400000);
+    st.tk += d * 3; st.tkTs += d * 86400000; save();
   }
-  const d = Math.floor(rem / 86400000);
-  const h = Math.floor((rem % 86400000) / 3600000);
-  const m = Math.floor((rem % 3600000) / 60000);
-  document.getElementById('seasonTmr').innerText = `${d}д ${h}ч ${m}м`;
+  document.getElementById('tkV').innerText = st.tk;
+  document.getElementById('playBtn').disabled = st.tk <= 0;
 }
 
-async function openTop() {
-  const LB = 'https://npoint.io';
-  const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
-  const uid = u?.id ? 'cd_' + u.id : 'cd_me';
-  const nm = st.nick || (u?.username ? '@' + u.username : 'Игрок');
-  let bd = {};
-  try {
-    const r = await fetch(LB, { cache: 'no-store' });
-    const j = await r.json();
-    if (j?.players) bd = j.players;
-  } catch (e) {}
-  bd[uid] = { name: nm, bal: Math.floor(st.bal) };
-  try {
-    await fetch(LB, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ players: bd }) });
-  } catch (e) {}
-  alert('🏆 ТОП CRYSTAL DROP ЧАТА:\n\n' + Object.values(bd).sort((a, b) => b.bal - a.bal).slice(0, 10).map((p, i) => `#${i + 1} ${p.name} — ${kf(p.bal)} 💎`).join('\n'));
-}
-
-function upd() {
-  document.getElementById('balV').innerText = kf(st.bal);
-  if (st.done.includes('chat')) { const b = document.getElementById('tsk1'); if (b) { b.disabled = true; b.innerText = 'Done'; } }
-  if (st.done.includes('react')) { const b = document.getElementById('tsk2'); if (b) { b.disabled = true; b.innerText = 'Done'; } }
-  if (st.done.includes('msg')) { const b = document.getElementById('tsk3'); if (b) { b.disabled = true; b.innerText = 'Done'; } }
-  renderAir();
-}
-
-(function init() {
-  const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
-  if (window.Telegram?.WebApp) window.Telegram.WebApp.expand();
-  if (!st.nick && u) st.nick = u.username ? '@' + u.username : u.first_name;
-  if (st.nick) document.getElementById('uPill').innerText = '💎 ' + st.nick;
-  applyTheme();
-  upd();
-  checkTickets();
-  updFarm();
-  updSeasonTmr();
-  setInterval(() => {
-    checkTickets();
-    updFarm();
-    updSeasonTmr();
-  }, 1000);
-})();
-</script>
-</body>
-</html>
-<style>
-@keyframes coinGlow{0%,100%{transform:scale(1);box-shadow:0 0 10px rgba(250,204,21,0.4)}50%{transform:scale(1.06);box-shadow:0 0 20px rgba(250,204,21,0.85)}}
-.air-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:900;animation:coinGlow 2s infinite}
-</style>
-
-<script>
-// 1. Светящаяся монетка Airdrop в строке лиги
-(function(){
-  const lgBar = document.querySelector('.lg-bar');
-  if (lgBar && lgBar.firstElementChild) {
-    const topLine = lgBar.firstElementChild;
-    const badge = document.createElement('span');
-    badge.className = 'air-badge';
-    badge.innerHTML = '🪙 Airdrop';
-    topLine.insertBefore(badge, topLine.lastElementChild);
-  }
-})();
-
-// 2. Фарминг на 12 часов (+300 кристаллов)
-handleFarm = function() {
+function handleFarm() {
   const now = Date.now();
-  if (!st.farmEnd) {
-    st.farmEnd = now + 43200000;
-    save();
-    updFarm();
-    toast('💎 Фарминг запущен на 12 часов!');
-  } else if (now >= st.farmEnd) {
-    st.farmEnd = 0;
-    st.bal += 300;
-    if (typeof sfx === 'function') sfx('win');
-    save();
-    upd();
-    updFarm();
-    toast('🎉 Собрано +300 💎!');
-  } else {
-    toast('⏳ Фарминг ещё идёт...');
-  }
-};
+  if (!st.farmEnd) { st.farmEnd = now + 28800000; save(); updFarm(); toast('💎 Фарминг запущен на 8 часов!'); }
+  else if (now >= st.farmEnd) { st.farmEnd = 0; st.bal = Math.round((st.bal + 57.6) * 10) / 10; sfx('win'); save(); upd(); updFarm(); toast('🎉 Собрано +57.6 💎!'); }
+  else toast('⏳ Фарминг ещё идёт...');
+}
 
-updFarm = function() {
-  const btn = document.getElementById('farmBtn');
-  if (!btn) return;
-  if (!st.farmEnd) {
-    btn.className = 'farm-btn';
-    btn.innerText = 'Start Farming 12ч (💎 +300)';
-  } else if (Date.now() >= st.farmEnd) {
-    btn.className = 'farm-btn ready';
-    btn.innerText = 'Claim 300 💎';
-  } else {
+function updFarm() {
+  const b = document.getElementById('farmBtn');
+  if (!st.farmEnd) { b.className = 'farm-btn'; b.innerText = 'Start Farming (💎 +57.6)'; }
+  else if (Date.now() >= st.farmEnd) { b.className = 'farm-btn ready'; b.innerText = 'Claim 57.6 💎'; }
+  else {
     const rem = st.farmEnd - Date.now();
-    const h = String(Math.floor(rem / 3600000)).padStart(2, '0');
-    const m = String(Math.floor((rem % 3600000) / 60000)).padStart(2, '0');
-    const s = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
-    const prog = Math.floor(((43200000 - rem) / 43200000) * 300);
-    btn.className = 'farm-btn';
-    btn.innerText = `Farming 💎 ${prog}/300 • ${h}:${m}:${s}`;
+    const h = String(Math.floor(rem / 3600000)).padStart(2, '0'), m = String(Math.floor((rem % 3600000) / 60000)).padStart(2, '0'), s = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+    const prog = (((28800000 - rem) / 28800000) * 57.6).toFixed(1);
+    b.className = 'farm-btn'; b.innerText = `Farming 💎 ${prog} • ${h}:${m}:${s}`;
   }
-};
-updFarm();
+}
 
-// 3. Игра: кристаллы до +3 максимум и бомба -5
-startDrop = function() {
+function claimDaily() {
+  if (Date.now() - (st.dailyTs || 0) < 86400000) { toast('⏳ Ежедневный билет уже забран!'); return; }
+  st.dailyTs = Date.now(); st.tk += 1; sfx('win'); save(); checkTickets(); toast('🎁 Получен +1 розовый билет 🎟!');
+}
+let gRun = false, gScore = 0, gSec = 30, gFrz = false, tInt = null, sInt = null;
+function popTxt(x, y, txt, col) {
+  const p = document.createElement('div'); p.className = 'pop'; p.innerText = txt; p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.color = col;
+  document.body.appendChild(p); setTimeout(() => p.remove(), 600);
+}
+
+function startDrop() {
   checkTickets();
   if (gRun || st.tk <= 0) { toast('🎟 Нужен розовый билет!'); return; }
-  st.tk--;
-  save();
-  checkTickets();
-
-  gRun = true;
-  gScore = 0;
-  gSec = 30;
-  gFrozen = false;
-  document.getElementById('scV').innerText = '0';
-  document.getElementById('tmV').innerText = '30';
+  st.tk--; save(); checkTickets();
+  gRun = true; gScore = 0; gSec = 30; gFrz = false;
+  document.getElementById('scV').innerText = '0'; document.getElementById('tmV').innerText = '30';
   document.getElementById('frzTag').style.display = 'none';
-  const fld = document.getElementById('field');
-  fld.innerHTML = '';
+  const fld = document.getElementById('field'); fld.innerHTML = '';
   document.getElementById('arena').classList.add('open');
 
   tInt = setInterval(() => {
-    if (gFrozen) return;
-    gSec--;
-    document.getElementById('tmV').innerText = gSec;
+    if (gFrz) return;
+    gSec--; document.getElementById('tmV').innerText = gSec;
     if (gSec <= 0) endDrop();
   }, 1000);
 
@@ -701,835 +389,192 @@ startDrop = function() {
     else if (r < 0.44) { type = 'g3'; ico = '💠'; val = 3; }
     else if (r < 0.72) { type = 'g2'; ico = '💎'; val = 2; }
 
-    const el = document.createElement('div');
-    el.className = 'item';
-    el.innerText = ico;
-    const maxW = Math.max(240, fld.clientWidth - 52);
-    el.style.left = (8 + Math.floor(Math.random() * maxW)) + 'px';
-    const spd = gFrozen ? 4.2 : (1.7 + Math.random() * 0.7);
-    el.style.transition = `top ${spd}s linear`;
+    const el = document.createElement('div'); el.className = 'item'; el.innerText = ico;
+    el.style.left = (8 + Math.floor(Math.random() * Math.max(240, fld.clientWidth - 52))) + 'px';
+    el.style.transition = `top ${gFrz ? 4.2 : (1.7 + Math.random() * 0.7)}s linear`;
     fld.appendChild(el);
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        el.style.top = (fld.clientHeight + 50) + 'px';
-      });
-    });
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.top = (fld.clientHeight + 50) + 'px'; }));
 
     el.onpointerdown = (ev) => {
       ev.preventDefault();
       if (!gRun || el.dataset.hit) return;
       el.dataset.hit = '1';
-      try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light'); } catch (e) {}
-      if (type === 'bm') {
-        gScore = Math.max(0, gScore - 5);
-        popTxt(ev.clientX, ev.clientY, '-5 💣', '#f87171');
-      } else if (type === 'fr') {
-        gFrozen = true;
-        document.getElementById('frzTag').style.display = 'inline';
-        popTxt(ev.clientX, ev.clientY, '❄️ FREEZE!', '#38bdf8');
-        setTimeout(() => {
-          gFrozen = false;
-          document.getElementById('frzTag').style.display = 'none';
-        }, 3000);
-      } else {
-        gScore += val;
-        popTxt(ev.clientX, ev.clientY, `+${val}`, val === 3 ? '#fde047' : '#38bdf8');
-      }
-      document.getElementById('scV').innerText = gScore;
-      el.remove();
+      if (type === 'bm') { gScore = Math.max(0, gScore - 5); sfx('bm'); popTxt(ev.clientX, ev.clientY, '-5 💣', '#f87171'); }
+      else if (type === 'fr') { gFrz = true; sfx('gem'); document.getElementById('frzTag').style.display = 'inline'; popTxt(ev.clientX, ev.clientY, '❄️ FREEZE!', '#38bdf8'); setTimeout(() => { gFrz = false; document.getElementById('frzTag').style.display = 'none'; }, 3000); }
+      else { gScore += val; sfx('gem'); popTxt(ev.clientX, ev.clientY, `+${val}`, val === 3 ? '#fde047' : '#38bdf8'); }
+      document.getElementById('scV').innerText = gScore; el.remove();
     };
     setTimeout(() => { if (el.parentNode) el.remove(); }, 4500);
   }, 360);
-};
-</script>
-<script>
-// 1. Ежедневный бонус (24ч): только +3 розовых билета
-(function(){
-  const dInfo = document.querySelector('#t-home .row div div');
-  if (dInfo) dInfo.innerText = '+3 розовых билета 🎟 (раз в 24ч)';
-})();
-
-claimDaily = function() {
-  if (Date.now() - (st.dailyTs || 0) < 86400000) {
-    toast('⏳ Ежедневные билеты уже забраны!');
-    return;
-  }
-  st.dailyTs = Date.now();
-  st.tk += 3;
-  if (typeof sfx === 'function') sfx('win');
-  save();
-  checkTickets();
-  toast('🎁 Получено +3 розовых билета 🎟!');
-};
-
-// 2. Фарминг точь-в-точь как в Blum: 8 часов = +57.6 кристаллов
-handleFarm = function() {
-  const now = Date.now();
-  if (!st.farmEnd) {
-    st.farmEnd = now + 28800000;
-    save();
-    updFarm();
-    toast('💎 Фарминг запущен на 8 часов!');
-  } else if (now >= st.farmEnd) {
-    st.farmEnd = 0;
-    st.bal = Math.round((st.bal + 57.6) * 10) / 10;
-    if (typeof sfx === 'function') sfx('win');
-    save();
-    upd();
-    updFarm();
-    toast('🎉 Собрано +57.6 💎!');
-  } else {
-    toast('⏳ Фарминг ещё идёт...');
-  }
-};
-
-updFarm = function() {
-  const btn = document.getElementById('farmBtn');
-  if (!btn) return;
-  if (!st.farmEnd) {
-    btn.className = 'farm-btn';
-    btn.innerText = 'Start Farming (💎 +57.6)';
-  } else if (Date.now() >= st.farmEnd) {
-    btn.className = 'farm-btn ready';
-    btn.innerText = 'Claim 57.6 💎';
-  } else {
-    const rem = st.farmEnd - Date.now();
-    const h = String(Math.floor(rem / 3600000)).padStart(2, '0');
-    const m = String(Math.floor((rem % 3600000) / 60000)).padStart(2, '0');
-    const s = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
-    const prog = (((28800000 - rem) / 28800000) * 57.6).toFixed(1);
-    btn.className = 'farm-btn';
-    btn.innerText = `Farming 💎 ${prog} • ${h}:${m}:${s}`;
-  }
-};
-updFarm();
-</script>
-<script>
-(function(){
-  const tasks = [
-    { id: 'tsk1', key: 'chat', rew: 50, txt: '+50 💎' },
-    { id: 'tsk2', key: 'react', rew: 25, txt: '+25 💎' },
-    { id: 'tsk3', key: 'msg', rew: 50, txt: '+50 💎' }
-  ];
-  tasks.forEach(t => {
-    const btn = document.getElementById(t.id);
-    if (!btn) return;
-    const sub = btn.parentElement.querySelector('div div');
-    if (sub) sub.innerText = t.txt;
-    btn.onclick = function() { doTask(t.key, t.rew, btn); };
-  });
-
-  const rows = document.querySelectorAll('#t-tasks .row');
-  if (rows) {
-    const invSub = rows.querySelector('div div');
-    if (invSub) invSub.innerText = '+50 💎 и +1 🎟';
-  }
-})();
-
-inviteFr = function() {
-  if (!st.done.includes('fr_ok')) {
-    st.done.push('fr_ok');
-    st.bal += 50;
-    st.tk += 1;
-    if (typeof sfx === 'function') sfx('win');
-    save();
-    upd();
-    checkTickets();
-    toast('👥 +50 💎 и +1 розовый билет 🎟!');
-  }
-  const url = 'https://t.me' + encodeURIComponent('https://t.me') + '&text=' + encodeURIComponent('💎 Залетай в Crystal Drop! Лови кристаллы, копи билетики и забирай тайный Airdrop сезона!');
-  if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url);
-  else window.open(url, '_blank');
-};
-</script>
-<script>
-// 1. Чистая подпись для накопительных билетов каждые 24ч
-checkTickets = function() {
-  const diff = Date.now() - (st.tkTs || Date.now());
-  if (diff >= 86400000) {
-    const days = Math.floor(diff / 86400000);
-    st.tk += days * 3;
-    st.tkTs += days * 86400000;
-    save();
-  }
-  document.getElementById('tkV').innerText = st.tk;
-  document.getElementById('playBtn').disabled = st.tk <= 0;
-  document.getElementById('tkTimer').innerText = '+3 розовых билета каждые 24 часа';
-};
-checkTickets();
-
-// 2. Сброс старого зависшего таймера от 2ч-теста на чистый 8-часовой цикл (57.6)
-if (st.farmEnd && (st.farmEnd - Date.now() > 28800000 || !localStorage.getItem('farm_8h_ok'))) {
-  st.farmEnd = 0;
-  localStorage.setItem('farm_8h_ok', '1');
-  save();
 }
-updFarm();
-</script>
-<style>
-.snow{position:fixed;top:-10px;color:rgba(255,255,255,0.45);font-size:12px;pointer-events:none;z-index:1;animation:snowFall linear infinite}
-@keyframes snowFall{to{transform:translateY(105vh) rotate(360deg)}}
-.game-box{width:100%;background:linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02));border:1.5px solid var(--acc);border-radius:20px;padding:16px;text-align:center}
-.sap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:230px;margin:14px auto}
-.sap-cell{aspect-ratio:1;background:rgba(56,189,248,0.12);border:1.5px solid var(--acc);border-radius:14px;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.1s}
-.sap-cell:active{transform:scale(0.92)}
-</style>
 
-<script>
-// 1. Падающий снег на фоне ❄️
-(function(){
-  for(let i=0;i<18;i++){
-    const s=document.createElement('div');
-    s.className='snow'; s.innerText='❄';
-    s.style.left=Math.random()*100+'vw';
-    s.style.fontSize=(8+Math.random()*10)+'px';
-    s.style.animationDuration=(6+Math.random()*8)+'s';
-    s.style.animationDelay=(-Math.random()*10)+'s';
-    document.body.appendChild(s);
-  }
-})();
+function endDrop() {
+  clearInterval(tInt); clearInterval(sInt); gRun = false;
+  document.getElementById('arena').classList.remove('open');
+  st.bal = Math.round((st.bal + gScore) * 10) / 10;
+  sfx('win'); save(); upd(); toast(`🎉 Собрано +${gScore} 💎!`);
+}
 
-// 2. Ледяной Сапер 3×3 (раз в 24 часа)
-let sapActive = false, sapBank = 0, sapFound = 0, sapBombs = [];
-
-function renderGamesTab() {
+let sapAct = false, sapBank = 0, sapCnt = 0, sapBombs = [];
+function renderGames() {
   const gTab = document.getElementById('t-games');
-  if (!gTab) return;
   const lastSap = parseInt(localStorage.getItem('cd_sap_24h') || '0', 10);
   const canSap = (Date.now() - lastSap) >= 86400000;
-
   let sapHtml = '';
-  if (canSap || sapActive) {
+  if (canSap || sapAct) {
     let cells = '';
-    for (let i = 0; i < 9; i++) {
-      cells += `<div class="sap-cell" id="sc_${i}" onclick="clickSap(${i})">🧊</div>`;
-    }
-    sapHtml = `
-      <div class="sap-grid" id="sapGrid">${cells}</div>
-      <div style="display:flex;justify-content:center;gap:10px;align-items:center">
-        <span style="font-size:13px;font-weight:800;color:#7dd3fc">Банк: <b id="sapBankV">0</b> 💎</span>
-        <button class="btn btn-acc" id="sapTakeBtn" style="padding:7px 14px;display:none" onclick="cashoutSap()">Забрать</button>
-      </div>
-    `;
+    for (let i = 0; i < 9; i++) cells += `<div class="sap-cell" id="sc_${i}" onclick="clickSap(${i})">🧊</div>`;
+    sapHtml = `<div class="sap-grid">${cells}</div><div style="display:flex;justify-content:center;gap:10px;align-items:center"><span style="font-size:13px;font-weight:800;color:#7dd3fc">Банк: <b id="sapB">0</b> 💎</span><button class="btn btn-acc" id="sapTake" style="padding:7px 14px;display:none" onclick="takeSap()">Забрать</button></div>`;
   } else {
-    const rem = 86400000 - (Date.now() - lastSap);
-    const h = String(Math.floor(rem / 3600000)).padStart(2, '0');
-    const m = String(Math.floor((rem % 3600000) / 60000)).padStart(2, '0');
-    sapHtml = `<div style="margin-top:12px;padding:10px;background:rgba(0,0,0,0.4);border-radius:12px;font-size:12px;color:#94a3b8">⏳ Сапер перезаряжается! Доступно через <b>${h}:${m}</b></div>`;
+    sapHtml = `<div style="margin-top:8px;padding:8px;background:rgba(0,0,0,0.4);border-radius:10px;font-size:11px;color:#94a3b8">⏳ Сапер перезаряжается (1 раз в 24ч)</div>`;
   }
-
-  gTab.innerHTML = `
-    <div class="game-box">
-      <div style="font-size:36px;margin-bottom:4px">💣❄️💎</div>
-      <h3 style="font-size:17px">Ледяной Сапер 3×3 (раз в 24ч)</h3>
-      <p style="font-size:11px;color:#cbd5e1;margin-top:4px">7 кристаллов (+5 💎 за каждый) и 2 бомбы. Открой все 7 — заберёшь бонус <b>+1 розовый билет 🎟</b>!</p>
-      ${sapHtml}
-    </div>
-  `;
-}
-
-function initSapRound() {
-  sapActive = true; sapBank = 0; sapFound = 0; sapBombs = [];
-  while (sapBombs.length < 2) {
-    const r = Math.floor(Math.random() * 9);
-    if (!sapBombs.includes(r)) sapBombs.push(r);
-  }
-  localStorage.setItem('cd_sap_24h', String(Date.now()));
+  gTab.innerHTML = `<div class="game-box"><h3 style="font-size:16px">💣 Ледяной Сапер 3×3 (раз в 24ч)</h3><p style="font-size:11px;color:#cbd5e1;margin-top:3px">7 кристаллов (+5 💎) и 2 бомбы. Открой все 7 — бонус <b>+1 🎟</b>!</p>${sapHtml}</div><div id="casesWrap" style="width:100%"></div>`;
+  if (typeof renderCasesBox === 'function') renderCasesBox();
 }
 
 function clickSap(idx) {
-  if (!sapActive) initSapRound();
-  const cell = document.getElementById('sc_' + idx);
-  if (!cell || cell.dataset.open) return;
-  cell.dataset.open = '1';
-
+  if (!sapAct) {
+    sapAct = true; sapBank = 0; sapCnt = 0; sapBombs = [];
+    while (sapBombs.length < 2) { const r = Math.floor(Math.random() * 9); if (!sapBombs.includes(r)) sapBombs.push(r); }
+    localStorage.setItem('cd_sap_24h', String(Date.now()));
+  }
+  const c = document.getElementById('sc_' + idx);
+  if (!c || c.dataset.open) return;
+  c.dataset.open = '1';
   if (sapBombs.includes(idx)) {
-    cell.innerText = '💣'; cell.style.background = 'rgba(239,68,68,0.35)';
-    sapActive = false;
-    if (typeof sfx === 'function') sfx('bm');
-    sapBombs.forEach(b => { const el = document.getElementById('sc_' + b); if (el) el.innerText = '💣'; });
-    toast('💥 Бабах! Банк сгорел. Попробуй завтра!');
-    setTimeout(renderGamesTab, 1800);
+    c.innerText = '💣'; sapAct = false; sfx('bm');
+    sapBombs.forEach(b => { const e = document.getElementById('sc_' + b); if (e) e.innerText = '💣'; });
+    toast('💥 Бабах! Попробуй завтра!'); setTimeout(renderGames, 1600);
   } else {
-    cell.innerText = '💎'; cell.style.background = 'rgba(56,189,248,0.3)';
-    sapFound++; sapBank += 5;
-    if (typeof sfx === 'function') sfx('gem');
-    document.getElementById('sapBankV').innerText = sapBank;
-    document.getElementById('sapTakeBtn').style.display = 'inline-block';
-    if (sapFound === 7) {
-      sapActive = false;
-      st.bal += sapBank; st.tk += 1;
-      if (typeof sfx === 'function') sfx('win');
-      save(); upd(); checkTickets();
-      toast('🏆 ИДЕАЛЬНО! +35 💎 и +1 розовый билет 🎟!');
-      setTimeout(renderGamesTab, 2000);
-    }
+    c.innerText = '💎'; sapCnt++; sapBank += 5; sfx('gem');
+    document.getElementById('sapB').innerText = sapBank; document.getElementById('sapTake').style.display = 'inline-block';
+    if (sapCnt === 7) { sapAct = false; st.bal += sapBank; st.tk += 1; sfx('win'); save(); upd(); checkTickets(); toast('🏆 ИДЕАЛЬНО! +35 💎 и +1 🎟!'); setTimeout(renderGames, 1800); }
   }
 }
 
-function cashoutSap() {
-  if (!sapActive || sapBank <= 0) return;
-  sapActive = false;
-  st.bal += sapBank;
-  if (typeof sfx === 'function') sfx('win');
-  save(); upd();
-  toast(`💰 Забрано +${sapBank} 💎!`);
-  setTimeout(renderGamesTab, 1200);
+function takeSap() {
+  if (!sapAct || sapBank <= 0) return;
+  sapAct = false; st.bal += sapBank; sfx('win'); save(); upd(); toast(`💰 Забрано +${sapBank} 💎!`); setTimeout(renderGames, 1200);
+}
+function doTask(id, rew, btn) {
+  if (st.done.includes(id)) return;
+  st.done.push(id); st.bal += rew; sfx('win'); save(); upd();
+  btn.innerText = 'Done'; btn.disabled = true; toast(`✅ +${rew} 💎!`);
 }
 
-renderGamesTab();
-</script>
-<style>
-.sb-arena{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,#0c2d48,#02060d);z-index:240;flex-direction:column;padding:12px}
-.sb-arena.open{display:flex}
-.sb-field{flex:1;position:relative;overflow:hidden;border:2px solid var(--acc);border-radius:20px;margin-top:8px;touch-action:none;background:linear-gradient(180deg,rgba(255,255,255,0.06) 0%,transparent 30%,transparent 70%,rgba(255,255,255,0.12) 100%)}
-.sb-bot,.sb-me{position:absolute;font-size:44px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.7))}
-.sb-bot{top:18px;transition:left 0.12s linear}
-.sb-me{bottom:18px}
-.sb-ball{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
-.sb-ctrls{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-top:10px}
-
-</script>
-<style>
-.snow{position:fixed;top:-10px;color:rgba(255,255,255,0.45);font-size:12px;pointer-events:none;z-index:1;animation:snowFall linear infinite}
-@keyframes snowFall{to{transform:translateY(105vh) rotate(360deg)}}
-.game-box{width:100%;background:linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02));border:1.5px solid var(--acc);border-radius:20px;padding:16px;text-align:center}
-.sap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:230px;margin:14px auto}
-.sap-cell{aspect-ratio:1;background:rgba(56,189,248,0.12);border:1.5px solid var(--acc);border-radius:14px;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.1s}
-.sap-cell:active{transform:scale(0.92)}
-</style>
-<script>
-// 1. Падающий снег на фоне ❄️
-(function(){
-  for(let i=0;i<18;i++){
-    const s=document.createElement('div');
-    s.className='snow'; s.innerText='❄';
-    s.style.left=Math.random()*100+'vw';
-    s.style.fontSize=(8+Math.random()*10)+'px';
-    s.style.animationDuration=(6+Math.random()*8)+'s';
-    s.style.animationDelay=(-Math.random()*10)+'s';
-    document.body.appendChild(s);
-  }
-})();
-
-// 2. Ледяной Сапер 3×3 (раз в 24 часа)
-let sapActive = false, sapBank = 0, sapFound = 0, sapBombs = [];
-
-function renderGamesTab() {
-  const gTab = document.getElementById('t-games');
-  if (!gTab) return;
-  const lastSap = parseInt(localStorage.getItem('cd_sap_24h') || '0', 10);
-  const canSap = (Date.now() - lastSap) >= 86400000;
-
-  let sapHtml = '';
-  if (canSap || sapActive) {
-    let cells = '';
-    for (let i = 0; i < 9; i++) {
-      cells += `<div class="sap-cell" id="sc_${i}" onclick="clickSap(${i})">🧊</div>`;
-    }
-    sapHtml = `
-      <div class="sap-grid" id="sapGrid">${cells}</div>
-      <div style="display:flex;justify-content:center;gap:10px;align-items:center">
-        <span style="font-size:13px;font-weight:800;color:#7dd3fc">Банк: <b id="sapBankV">0</b> 💎</span>
-        <button class="btn btn-acc" id="sapTakeBtn" style="padding:7px 14px;display:none" onclick="cashoutSap()">Забрать</button>
-      </div>
-    `;
-  } else {
-    const rem = 86400000 - (Date.now() - lastSap);
-    const h = String(Math.floor(rem / 3600000)).padStart(2, '0');
-    const m = String(Math.floor((rem % 3600000) / 60000)).padStart(2, '0');
-    sapHtml = `<div style="margin-top:12px;padding:10px;background:rgba(0,0,0,0.4);border-radius:12px;font-size:12px;color:#94a3b8">⏳ Сапер перезаряжается! Доступно через <b>${h}:${m}</b></div>`;
-  }
-
-  gTab.innerHTML = `
-    <div class="game-box">
-      <div style="font-size:36px;margin-bottom:4px">💣❄️💎</div>
-      <h3 style="font-size:17px">Ледяной Сапер 3×3 (раз в 24ч)</h3>
-      <p style="font-size:11px;color:#cbd5e1;margin-top:4px">7 кристаллов (+5 💎 за каждый) и 2 бомбы. Открой все 7 — заберёшь бонус <b>+1 розовый билет 🎟</b>!</p>
-      ${sapHtml}
-    </div>
-  `;
+function inviteFr() {
+  if (!st.done.includes('fr')) { st.done.push('fr'); st.bal += 50; st.tk += 1; sfx('win'); save(); upd(); checkTickets(); toast('👥 +50 💎 и +1 🎟!'); }
+  const url = 'https://t.me' + encodeURIComponent('https://t.me') + '&text=' + encodeURIComponent('💎 Залетай в Crystal Drop! Лови кристаллы, крути Звёздные Кейсы и забирай Airdrop 12 декабря!');
+  if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url); else window.open(url, '_blank');
 }
 
-function initSapRound() {
-  sapActive = true; sapBank = 0; sapFound = 0; sapBombs = [];
-  while (sapBombs.length < 2) {
-    const r = Math.floor(Math.random() * 9);
-    if (!sapBombs.includes(r)) sapBombs.push(r);
-  }
-  localStorage.setItem('cd_sap_24h', String(Date.now()));
-}
-
-function clickSap(idx) {
-  if (!sapActive) initSapRound();
-  const cell = document.getElementById('sc_' + idx);
-  if (!cell || cell.dataset.open) return;
-  cell.dataset.open = '1';
-
-  if (sapBombs.includes(idx)) {
-    cell.innerText = '💣'; cell.style.background = 'rgba(239,68,68,0.35)';
-    sapActive = false;
-    if (typeof sfx === 'function') sfx('bm');
-    sapBombs.forEach(b => { const el = document.getElementById('sc_' + b); if (el) el.innerText = '💣'; });
-    toast('💥 Бабах! Банк сгорел. Попробуй завтра!');
-    setTimeout(renderGamesTab, 1800);
-  } else {
-    cell.innerText = '💎'; cell.style.background = 'rgba(56,189,248,0.3)';
-    sapFound++; sapBank += 5;
-    if (typeof sfx === 'function') sfx('gem');
-    document.getElementById('sapBankV').innerText = sapBank;
-    document.getElementById('sapTakeBtn').style.display = 'inline-block';
-    if (sapFound === 7) {
-      sapActive = false;
-      st.bal += sapBank; st.tk += 1;
-      if (typeof sfx === 'function') sfx('win');
-      save(); upd(); checkTickets();
-      toast('🏆 ИДЕАЛЬНО! +35 💎 и +1 розовый билет 🎟!');
-      setTimeout(renderGamesTab, 2000);
-    }
-  }
-}
-
-function cashoutSap() {
-  if (!sapActive || sapBank <= 0) return;
-  sapActive = false;
-  st.bal += sapBank;
-  if (typeof sfx === 'function') sfx('win');
-  save(); upd();
-  toast(`💰 Забрано +${sapBank} 💎!`);
-  setTimeout(renderGamesTab, 1200);
-}
-
-renderGamesTab();
-</script>
-<style>
-.bg-scene{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.aurora{position:absolute;top:-15%;left:-20%;width:140%;height:55%;background:radial-gradient(ellipse at 50% 40%,var(--glow),transparent 70%);filter:blur(28px);animation:auroraMove 9s ease-in-out infinite alternate}
-@keyframes auroraMove{0%{transform:translateX(-6%) scale(1)}100%{transform:translateX(6%) scale(1.12)}}
-.bg-stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 18% 14%,#fff,transparent),radial-gradient(2px 2px at 78% 22%,#bae6fd,transparent),radial-gradient(1.5px 1.5px at 45% 9%,#fff,transparent),radial-gradient(2px 2px at 88% 38%,#e0f2fe,transparent),radial-gradient(1.5px 1.5px at 12% 35%,#fff,transparent);opacity:0.65}
-.bg-svg{position:absolute;bottom:0;left:0;width:100%;height:42vh;min-height:220px}
-body>*:not(.bg-scene):not(.snow):not(.arena):not(.modal):not(.nav):not(.toast){position:relative;z-index:2}
-</style>
-
-<script>
-(function(){
-  if(document.querySelector('.bg-scene')) return;
-  const sc = document.createElement('div');
-  sc.className = 'bg-scene';
-  sc.innerHTML = `
-    <div class="bg-stars"></div>
-    <div class="aurora"></div>
-    <svg class="bg-svg" viewBox="0 0 400 240" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="mnt1" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.55"/>
-          <stop offset="100%" stop-color="#061224" stop-opacity="0.9"/>
-        </linearGradient>
-        <linearGradient id="mnt2" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0f2942" stop-opacity="0.85"/>
-          <stop offset="100%" stop-color="#030811" stop-opacity="0.98"/>
-        </linearGradient>
-      </defs>
-      <!-- Дальние ледяные горы -->
-      <polygon points="-20,240 75,85 180,240" fill="url(#mnt1)"/>
-      <polygon points="75,85 52,122 68,116 78,128 96,118" fill="#bae6fd" opacity="0.45"/>
-      <polygon points="120,240 245,65 370,240" fill="url(#mnt1)"/>
-      <polygon points="245,65 216,108 236,102 248,115 272,104" fill="#e0f2fe" opacity="0.5"/>
-      <polygon points="270,240 365,105 440,240" fill="url(#mnt1)"/>
-      <!-- Ближние сугробы и скалы -->
-      <path d="M0,175 Q110,145 210,178 T400,165 L400,240 L0,240 Z" fill="url(#mnt2)"/>
-      <!-- Силуэты заснеженных ёлок -->
-      <g fill="#071526">
-        <polygon points="34,142 22,172 46,172"/><polygon points="34,156 18,190 50,190"/>
-        <polygon points="62,154 52,180 72,180"/><polygon points="62,166 49,195 75,195"/>
-        <polygon points="338,146 325,178 351,178"/><polygon points="338,160 321,196 355,196"/>
-        <polygon points="368,136 354,170 382,170"/><polygon points="368,152 350,192 386,192"/>
-      </g>
-      <!-- Светящиеся кристаллы внизу -->
-      <polygon points="92,195 98,176 105,195 98,202" fill="#38bdf8" opacity="0.65"/>
-      <polygon points="106,198 110,185 115,198 110,203" fill="#7dd3fc" opacity="0.5"/>
-      <polygon points="295,192 302,172 309,192 302,200" fill="#38bdf8" opacity="0.65"/>
-    </svg>
-  `;
-  document.body.prepend(sc);
-})();
-</script>
-<script>
-const LIVE_LB = 'https://npoint.io';
-let topRefreshTmr = null;
-
-function getPlayerLeagueTag(bal) {
-  if (bal >= 20000000) return 'XIII • Создатель';
-  if (bal >= 10000000) return 'XII • Миф';
-  if (bal >= 5000000) return 'XI • Легенда';
-  if (bal >= 3000000) return 'X • Император';
-  if (bal >= 1000000) return 'IX • Титан';
-  if (bal >= 500000) return 'VIII • Лорд';
-  if (bal >= 350000) return 'VII • Барон';
-  if (bal >= 250000) return 'VI • Магнат';
-  if (bal >= 100000) return 'V • Элита';
-  if (bal >= 50000) return 'IV • Мастер';
-  if (bal >= 25000) return 'III • Охотник';
-  if (bal >= 10000) return 'II • Искатель';
-  if (bal >= 5000) return 'I • Старт';
-  return 'Новичок';
-}
-
-async function syncLeaderboard(showModal, silent) {
-  const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
-  const uid = u?.id ? 'cd_' + u.id : ('cd_' + (st.nick || 'player_' + Math.floor(Math.random()*999)).replace(/\s+/g, '_'));
-  const nm = st.nick || (u?.username ? '@' + u.username : (u?.first_name || 'Игрок'));
-
-  if (showModal && !silent) {
-    document.getElementById('topModal').classList.add('open');
-    document.getElementById('topListBox').innerHTML = '<div style="text-align:center;padding:20px;color:#7dd3fc">⏳ Синхронизация топа...</div>';
-  }
-
-  let bd = {};
-  try {
-    const r = await fetch(LIVE_LB + '?t=' + Date.now(), { cache: 'no-store' });
-    const j = await r.json();
-    if (j && j.players) bd = j.players;
-  } catch (e) {}
-
-  // Автоматически записываем и обновляем текущего игрока
-  const curBal = Math.floor(st.bal);
-  if (!bd[uid] || bd[uid].bal !== curBal || bd[uid].name !== nm) {
-    bd[uid] = { name: nm, bal: curBal, ts: Date.now() };
-    try {
-      await fetch(LIVE_LB, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ players: bd })
-      });
-    } catch (e) {}
-  }
-
-  if (showModal && document.getElementById('topModal').classList.contains('open')) {
-    const list = Object.values(bd)
-      .filter(v => v && v.name && !String(v.name).includes('🐱'))
-      .sort((a, b) => b.bal - a.bal)
-      .slice(0, 50);
-
-    const medals = ['🥇', '🥈', '🥉'];
-    document.getElementById('topListBox').innerHTML = list.length ? list.map((p, i) => {
-      const m = medals[i] || `<span style="color:#64748b">#${i + 1}</span>`;
-      const isMe = (p.name === nm);
-      return `<div class="row" style="padding:9px 12px;border-color:${isMe ? '#38bdf8' : (i < 3 ? '#fbbf24' : 'rgba(255,255,255,0.08)')}">
-        <div style="display:flex;align-items:center;gap:8px;overflow:hidden">
-          <b style="font-size:15px;min-width:24px">${m}</b>
-          <div style="overflow:hidden">
-            <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name} ${isMe ? '(Вы)' : ''}</div>
-            <div style="font-size:10px;color:#94a3b8">${getPlayerLeagueTag(p.bal)}</div>
-          </div>
-        </div>
-        <b style="color:#38bdf8;font-size:13px;white-space:nowrap">${kf(p.bal)} 💎</b>
-      </div>`;
-    }).join('') : '<div style="text-align:center;padding:16px;color:#94a3b8">Загрузка участников...</div>';
-  }
-}
-
-openTop = function() {
-  syncLeaderboard(true, false);
-  clearInterval(topRefreshTmr);
-  topRefreshTmr = setInterval(() => {
-    if (document.getElementById('topModal').classList.contains('open')) {
-      syncLeaderboard(true, true);
-    } else {
-      clearInterval(topRefreshTmr);
-    }
-  }, 5000);
-};
-
-// Автосинхронизация при входе и после любых начислений
-setTimeout(() => syncLeaderboard(false, true), 1000);
-const _origUpdTop = upd;
-upd = function() {
-  _origUpdTop();
-  syncLeaderboard(false, true);
-};
-</script>
-<div class="modal" id="topModal">
-  <div class="mbox" style="max-height:80vh;display:flex;flex-direction:column">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <b style="color:#fbbf24;font-size:16px">🏆 Топ игроков чата</b>
-      <button class="btn" style="padding:4px 10px" onclick="document.getElementById('topModal').classList.remove('open')">✖</button>
-    </div>
-    <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;text-align:left">Обновляется автоматически в реальном времени:</div>
-    <div id="topListBox" style="overflow-y:auto;display:flex;flex-direction:column;gap:6px;text-align:left;padding-right:2px">
-      <div style="text-align:center;padding:20px;color:#7dd3fc">Загрузка рейтинга...</div>
-    </div>
-  </div>
-</div>
-
-<script>
-const LIVE_LB = 'https://npoint.io';
-let topRefreshTmr = null;
-
-function getPlayerLeagueTag(bal) {
-  if (bal >= 20000000) return 'XIII • Создатель';
-  if (bal >= 10000000) return 'XII • Миф';
-  if (bal >= 5000000) return 'XI • Легенда';
-  if (bal >= 3000000) return 'X • Император';
-  if (bal >= 1000000) return 'IX • Титан';
-  if (bal >= 500000) return 'VIII • Лорд';
-  if (bal >= 350000) return 'VII • Барон';
-  if (bal >= 250000) return 'VI • Магнат';
-  if (bal >= 100000) return 'V • Элита';
-  if (bal >= 50000) return 'IV • Мастер';
-  if (bal >= 25000) return 'III • Охотник';
-  if (bal >= 10000) return 'II • Искатель';
-  if (bal >= 5000) return 'I • Старт';
-  return 'Новичок';
-}
-
-async function syncLeaderboard(showModal, silent) {
-  const modal = document.getElementById('topModal');
-  const box = document.getElementById('topListBox');
-  if (!modal || !box) return;
-
-  const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
-  const uid = u?.id ? 'cd_' + u.id : ('cd_' + (st.nick || 'player_me').replace(/\s+/g, '_'));
-  const nm = st.nick || (u?.username ? '@' + u.username : (u?.first_name || 'Игрок'));
-
-  if (showModal && !silent) {
-    modal.classList.add('open');
-    box.innerHTML = '<div style="text-align:center;padding:20px;color:#7dd3fc">⏳ Синхронизация топа...</div>';
-  }
-
-  let bd = {};
-  try {
-    const r = await fetch(LIVE_LB + '?t=' + Date.now(), { cache: 'no-store' });
-    const j = await r.json();
-    if (j && j.players) bd = j.players;
-  } catch (e) {}
-
-  const curBal = Math.floor(st.bal);
-  if (!bd[uid] || bd[uid].bal !== curBal || bd[uid].name !== nm) {
-    bd[uid] = { name: nm, bal: curBal, ts: Date.now() };
-    try {
-      await fetch(LIVE_LB, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ players: bd })
-      });
-    } catch (e) {}
-  }
-
-  if (showModal && modal.classList.contains('open')) {
-    const list = Object.values(bd)
-      .filter(v => v && v.name && !String(v.name).includes('🐱'))
-      .sort((a, b) => b.bal - a.bal)
-      .slice(0, 50);
-
-    const medals = ['🥇', '🥈', '🥉'];
-    box.innerHTML = list.length ? list.map((p, i) => {
-      const m = medals[i] || `<span style="color:#64748b">#${i + 1}</span>`;
-      const isMe = (p.name === nm);
-      return `<div class="row" style="padding:9px 12px;border-color:${isMe ? '#38bdf8' : (i < 3 ? '#fbbf24' : 'rgba(255,255,255,0.08)')}">
-        <div style="display:flex;align-items:center;gap:8px;overflow:hidden">
-          <b style="font-size:15px;min-width:24px">${m}</b>
-          <div style="overflow:hidden">
-            <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name} ${isMe ? '(Вы)' : ''}</div>
-            <div style="font-size:10px;color:#94a3b8">${getPlayerLeagueTag(p.bal)}</div>
-          </div>
-        </div>
-        <b style="color:#38bdf8;font-size:13px;white-space:nowrap">${kf(p.bal)} 💎</b>
-      </div>`;
-    }).join('') : '<div style="text-align:center;padding:16px;color:#94a3b8">Загрузка участников...</div>';
-  }
-}
-
-openTop = function() {
-  syncLeaderboard(true, false);
-  clearInterval(topRefreshTmr);
-  topRefreshTmr = setInterval(() => {
-    const m = document.getElementById('topModal');
-    if (m && m.classList.contains('open')) {
-      syncLeaderboard(true, true);
-    } else {
-      clearInterval(topRefreshTmr);
-    }
-  }, 5000);
-};
-
-setTimeout(() => syncLeaderboard(false, true), 1000);
-const _origUpdTop = upd;
-upd = function() {
-  _origUpdTop();
-  syncLeaderboard(false, true);
-};
-</script>
-<script>
-const CHAT_LB = 'https://jsonblob.com';
-let topTimer = null;
-
-async function syncChatTop(openWindow) {
-  const modal = document.getElementById('topModal');
-  const box = document.getElementById('topListBox');
-  if (!modal || !box) return;
-
-  const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
-  const uid = u?.id ? 'u_' + u.id : ('u_' + (st.nick || 'guest').replace(/\s+/g, '_'));
-  const nm = st.nick || (u?.username ? '@' + u.username : (u?.first_name || 'Игрок'));
-
-  if (openWindow) {
-    modal.classList.add('open');
-    box.innerHTML = '<div style="text-align:center;padding:20px;color:#7dd3fc">⏳ Загрузка игроков чата...</div>';
-  }
-
-  let data = { players: {} };
-  try {
-    const r = await fetch(CHAT_LB, { cache: 'no-store' });
-    if (r.ok) data = await r.json();
-    if (!data.players) data.players = {};
-  } catch (e) {}
-
-  // Записываем текущего игрока в общий список
-  data.players[uid] = {
-    name: nm,
-    bal: Math.max(data.players[uid]?.bal || 0, Math.floor(st.bal)),
-    ts: Date.now()
-  };
+async function openPromo() {
+  const raw = prompt('🎟 Введи промокод (или секретный код):');
+  if (!raw) return;
+  const code = raw.trim().toUpperCase();
+  if (code === 'MAKS2026') { document.getElementById('admModal').classList.add('open'); return; }
+  if (st.done.includes('p_' + code)) { toast('❌ Ты уже вводил этот код!'); return; }
 
   try {
-    await fetch(CHAT_LB, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-  } catch (e) {}
-
-  if (openWindow && modal.classList.contains('open')) {
-    const list = Object.values(data.players)
-      .filter(p => p && p.name)
-      .sort((a, b) => b.bal - a.bal)
-      .slice(0, 50);
-
-    const medals = ['🥇', '🥈', '🥉'];
-    box.innerHTML = list.length ? list.map((p, i) => {
-      const m = medals[i] || `<span style="color:#64748b">#${i + 1}</span>`;
-      const isMe = (p.name === nm);
-      return `<div class="row" style="padding:9px 12px;border-color:${isMe ? '#38bdf8' : (i < 3 ? '#fbbf24' : 'rgba(255,255,255,0.1)')}">
-        <div style="display:flex;align-items:center;gap:8px;overflow:hidden">
-          <b style="font-size:15px;min-width:24px">${m}</b>
-          <b style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name} ${isMe ? '(Вы)' : ''}</b>
-        </div>
-        <b style="color:#38bdf8;font-size:13px;white-space:nowrap">${kf(p.bal)} 💎</b>
-      </div>`;
-    }).join('') : '<div style="text-align:center;padding:16px">Пока пусто!</div>';
-  }
-}
-
-openTop = function() {
-  syncChatTop(true);
-  clearInterval(topTimer);
-  topTimer = setInterval(() => {
-    if (document.getElementById('topModal')?.classList.contains('open')) syncChatTop(true);
-    else clearInterval(topTimer);
-  }, 5000);
-};
-
-setTimeout(() => syncChatTop(false), 1000);
-const _updTopHook = upd;
-upd = function() {
-  _updTopHook();
-  syncChatTop(false);
-};
-</script>
-<script>
-(function() {
-  const SB_URL = 'https://supabase.co';
-  const SB_KEY = 'sb_publishable_ZiC0CKHb4Hig-jxNmTL7xA_Xn9W3V1W';
-  let topTimer = null;
-
-  function getLeague(bal) {
-    if (bal >= 20000000) return 'XIII • Создатель';
-    if (bal >= 10000000) return 'XII • Миф';
-    if (bal >= 5000000) return 'XI • Легенда';
-    if (bal >= 3000000) return 'X • Император';
-    if (bal >= 1000000) return 'IX • Титан';
-    if (bal >= 500000) return 'VIII • Лорд';
-    if (bal >= 350000) return 'VII • Барон';
-    if (bal >= 250000) return 'VI • Магнат';
-    if (bal >= 100000) return 'V • Элита';
-    if (bal >= 50000) return 'IV • Мастер';
-    if (bal >= 25000) return 'III • Охотник';
-    if (bal >= 10000) return 'II • Искатель';
-    if (bal >= 5000) return 'I • Старт';
-    return 'Новичок';
-  }
-
-  async function syncSupabaseTop(openWindow, silent) {
-    const modal = document.getElementById('topModal');
-    const box = document.getElementById('topListBox');
-    if (!modal || !box) return;
-
+    const r = await fetch(`${SB_URL}/rest/v1/promos?code=eq.${encodeURIComponent(code)}`, { headers: SB_HDR });
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows.length) { toast('❌ Неверный промокод!'); return; }
+    const p = rows;
     const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
-    const uid = u?.id ? 'tg_' + u.id : ('guest_' + (st.nick || 'anon').replace(/\s+/g, '_'));
-    const nm = st.nick || (u?.username ? '@' + u.username : (u?.first_name || 'Игрок'));
+    const uid = u?.id ? 'tg_' + u.id : ('g_' + (st.nick || 'anon'));
+    if ((p.used_by || []).includes(uid)) { toast('❌ Ты уже активировал этот код!'); return; }
+    if (p.uses_left <= 0) { toast('⏳ Лимит активаций этого промокода исчерпан!'); return; }
 
-    if (openWindow && !silent) {
-      modal.classList.add('open');
-      box.innerHTML = '<div style="text-align:center;padding:20px;color:#7dd3fc">⏳ Загрузка игроков чата...</div>';
-    }
+    await fetch(`${SB_URL}/rest/v1/promos?code=eq.${encodeURIComponent(code)}`, {
+      method: 'PATCH', headers: SB_HDR,
+      body: JSON.stringify({ uses_left: p.uses_left - 1, used_by: [...(p.used_by || []), uid] })
+    });
 
-    const headers = {
-      'apikey': SB_KEY,
-      'Authorization': 'Bearer ' + SB_KEY,
-      'Content-Type': 'application/json'
-    };
+    st.done.push('p_' + code);
+    if (p.kind === 'G') { st.bal += p.val; toast(`🎉 Промокод: +${p.val} 💎!`); }
+    else if (p.kind === 'T') { st.tk += p.val; checkTickets(); toast(`🎉 Промокод: +${p.val} 🎟!`); }
+    else if (p.kind === 'C') { alert(`🎟 Твой ключ от Звёздного Кейса (${p.val} ⭐️):\n\nCASE-${p.val}-${code}\n\nПерейди во вкладку «🎮 Игры» -> выбери кейс ${p.val} ⭐️ и введи этот ключ!`); }
+    sfx('win'); save(); upd();
+  } catch (e) { toast('❌ Ошибка проверки промокода'); }
+}
 
-    try {
-      await fetch(`${SB_URL}/rest/v1/players?on_conflict=id`, {
-        method: 'POST',
-        headers: { ...headers, 'Prefer': 'resolution=merge-duplicates' },
-        body: JSON.stringify({ id: uid, name: nm, bal: Math.floor(st.bal) })
-      });
-    } catch (e) {}
-
-    if (openWindow && modal.classList.contains('open')) {
-      try {
-        const r = await fetch(`${SB_URL}/rest/v1/players?select=id,name,bal&order=bal.desc&limit=50`, { headers });
-        const list = await r.json();
-        const medals = ['🥇', '🥈', '🥉'];
-        box.innerHTML = Array.isArray(list) && list.length ? list.map((p, i) => {
-          const m = medals[i] || `<span style="color:#64748b">#${i + 1}</span>`;
-          const isMe = (p.id === uid);
-          return `<div class="row" style="padding:9px 12px;border-color:${isMe ? '#38bdf8' : (i < 3 ? '#fbbf24' : 'rgba(255,255,255,0.1)')}">
-            <div style="display:flex;align-items:center;gap:8px;overflow:hidden">
-              <b style="font-size:15px;min-width:24px">${m}</b>
-              <div style="overflow:hidden">
-                <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name} ${isMe ? '(Вы)' : ''}</div>
-                <div style="font-size:10px;color:#94a3b8">${getLeague(p.bal)}</div>
-              </div>
-            </div>
-            <b style="color:#38bdf8;font-size:13px;white-space:nowrap">${kf(p.bal)} 💎</b>
-          </div>`;
-        }).join('') : '<div style="text-align:center;padding:16px">Пока пусто!</div>';
-      } catch (e) {
-        box.innerHTML = '<div style="text-align:center;color:#f87171">Ошибка загрузки базы</div>';
-      }
-    }
+async function genCode(kind, val) {
+  const uses = parseInt(document.getElementById('admUses').value || '1', 10);
+  const rnd = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const code = kind === 'C' ? `CASE-${val}-${rnd}` : `CD-${kind}${val}-${rnd}`;
+  if (kind === 'C') {
+    document.getElementById('genOut').innerHTML = `Ключ кейса (${val} ⭐️):<br><span style="font-size:15px;color:#fde047;user-select:all">${code}</span>`;
+    toast('Ключ кейса готов!'); return;
   }
+  try {
+    await fetch(`${SB_URL}/rest/v1/promos`, {
+      method: 'POST', headers: SB_HDR,
+      body: JSON.stringify({ code, kind, val, uses_left: uses, used_by: [] })
+    });
+    document.getElementById('genOut').innerHTML = `Код на ${uses} чел.:<br><span style="font-size:15px;color:#fde047;user-select:all">${code}</span>`;
+    toast('✅ Промокод сохранён в базу!');
+  } catch (e) { toast('❌ Ошибка сохранения кода'); }
+}
 
-  window.openTop = function() {
-    syncSupabaseTop(true, false);
-    clearInterval(topTimer);
-    topTimer = setInterval(() => {
-      if (document.getElementById('topModal')?.classList.contains('open')) syncSupabaseTop(true, true);
-      else clearInterval(topTimer);
-    }, 5000);
-  };
+const END_TS = new Date('2026-12-12T18:00:00+03:00').getTime();
+function renderAir() {
+  const diff = Math.max(0, END_TS - Date.now());
+  const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000);
+  document.getElementById('seasonTmr').innerText = diff > 0 ? `${d}д ${h}ч ${m}м` : '🎉 РАЗДАЧА ОТКРЫТА!';
+  document.getElementById('airList').innerHTML = LEAGUES.map(l => {
+    const ok = st.bal >= l.req;
+    const btn = ok
+      ? (diff <= 0 ? `<button class="btn btn-acc" onclick="claimAir('${l.n}','${l.rew}')">Забрать 🎁</button>` : `<span style="color:#4ade80;font-size:11px;font-weight:800">Достигнуто ✅</span>`)
+      : `<span style="color:#64748b;font-size:11px">🔒 ${kf(l.req)}</span>`;
+    return `<div class="row" style="border-color:${ok ? '#38bdf8' : 'rgba(255,255,255,0.1)'}"><div><b style="font-size:13px">${l.n}</b><div style="font-size:10px;color:#94a3b8">${diff <= 0 && ok ? l.rew : 'Цель: ' + kf(l.req) + ' 💎 • Награда откроется 12 дек.'}</div></div>${btn}</div>`;
+  }).join('');
+}
 
-  setTimeout(() => syncSupabaseTop(false, true), 1200);
-  const prevUpd = window.upd;
-  window.upd = function() {
-    if (typeof prevUpd === 'function') prevUpd();
-    syncSupabaseTop(false, true);
-  };
-})();
+function claimAir(lgName, rew) {
+  alert(`🎁 ТВОЙ AIRDROP 1-ГО СЕЗОНА!\n\nЛига: ${lgName}\nНаграда: ${rew}\nИгрок: ${st.nick || 'Игрок'}\nЧек: #AIR-${Math.floor(10000 + Math.random() * 90000)}\n\nСделай скриншот и отправь @maksyuga в чат!`);
+}
+
+async function syncTop(openWin) {
+  const modal = document.getElementById('topModal'), box = document.getElementById('topListBox');
+  const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  const uid = u?.id ? 'tg_' + u.id : ('g_' + (st.nick || 'anon').replace(/\s+/g, '_'));
+  const nm = st.nick || (u?.username ? '@' + u.username : (u?.first_name || 'Игрок'));
+  if (openWin) { modal.classList.add('open'); box.innerHTML = '<div style="text-align:center;padding:18px;color:#7dd3fc">⏳ Загрузка...</div>'; }
+  try {
+    await fetch(`${SB_URL}/rest/v1/players?on_conflict=id`, {
+      method: 'POST', headers: { ...SB_HDR, 'Prefer': 'resolution=merge-duplicates' },
+      body: JSON.stringify({ id: uid, name: nm, bal: Math.floor(st.bal), frame: st.curFrame || '' })
+    });
+    if (openWin) {
+      const r = await fetch(`${SB_URL}/rest/v1/players?select=id,name,bal&order=bal.desc&limit=50`, { headers: SB_HDR });
+      const list = await r.json();
+      const medals = ['🥇', '🥈', '🥉'];
+      box.innerHTML = Array.isArray(list) && list.length ? list.map((p, i) => `<div class="row" style="padding:8px 11px;border-color:${p.id === uid ? '#38bdf8' : 'rgba(255,255,255,0.1)'}"><b>${medals[i] || '#' + (i + 1)} ${p.name}</b><b style="color:#38bdf8">${kf(p.bal)} 💎</b></div>`).join('') : '<div style="text-align:center">Пока пусто</div>';
+    }
+  } catch (e) { if (openWin) box.innerHTML = '<div style="text-align:center;color:#f87171">Выполни SQL-запрос в Supabase</div>'; }
+}
+const openTop = () => syncTop(true);
+
+function upd() {
+  document.getElementById('balV').innerText = kf(st.bal);
+  document.getElementById('uPill').innerText = '💎 ' + (st.nick || 'Игрок');
+  let cur = 'Новичок', next = LEAGUES, prev = 0;
+  for (let i = 0; i < LEAGUES.length; i++) {
+    if (st.bal >= LEAGUES[i].req) { cur = LEAGUES[i].n; prev = LEAGUES[i].req; next = LEAGUES[i + 1] || null; }
+  }
+  document.getElementById('lgCur').innerText = cur;
+  document.getElementById('lgNext').innerText = next ? `Цель: ${kf(next.req)} >` : 'МАКСИМУМ 👑';
+  document.getElementById('lgFill').style.width = next ? Math.min(100, Math.max(5, ((st.bal - prev) / (next.req - prev)) * 100)) + '%' : '100%';
+  syncTop(false);
+}
+
+try { const tg = window.Telegram?.WebApp; if (tg) { tg.ready(); tg.expand(); const u = tg.initDataUnsafe?.user; if (u && !st.nick) st.nick = u.username ? '@' + u.username : u.first_name; } } catch (e) {}
+if (st.done.includes('chat')) { document.getElementById('tsk1').innerText = 'Done'; document.getElementById('tsk1').disabled = true; }
+if (st.done.includes('react')) { document.getElementById('tsk2').innerText = 'Done'; document.getElementById('tsk2').disabled = true; }
+if (st.done.includes('msg')) { document.getElementById('tsk3').innerText = 'Done'; document.getElementById('tsk3').disabled = true; }
+
+applyTh(); applyStyle(); checkTickets(); upd(); updFarm();
+setInterval(() => { updFarm(); checkTickets(); }, 1000);
 </script>
-
-
+</body>
+</html>
