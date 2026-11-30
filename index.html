@@ -985,3 +985,110 @@ function spinCsCaseFinal() {
   if (nav) nav.style.display = 'flex';
 })();
 </script>
+<style>
+.nav-fixed{position:fixed!important;bottom:10px!important;left:10px!important;right:10px!important;max-width:390px!important;margin:0 auto!important;background:#0f141d!important;border:1.5px solid var(--acc)!important;border-radius:20px!important;display:flex!important;padding:5px!important;z-index:9999!important;box-shadow:0 10px 30px rgba(0,0,0,0.85)!important}
+</style>
+
+<script>
+(function(){
+  if (!document.getElementById('t-games')) {
+    const gDiv = document.createElement('div');
+    gDiv.className = 'tab';
+    gDiv.id = 't-games';
+    const tasksTab = document.getElementById('t-tasks');
+    if (tasksTab && tasksTab.parentNode) tasksTab.parentNode.insertBefore(gDiv, tasksTab.nextSibling);
+    else document.body.appendChild(gDiv);
+  }
+
+  let nav = document.querySelector('.nav');
+  if (!nav) {
+    nav = document.createElement('div');
+    nav.innerHTML = `
+      <button class="nb act" id="nHome" onclick="go('home',this)"><span>💎</span>Главная</button>
+      <button class="nb" id="nTasks" onclick="go('tasks',this)"><span>📋</span>Задания</button>
+      <button class="nb" id="nGames" onclick="go('games',this)"><span>🎮</span>Игры</button>
+      <button class="nb" id="nAir" onclick="go('air',this)"><span>🪙</span>Airdrop</button>
+      <button class="nb" id="nS2" onclick="go('s2',this)"><span>❄️</span>2 Сезон</button>
+    `;
+    document.body.appendChild(nav);
+  }
+  nav.className = 'nav nav-fixed';
+  if (typeof renderGames === 'function') renderGames();
+})();
+</script>
+<script>
+// Секретная соль для генерации подписи чеков (известна только в коде)
+const RECEIPT_SALT = 'MAKS_CD_SECRET_99182';
+
+function makeReceiptHash(uid, prizeText) {
+  const raw = `${uid}|${prizeText.trim()}|${RECEIPT_SALT}`;
+  let h1 = 0x811c9dc5, h2 = 0x1b873593;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw.charCodeAt(i);
+    h1 ^= ch; h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch; h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  const p1 = (h1 >>> 0).toString(36).toUpperCase().padStart(6, '0');
+  const p2 = (h2 >>> 0).toString(36).toUpperCase().padStart(6, '0');
+  return `CD-${p1.slice(0, 4)}-${p2.slice(0, 4)}`;
+}
+
+// 1. Защищённый чек для Airdrop 12 декабря
+claimAir = function(lgName, rew) {
+  const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  const uid = u?.id ? String(u.id) : (st.nick || 'guest');
+  const fullPrize = `${lgName} (${rew})`;
+  const sig = makeReceiptHash(uid, fullPrize);
+  alert(`🎁 ТВОЙ AIRDROP 1-ГО СЕЗОНА!\n\nИгрок: ${st.nick || 'Игрок'}\nID: ${uid}\nПриз: ${fullPrize}\nКод проверки: ${sig}\n\nСделай скриншот и отправь @maksyuga в чат!`);
+};
+
+// 2. Защищённый чек для выигрышей из Звёздных Кейсов
+const _origSpinFinal = typeof spinCsCaseFinal === 'function' ? spinCsCaseFinal : null;
+if (_origSpinFinal) {
+  const _origAlert = window.alert;
+  window.alert = function(msg) {
+    if (typeof msg === 'string' && msg.includes('ПОЗДРАВЛЯЕМ! ТВОЙ ПРИЗ:')) {
+      const m = msg.match(/Приз:\s*(.+)/);
+      const prizeName = m ? m.trim() : 'Приз кейса';
+      const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+      const uid = u?.id ? String(u.id) : (st.nick || 'guest');
+      const sig = makeReceiptHash(uid, prizeName);
+      _origAlert(`🎁 ПОЗДРАВЛЯЕМ! ТВОЙ ПРИЗ:\n\nИгрок: ${st.nick || 'Игрок'}\nID: ${uid}\nПриз: ${prizeName}\nКод проверки: ${sig}\n\nСделай скриншот и отправь @maksyuga в чат!`);
+      return;
+    }
+    _origAlert(msg);
+  };
+}
+
+// 3. Добавляем кнопку «🔍 Проверить чек» в админ-панель MAKS2026
+(function(){
+  const admBox = document.querySelector('#admModal .mbox');
+  if (!admBox || document.getElementById('verifyReceiptBtn')) return;
+  const vBtn = document.createElement('button');
+  vBtn.id = 'verifyReceiptBtn';
+  vBtn.className = 'btn';
+  vBtn.style.cssText = 'width:100%;margin-top:8px;background:#10b981;color:#000;font-weight:900';
+  vBtn.innerText = '🔍 Проверить подлинность чека';
+  vBtn.onclick = verifyUserReceipt;
+  admBox.appendChild(vBtn);
+})();
+
+function verifyUserReceipt() {
+  const uid = prompt('1/3. Введи ID игрока со скриншота (например: 123456789):');
+  if (!uid || !uid.trim()) return;
+  const prize = prompt('2/3. Введи точное название приза со скриншота (например: Подарок Ракета (50 ⭐️)):');
+  if (!prize || !prize.trim()) return;
+  const userSig = prompt('3/3. Введи Код проверки со скриншота (вида CD-XXXX-XXXX):');
+  if (!userSig || !userSig.trim()) return;
+
+  const expected = makeReceiptHash(uid.trim(), prize.trim());
+  const out = document.getElementById('genOut');
+  if (expected === userSig.trim().toUpperCase()) {
+    if (out) out.innerHTML = `<span style="color:#4ade80;font-size:14px">✅ ЧЕК ПОДЛИННЫЙ!</span><br>Приз: ${prize.trim()}<br>Можно выдавать награду!`;
+    toast('✅ Чек подтверждён!');
+  } else {
+    if (out) out.innerHTML = `<span style="color:#f87171;font-size:14px">❌ ПОДДЕЛКА!</span><br>Ожидался код: ${expected}<br>Игрок пытался обмануть!`;
+    toast('❌ Обнаружена подделка!');
+  }
+}
+</script>
