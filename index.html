@@ -1445,3 +1445,85 @@ window.openTop = async function() {
   }
 })();
 </script>
+<script>
+(function(){
+  function makeInstantPromo(kind, val) {
+    const rnd = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const sig = ((val * 7 + kind.charCodeAt(0) * 13 + parseInt(rnd, 36)) % 89 + 10);
+    const code = kind === 'C' ? `CASE-${val}-${rnd}` : `CD-${kind}${val}-${rnd}${sig}`;
+    const out = document.getElementById('genOut');
+    if (out) {
+      const label = kind === 'G' ? `+${val} 💎` : (kind === 'T' ? `+${val} 🎟` : `Кейс ${val} ⭐️`);
+      out.innerHTML = `✅ Готовый код (${label}):<br><span style="font-size:17px;color:#fde047;user-select:all">${code}</span><br><span style="font-size:10px;color:#94a3b8">Нажми на код, чтобы скопировать и отправить игроку</span>`;
+    }
+    if (typeof toast === 'function') toast('✅ Промокод создан!');
+  }
+
+  // Перепривязываем ВСЕ кнопки внутри админ-окна MAKS2026 напрямую (минуя старую функцию!)
+  const adm = document.getElementById('admModal');
+  if (adm) {
+    adm.querySelectorAll('button').forEach(btn => {
+      const oc = btn.getAttribute('onclick') || '';
+      const m = oc.match(/genCode\('([GTC])'\s*,\s*(\d+)\)/);
+      if (m) {
+        const k = m[1], v = parseInt(m[2], 10);
+        btn.removeAttribute('onclick');
+        btn.onclick = function() { makeInstantPromo(k, v); };
+      }
+    });
+  }
+
+  // Назначаем проверку этих кодов на кнопку "Ввести промокод"
+  window.openPromo = function() {
+    const raw = prompt('🎟 Введи промокод (или админ-код):');
+    if (!raw) return;
+    const code = raw.trim().toUpperCase();
+
+    if (code === 'MAKS2026') {
+      if (adm) adm.classList.add('open');
+      return;
+    }
+
+    if (typeof st !== 'undefined') {
+      st.done = st.done || [];
+      if (st.done.includes('p_' + code)) {
+        if (typeof toast === 'function') toast('❌ Ты уже активировал этот код!');
+        return;
+      }
+
+      const m = code.match(/^CD-([GT])(\d+)-([A-Z0-9]{4})(\d{2})$/);
+      if (!m) {
+        if (typeof toast === 'function') toast('❌ Неверный промокод!');
+        return;
+      }
+
+      const kind = m[1], val = parseInt(m[2], 10), rnd = m[3], sig = parseInt(m[4], 10);
+      const expectedSig = ((val * 7 + kind.charCodeAt(0) * 13 + parseInt(rnd, 36)) % 89 + 10);
+      if (sig !== expectedSig) {
+        if (typeof toast === 'function') toast('❌ Недействительный промокод!');
+        return;
+      }
+
+      st.done.push('p_' + code);
+      if (kind === 'G') {
+        st.bal += val;
+        if (typeof toast === 'function') toast(`🎉 Промокод активирован: +${val} 💎!`);
+      } else if (kind === 'T') {
+        st.tk += val;
+        if (typeof checkTickets === 'function') checkTickets();
+        if (typeof toast === 'function') toast(`🎉 Промокод активирован: +${val} 🎟!`);
+      }
+      if (typeof sfx === 'function') sfx('win');
+      if (typeof save === 'function') save();
+      if (typeof upd === 'function') upd();
+    }
+  };
+
+  document.querySelectorAll('#t-tasks button').forEach(b => {
+    if ((b.getAttribute('onclick') || '').includes('openPromo')) {
+      b.removeAttribute('onclick');
+      b.onclick = window.openPromo;
+    }
+  });
+})();
+</script>
