@@ -55,7 +55,6 @@
   <div class="toast" id="toast"></div>
   <div id="ghost"></div>
 
-  <!-- Главное стартовое меню с большим крутым котиком -->
   <div id="startScreen" style="position:fixed;inset:0;background:linear-gradient(180deg,#d97706 0%,#78350f 100%);z-index:2400;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff">
     <div style="background:#fef3c7;color:#78350f;border:2.5px solid #451a03;padding:4px 14px;border-radius:16px;font-size:11px;font-weight:900;margin-bottom:8px">🐾 PSYGAME • CATIZEN EDITION</div>
     <svg viewBox="0 0 120 120" width="108" height="108" style="margin-bottom:4px;filter:drop-shadow(0 6px 0 #451a03)">
@@ -97,7 +96,6 @@
     <button onclick="launchCafe()" style="width:100%;max-width:340px;padding:14px;border-radius:18px;border:3px solid #451a03;background:linear-gradient(180deg,#84cc16,#4d7c0f);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #365314">▶️ Играть • Season 2</button>
   </div>
 
-  <!-- Сцена Кафе -->
   <div class="cafe-wrap">
     <canvas id="cafeCvs" width="410" height="245"></canvas>
     <div class="top-icon" style="top:52px;left:48px" onclick="openModal('fishModal')"><span style="font-size:22px">🪣</span><span>Fishing</span></div>
@@ -139,31 +137,37 @@
   <div class="modal" id="inviteModal"><div class="mbox"><div class="m-top"><b>💌 Пригласить (Invite)</b><button class="m-x" onclick="closeModal('inviteModal')">✖</button></div><div style="font-size:40px;margin-bottom:6px">👥🐾</div><p style="font-size:12px;margin-bottom:10px">Приглашай друзей и получай <b>+1 000 🐾</b>!</p><button class="btn-buy" style="width:100%;padding:11px" onclick="inviteFriend()">📤 Отправить (+1 000 🐾)</button></div></div>
   <div class="modal" id="seasonsModal"><div class="mbox"><div class="m-top"><b>🏆 Статистика Сезонов</b><button class="m-x" onclick="closeModal('seasonsModal')">✖</button></div><div id="seasonsStatsBox"></div></div></div>
 <script>
-const SAVE_KEY = 'psygame_cz_final_ok_v1';
+const SAVE_KEY = 'psygame_cz_final_ok_v2';
 let st = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || {
-  bal: 250, totalEarned: 250, grid:,
-  maxLvl: 1, genCount: 0, merges: 0, cafeLvl: 1, feedEnd: 0, doneTasks: '', claimedAch: ''
+  bal: 250,
+  totalEarned: 250,
+  grid: new Array(12).fill(0),
+  maxLvl: 1,
+  genCount: 0,
+  merges: 0,
+  cafeLvl: 1,
+  feedEnd: 0,
+  doneTasks: '',
+  claimedAch: ''
 };
 const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify(st));
 const fmt = n => n >= 1e9 ? (n/1e9).toFixed(2)+'B' : (n >= 1e6 ? (n/1e6).toFixed(2)+'M' : (n >= 1e3 ? (n/1e3).toFixed(1)+'K' : Math.floor(n)));
 const toast = m => { const t = document.getElementById('toast'); t.innerText = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2100); };
 
-// 7 Лиг от Бронзовой до Королевской (хранятся простыми строками без вложенных скобок)
 const LG_RAW = 'Бронзовая лига|🥉|0|Базовый Airdrop (x1.0);Серебряная лига|🥈|5000|Серебряный бокс (x1.5);Золотая лига|🥇|25000|Золотой бокс (x2.2);Платиновая лига|💠|100000|Платиновый дроп (x3.5);Бриллиантовая лига|💎|500000|Бриллиантовый пул (x5.0);Мастер лига|🔮|2500000|Мастер-доля + NFT (x8.0);Королевская лига|👑|10000000|Королевский Джекпот (x15)';
-const LEAGUES_DATA = LG_RAW.split(';').map(row => { const p = row.split('|'); return { name: p[0], cup: p[1], min: Number(p[2]), drop: p[3] }; });
+const LEAGUES_DATA = LG_RAW.split(';').map(row => { const p = row.split('|'); return { name: p.at(0), cup: p.at(1), min: Number(p.at(2)), drop: p.at(3) }; });
 
 function getCurrentLeague() {
-  let cur = LEAGUES_DATA[0];
+  let cur = LEAGUES_DATA.at(0);
   LEAGUES_DATA.forEach(l => { if (st.totalEarned >= l.min) cur = l; });
   return cur;
 }
 
-// 12 цветовых тем + 6 аксессуаров = уникальные цветные котики на каждом уровне от 1 до 100
 const FUR_RAW = '#fed7aa|#ea580c;#ffffff|#94a3b8;#fde68a|#d97706;#cbd5e1|#475569;#fbcfe8|#db2777;#bae6fd|#0284c7;#ddd6fe|#7c3aed;#bbf7d0|#16a34a;#fecaca|#dc2626;#fef08a|#ca8a04;#e9d5ff|#6b21a8;#99f6e4|#0d9488';
 const FUR_LIST = FUR_RAW.split(';').map(x => x.split('|'));
 
 function getUniqueCatSvg(lvl, size = 56) {
-  const f = FUR_LIST[(lvl - 1) % FUR_LIST.length];
+  const f = FUR_LIST.at((lvl - 1) % FUR_LIST.length);
   const acc = lvl % 6;
   const eyeCol = lvl % 2 === 0 ? '#0284c7' : '#d97706';
   let extra = '';
@@ -174,13 +178,13 @@ function getUniqueCatSvg(lvl, size = 56) {
   else if (acc === 5 || lvl >= 50) extra = '<polygon points="24,14 28,5 34,11 40,5 44,14" fill="#fbbf24" stroke="#78350f" stroke-width="1.5"/>';
 
   return `<svg viewBox="0 0 68 74" width="${size}" height="${size}">
-    <path d="M47,58 Q62,50 58,36" fill="none" stroke="${f[1]}" stroke-width="5" stroke-linecap="round"/>
-    <ellipse cx="34" cy="54" rx="15" ry="13" fill="${f[0]}" stroke="#451a03" stroke-width="2"/>
+    <path d="M47,58 Q62,50 58,36" fill="none" stroke="${f.at(1)}" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="34" cy="54" rx="15" ry="13" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
     <ellipse cx="27" cy="65" rx="4.5" ry="3.5" fill="#fff" stroke="#451a03" stroke-width="1.8"/>
     <ellipse cx="41" cy="65" rx="4.5" ry="3.5" fill="#fff" stroke="#451a03" stroke-width="1.8"/>
-    <polygon points="16,25 14,7 29,17" fill="${f[0]}" stroke="#451a03" stroke-width="2"/>
-    <polygon points="52,25 54,7 39,17" fill="${f[0]}" stroke="#451a03" stroke-width="2"/>
-    <ellipse cx="34" cy="30" rx="20" ry="17" fill="${f[0]}" stroke="#451a03" stroke-width="2"/>
+    <polygon points="16,25 14,7 29,17" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
+    <polygon points="52,25 54,7 39,17" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
+    <ellipse cx="34" cy="30" rx="20" ry="17" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
     <ellipse cx="27" cy="29" rx="3.8" ry="4.5" fill="${eyeCol}"/><ellipse cx="41" cy="29" rx="3.8" ry="4.5" fill="${eyeCol}"/>
     <circle cx="26" cy="27.5" r="1.6" fill="#fff"/><circle cx="40" cy="27.5" r="1.6" fill="#fff"/>
     <polygon points="31.5,34 36.5,34 34,37" fill="#f43f5e"/>
@@ -205,7 +209,7 @@ function toggleBgm() {
     bgmTimer = setInterval(() => {
       if (!bgmOn) return;
       const o = aCtx.createOscillator(), g = aCtx.createGain(), now = aCtx.currentTime;
-      o.type = 'sine'; o.frequency.setValueAtTime(MELODY[noteIdx % MELODY.length], now); noteIdx++;
+      o.type = 'sine'; o.frequency.setValueAtTime(MELODY.at(noteIdx % MELODY.length), now); noteIdx++;
       g.gain.setValueAtTime(0.035, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
       o.connect(g); g.connect(aCtx.destination); o.start(now); o.stop(now + 0.34);
     }, 380);
@@ -234,8 +238,8 @@ function launchCafe() {
 }
 const cvs = document.getElementById('cafeCvs'), ctx = cvs.getContext('2d');
 let popCoins = new Array();
-const visitors = '95|155|0.45|0|#38bdf8;245|175|-0.4|60|#f472b6'.split(';').map(r => { const p = r.split('|'); return { x: +p[0], y: +p[1], vx: +p[2], pet: +p[3], shirt: p[4] }; });
-const cafeCats = '145|165|0.65|0.3|#fed7aa;215|185|-0.55|-0.25|#ffffff;280|160|-0.6|0.35|#fde68a'.split(';').map(r => { const p = r.split('|'); return { x: +p[0], y: +p[1], vx: +p[2], vy: +p[3], col: p[4] }; });
+const visitors = '95|155|0.45|0|#38bdf8;245|175|-0.4|60|#f472b6'.split(';').map(r => { const p = r.split('|'); return { x: +p.at(0), y: +p.at(1), vx: +p.at(2), pet: +p.at(3), shirt: p.at(4) }; });
+const cafeCats = '145|165|0.65|0.3|#fed7aa;215|185|-0.55|-0.25|#ffffff;280|160|-0.6|0.35|#fde68a'.split(';').map(r => { const p = r.split('|'); return { x: +p.at(0), y: +p.at(1), vx: +p.at(2), vy: +p.at(3), col: p.at(4) }; });
 
 function renderCafe(t) {
   ctx.clearRect(0, 0, 410, 245);
@@ -275,7 +279,7 @@ function renderCafe(t) {
 
   const cnt = Math.min(3, Math.max(1, st.grid.filter(x => x > 0).length));
   for (let i = 0; i < cnt; i++) {
-    const c = cafeCats[i]; c.x += c.vx; c.y += c.vy;
+    const c = cafeCats.at(i); c.x += c.vx; c.y += c.vy;
     if (c.x < 40 || c.x > 340) c.vx *= -1; if (c.y < 105 || c.y > 215) c.vy *= -1;
     const hop = Math.abs(Math.sin(t / 150 + i)) * 3.5;
     ctx.fillStyle = c.col; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
@@ -289,6 +293,7 @@ function renderCafe(t) {
   ctx.globalAlpha = 1; requestAnimationFrame(renderCafe);
 }
 requestAnimationFrame(renderCafe);
+
 const getGenLvl = () => Math.max(1, st.maxLvl - 3);
 const getGenCost = () => Math.floor(50 * Math.pow(1.32, st.genCount));
 const getCatInc = lvl => Math.floor(4 * Math.pow(1.42, lvl - 1));
@@ -312,7 +317,7 @@ function renderBoard() {
         e.preventDefault(); dragIdx = i; slot.classList.add('drag');
         ghost.innerHTML = getUniqueCatSvg(v, 68); ghost.style.display = 'flex';
         ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; playSfx('pop');
-        document.querySelectorAll('.bed-slot').forEach((el, idx) => { if (idx !== i && st.grid[idx] === v) el.classList.add('match'); });
+        document.querySelectorAll('.bed-slot').forEach((el, idx) => { if (idx !== i && st.grid.at(idx) === v) el.classList.add('match'); });
       };
     }
     board.appendChild(slot);
@@ -328,7 +333,7 @@ window.addEventListener('pointerup', e => {
   if (target) {
     const to = parseInt(target.dataset.i, 10);
     if (to !== dragIdx) {
-      const a = st.grid[dragIdx], b = st.grid[to];
+      const a = st.grid.at(dragIdx), b = st.grid.at(to);
       if (b === 0) { st.grid[to] = a; st.grid[dragIdx] = 0; playSfx('pop'); }
       else if (a === b && a < 100) {
         const next = a + 1; st.grid[to] = next; st.grid[dragIdx] = 0; st.merges++;
@@ -349,7 +354,6 @@ function generateCat() {
   st.bal -= cost; st.grid[free] = lvl; st.genCount++;
   playSfx('pop'); save(); renderBoard(); updUI();
 }
-
 function openModal(id) {
   document.getElementById(id).classList.add('open');
   if (id === 'leaguesModal') {
@@ -375,6 +379,7 @@ function openModal(id) {
   }
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
 function switchShopTab(tab) {
   document.getElementById('sTabCats').classList.toggle('act', tab === 'cats');
   document.getElementById('sTabCafe').classList.toggle('act', tab === 'cafe');
@@ -403,13 +408,13 @@ function switchEarnTab(tab) {
   document.getElementById('eTabTasks').classList.toggle('act', tab === 'tasks');
   document.getElementById('eTabAch').classList.toggle('act', tab === 'ach');
   if (tab === 'tasks') {
-    const tList = 't_chat|📢 Подписаться на чат PsyGame|500|0;t_daily|🔥 Ежедневный визит в Кафе|300|0;t_share|📤 Поделиться игрой в чате|700|1'.split(';').map(x => { const p = x.split('|'); return { id: p[0], n: p[1], r: +p[2], sh: p[3] === '1' }; });
+    const tList = 't_chat|📢 Подписаться на чат PsyGame|500|0;t_daily|🔥 Ежедневный визит в Кафе|300|0;t_share|📤 Поделиться игрой в чате|700|1'.split(';').map(x => { const p = x.split('|'); return { id: p.at(0), n: p.at(1), r: +p.at(2), sh: p.at(3) === '1' }; });
     document.getElementById('earnBody').innerHTML = tList.map(t => {
       const done = st.doneTasks.includes(t.id);
       return `<div class="item-card"><div><b>${t.n}</b><div style="font-size:11px;color:#15803d">+${t.r} 🐾</div></div><button class="btn-buy" ${done ? 'disabled' : ''} onclick="claimTask('${t.id}',${t.r},${t.sh})">${done ? 'Готово ✅' : 'Забрать'}</button></div>`;
     }).join('');
   } else {
-    const aList = `a_m10|🐱 Сделать 10 слияний котиков|${st.merges >= 10 ? 1 : 0}|800;a_l5|⭐ Открыть котика 5 уровня|${st.maxLvl >= 5 ? 1 : 0}|1500;a_l10|👑 Открыть котика 10 уровня|${st.maxLvl >= 10 ? 1 : 0}|5000`.split(';').map(x => { const p = x.split('|'); return { id: p[0], n: p[1], ok: p[2] === '1', r: +p[3] }; });
+    const aList = `a_m10|🐱 Сделать 10 слияний котиков|${st.merges >= 10 ? 1 : 0}|800;a_l5|⭐ Открыть котика 5 уровня|${st.maxLvl >= 5 ? 1 : 0}|1500;a_l10|👑 Открыть котика 10 уровня|${st.maxLvl >= 10 ? 1 : 0}|5000`.split(';').map(x => { const p = x.split('|'); return { id: p.at(0), n: p.at(1), ok: p.at(2) === '1', r: +p.at(3) }; });
     document.getElementById('earnBody').innerHTML = aList.map(a => {
       const cl = st.claimedAch.includes(a.id);
       return `<div class="item-card"><div><b>${a.n}</b><div style="font-size:11px;color:#b45309">Награда: +${a.r} 🐾</div></div><button class="btn-buy" ${(!a.ok || cl) ? 'disabled' : ''} onclick="claimAch('${a.id}',${a.r})">${cl ? 'Получено ✅' : (a.ok ? 'Забрать' : 'В процессе')}</button></div>`;
