@@ -611,5 +611,28 @@ setInterval(() => { const inc = getTotalInc(); if (inc > 0) { st.bal += inc; st.
   renderBoard(); updUI();
 })();
 </script>
+<script>
+try {
+  if (!window.st || !Array.isArray(window.st.grid)) {
+    window.st = JSON.parse(localStorage.getItem('psygame_cz_master_v2') || 'null') || {
+      bal: 500, totalEarned: 500, fish: 100,
+      grid: new Array(12).fill(0), maxLvl: 1, genCount: 0, merges: 0,
+      feedEnd: 0, dailyDay: 1, dailyLastTs: 0, doneTasks: '', claimedAch: '',
+      claimedAirdrop: '', refs: 0, refFish: 0, claimedRefId: ''
+    };
+  }
+  if (typeof renderBoard === 'function') renderBoard();
+  if (typeof updUI === 'function') updUI();
+} catch (e) {}
+
+window.launchCafe = function() {
+  const s = document.getElementById('startScreen');
+  if (s) s.style.display = 'none';
+  if (typeof toggleBgm === 'function' && typeof bgmOn !== 'undefined' && !bgmOn) toggleBgm();
+  if (typeof playSfx === 'function') playSfx('merge');
+  if (typeof renderBoard === 'function') renderBoard();
+  if (typeof updUI === 'function') updUI();
+};
+</script>      
 </body>
 </html>
