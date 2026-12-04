@@ -907,6 +907,23 @@ setInterval(() => {
   renderBoard();
   updUI();
 })();
+  window.playRealMeow = function(pitch = 1) {
+  if (!bgmOn) return;
+  try {
+    ensureAudio();
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const now = aCtx.currentTime + i * 0.065;
+      const o = aCtx.createOscillator(), g = aCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq * (pitch > 1 ? 1.12 : 1), now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.09, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.38);
+      o.connect(g); g.connect(aCtx.destination);
+      o.start(now); o.stop(now + 0.4);
+    });
+  } catch (e) {}
+};
 </script>
 </body>
 </html>
