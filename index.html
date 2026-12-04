@@ -8,10 +8,17 @@
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
     body{background:#c68b59;color:#451a03;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 0 74px;overflow-x:hidden}
-    .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fffbeb;color:#78350f;border:2.5px solid #d97706;padding:7px 16px;border-radius:20px;font-size:12px;font-weight:900;opacity:0;pointer-events:none;transition:0.2s;z-index:3000;white-space:nowrap}
+    .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fffbeb;color:#78350f;border:2.5px solid #d97706;padding:7px 16px;border-radius:20px;font-size:12px;font-weight:900;opacity:0;pointer-events:none;transition:0.2s;z-index:3500;white-space:nowrap}
     .toast.show{opacity:1}
 
-    .cafe-wrap{width:100%;max-width:430px;height:240px;position:relative;overflow:hidden;border-bottom:3px solid #78350f}
+    /* Новогодний оранжевый экран загрузки и главного меню с ёлочками и лапками */
+    #startScreen{position:fixed;inset:0;background:radial-gradient(circle at 50% 25%,#fb923c 0%,#ea580c 55%,#9a3412 100%);z-index:2400;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;color:#fff;overflow:hidden}
+    .bg-decor{position:absolute;inset:0;pointer-events:none;opacity:0.22;font-size:26px}
+    .load-wrap{width:100%;max-width:320px;margin:10px 0 14px;z-index:2}
+    .load-bar{height:14px;background:rgba(69,26,3,0.45);border:2.5px solid #fef3c7;border-radius:14px;overflow:hidden}
+    .load-fill{height:100%;width:0%;background:linear-gradient(90deg,#fde047,#84cc16);transition:width 0.1s}
+
+    .cafe-wrap{width:100%;max-width:430px;height:235px;position:relative;overflow:hidden;border-bottom:3px solid #78350f}
     #cafeCvs{width:100%;height:100%;display:block}
     .top-icon{position:absolute;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1.5px 0 #451a03;cursor:pointer;z-index:5}
     .club-sign{position:absolute;top:10px;right:12px;background:#fef3c7;border:3px solid #78350f;border-radius:14px;padding:6px 12px;text-align:center;box-shadow:0 4px 0 #78350f;cursor:pointer;z-index:5}
@@ -32,7 +39,7 @@
     .bed-slot.match .bed-oval{background:#fef08a;border-color:#d97706;transform:scale(1.08)}
     .bed-slot.drag{opacity:0.35}
     .cat-sprite{position:relative;z-index:2;animation:catIdle 1.2s ease-in-out infinite alternate;pointer-events:none;margin-bottom:5px}
-    .cat-rare{filter:drop-shadow(0 0 6px #f59e0b)}
+    .cat-boss{filter:drop-shadow(0 0 8px #f59e0b)}
     @keyframes catIdle{from{transform:translateY(0) scale(1,1)}to{transform:translateY(-3px) scale(1.04,0.96)}}
     .para-drop{position:relative;z-index:3;font-size:32px;cursor:pointer;animation:paraSwing 1s ease-in-out infinite alternate;margin-bottom:6px}
     @keyframes paraSwing{from{transform:translateY(-3px) rotate(-6deg)}to{transform:translateY(2px) rotate(6deg)}}
@@ -47,9 +54,9 @@
     .gen-lbl{font-size:10px;font-weight:900;color:#78350f;margin-top:1px}
     #ghost{position:fixed;width:74px;height:74px;pointer-events:none;z-index:2600;transform:translate(-50%,-50%) scale(1.15);display:none;align-items:center;justify-content:center}
 
-    .win-overlay{display:none;position:fixed;inset:0;background:rgba(45,20,5,0.82);z-index:1800;align-items:center;justify-content:center;padding:12px}
+    .win-overlay{display:none;position:fixed;inset:0;background:rgba(45,20,5,0.84);z-index:1800;align-items:center;justify-content:center;padding:12px}
     .win-overlay.open{display:flex}
-    .win-box{width:100%;max-width:395px;max-height:86vh;overflow-y:auto;background:#fffbeb;border:3.5px solid #78350f;border-radius:24px;padding:14px;text-align:center;box-shadow:0 8px 0 #78350f}
+    .win-box{width:100%;max-width:395px;max-height:88vh;overflow-y:auto;background:#fffbeb;border:3.5px solid #78350f;border-radius:24px;padding:14px;text-align:center;box-shadow:0 8px 0 #78350f}
     .win-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:6px;border-bottom:2.5px dashed #d97706}
     .btn-x{background:#ef4444;color:#fff;border:2px solid #78350f;padding:3px 10px;border-radius:10px;font-weight:900;cursor:pointer}
     .item-card{background:#fff;border:2px solid #d97706;border-radius:15px;padding:9px 11px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
@@ -59,10 +66,11 @@
     .sub-tab{flex:1;padding:7px 4px;border-radius:11px;border:2px solid #78350f;background:#fef3c7;font-weight:900;font-size:11px;color:#78350f;cursor:pointer}
     .sub-tab.act{background:#f59e0b;color:#fff}
 
-    .lg-stage{border:3px solid #78350f;border-radius:20px;padding:16px 10px;margin:8px 0 12px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,0.45);box-shadow:0 5px 0 #78350f}
+    .lg-stage{border:3.5px solid #78350f;border-radius:22px;padding:18px 12px;margin:6px 0 12px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,0.45);box-shadow:0 6px 0 #78350f}
     .lg-arrows{display:flex;justify-content:space-between;align-items:center;gap:10px}
-    .arrow-btn{width:42px;height:42px;background:#fffbeb;border:2.5px solid #78350f;border-radius:50%;font-size:18px;font-weight:900;color:#78350f;box-shadow:0 3px 0 #78350f;cursor:pointer}
+    .arrow-btn{width:44px;height:44px;background:#fffbeb;border:2.5px solid #78350f;border-radius:50%;font-size:18px;font-weight:900;color:#78350f;box-shadow:0 3px 0 #78350f;cursor:pointer}
 
+    .promo-input{flex:1;padding:8px 10px;border:2px solid #78350f;border-radius:11px;font-size:13px;font-weight:800;outline:none;user-select:text}
     .fish-screen{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0284c7 0%,#0f172a 100%);z-index:2200;flex-direction:column;align-items:center;justify-content:space-between;padding:14px;color:#fff}
     .fish-screen.open{display:flex}
     #fishCvs{width:100%;max-width:400px;height:300px;border:3.5px solid #fde68a;border-radius:24px;background:#38bdf8;box-shadow:0 6px 0 #0369a1}
@@ -75,9 +83,17 @@
   <div class="toast" id="toast"></div>
   <div id="ghost"></div>
 
-  <div id="startScreen" style="position:fixed;inset:0;background:linear-gradient(180deg,#d97706 0%,#78350f 100%);z-index:2400;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff">
-    <div style="background:#fef3c7;color:#78350f;border:2.5px solid #451a03;padding:4px 14px;border-radius:16px;font-size:11px;font-weight:900;margin-bottom:8px">🐾 PSYGAME • КАФЕ КОТИКОВ</div>
-    <svg viewBox="0 0 120 120" width="104" height="104" style="margin-bottom:4px;filter:drop-shadow(0 6px 0 #451a03)">
+  <!-- Новогодний оранжевый экран загрузки с ёлочками, лапками и красивым котиком -->
+  <div id="startScreen">
+    <div class="bg-decor">
+      <div style="position:absolute;top:6%;left:8%">🎄</div><div style="position:absolute;top:12%;right:10%">🐾</div>
+      <div style="position:absolute;top:35%;left:5%">❄️</div><div style="position:absolute;top:40%;right:7%">🎄</div>
+      <div style="position:absolute;bottom:18%;left:9%">🐾</div><div style="position:absolute;bottom:14%;right:8%">🎄</div>
+      <div style="position:absolute;top:22%;left:22%">🐱</div><div style="position:absolute;bottom:28%;right:20%">🐾</div>
+    </div>
+
+    <div style="background:#fef3c7;color:#78350f;border:2.5px solid #451a03;padding:4px 14px;border-radius:16px;font-size:11px;font-weight:900;margin-bottom:6px;z-index:2">🎄 PSYGAME • НОВОГОДНЕЕ КАФЕ</div>
+    <svg viewBox="0 0 120 120" width="112" height="112" style="margin-bottom:2px;filter:drop-shadow(0 6px 0 #451a03);z-index:2">
       <path d="M84,96 Q108,82 102,60" fill="none" stroke="#ea580c" stroke-width="8" stroke-linecap="round"/>
       <ellipse cx="60" cy="88" rx="26" ry="22" fill="#fed7aa" stroke="#451a03" stroke-width="3.5"/>
       <ellipse cx="48" cy="106" rx="8" ry="6" fill="#fff" stroke="#451a03" stroke-width="3"/>
@@ -85,40 +101,47 @@
       <polygon points="28,42 24,14 50,30" fill="#fed7aa" stroke="#451a03" stroke-width="3.5"/>
       <polygon points="92,42 96,14 70,30" fill="#fed7aa" stroke="#451a03" stroke-width="3.5"/>
       <ellipse cx="60" cy="52" rx="34" ry="28" fill="#fed7aa" stroke="#451a03" stroke-width="3.5"/>
-      <path d="M36,28 Q60,4 84,28 Z" fill="#ef4444" stroke="#451a03" stroke-width="3"/>
+      <path d="M36,28 Q60,2 84,28 Z" fill="#ef4444" stroke="#451a03" stroke-width="3"/>
       <rect x="32" y="24" width="56" height="8" rx="4" fill="#fff" stroke="#451a03" stroke-width="2"/>
       <circle cx="88" cy="28" r="6" fill="#fff" stroke="#451a03" stroke-width="2"/>
       <ellipse cx="47" cy="50" rx="6.5" ry="7.5" fill="#0284c7"/><ellipse cx="73" cy="50" rx="6.5" ry="7.5" fill="#0284c7"/>
       <circle cx="45" cy="47.5" r="2.8" fill="#fff"/><circle cx="71" cy="47.5" r="2.8" fill="#fff"/>
+      <ellipse cx="34" cy="58" rx="5" ry="3" fill="#fda4af"/><ellipse cx="86" cy="58" rx="5" ry="3" fill="#fda4af"/>
       <polygon points="56,58 64,58 60,63" fill="#f43f5e"/>
       <path d="M53,66 Q60,72 67,66" fill="none" stroke="#451a03" stroke-width="3" stroke-linecap="round"/>
+      <path d="M46,75 Q60,82 74,75" stroke="#16a34a" stroke-width="6" fill="none" stroke-linecap="round"/>
     </svg>
-    <h1 style="font-size:28px;font-weight:900;text-shadow:0 3px 0 #451a03;margin-bottom:4px">PSYGAME</h1>
-    <div style="font-size:13px;color:#fde68a;font-weight:800;margin-bottom:14px">Season 2: Winter Paws</div>
+    <h1 style="font-size:28px;font-weight:900;text-shadow:0 3px 0 #451a03;z-index:2">PSYGAME</h1>
+    <div style="font-size:13px;color:#fef08a;font-weight:900;z-index:2">Season 2: Winter Paws 🎄</div>
 
-    <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
-      <div onclick="launchCafe()" style="background:#fffbeb;color:#451a03;border:3px solid #fbbf24;border-radius:18px;padding:11px;text-align:left;cursor:pointer;box-shadow:0 4px 0 #451a03">
+    <div class="load-wrap">
+      <div style="font-size:11px;font-weight:900;margin-bottom:4px" id="loadLabel">Загрузка котиков... 0%</div>
+      <div class="load-bar"><div class="load-fill" id="loadFillBar"></div></div>
+    </div>
+
+    <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;z-index:2">
+      <div style="background:#fffbeb;color:#451a03;border:3px solid #fbbf24;border-radius:18px;padding:10px;text-align:left;box-shadow:0 4px 0 #451a03">
         <div style="font-size:10px;font-weight:900;color:#d97706">СЕЗОН 2 • АКТИВЕН 🔥</div>
-        <b style="font-size:15px">🐱 Winter Paws (До 750 уровня!)</b>
+        <b style="font-size:14px">🐱 Winter Paws (13 Лиг + Коты-Боссы)</b>
         <div style="font-size:11px;color:#78350f">Сливай редких котиков, рыбачь и забирай награды Airdrop!</div>
       </div>
-      <div style="background:rgba(255,251,235,0.9);color:#451a03;border:2.5px solid #78350f;border-radius:16px;padding:10px;text-align:left">
+      <div style="background:rgba(255,251,235,0.92);color:#451a03;border:2.5px solid #78350f;border-radius:16px;padding:9px;text-align:left">
         <div style="font-size:10px;font-weight:900;color:#15803d">СЕЗОН 1 • ЗАВЕРШЁН ✅</div>
         <b style="font-size:13px">💎 Crystal Drop</b>
         <div style="font-size:11px;color:#78350f" id="s1PreviewStat">Итоги зафиксированы для Airdrop</div>
       </div>
     </div>
 
-    <button onclick="launchCafe()" style="width:100%;max-width:340px;padding:14px;border-radius:18px;border:3px solid #451a03;background:linear-gradient(180deg,#84cc16,#4d7c0f);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #365314">▶️ Играть • Сезон 2</button>
+    <button id="playStartBtn" onclick="launchCafe()" style="display:none;width:100%;max-width:340px;padding:14px;border-radius:18px;border:3px solid #451a03;background:linear-gradient(180deg,#84cc16,#4d7c0f);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #365314;z-index:2">▶️ Играть • Сезон 2</button>
   </div>
 
   <div class="cafe-wrap">
-    <canvas id="cafeCvs" width="410" height="240"></canvas>
-    <div class="top-icon" style="top:52px;left:44px" onclick="openFishingGame()"><span style="font-size:22px">🪣</span><span>Рыбалка</span></div>
+    <canvas id="cafeCvs" width="410" height="235"></canvas>
+    <div class="top-icon" style="top:50px;left:42px" onclick="openFishingGame()"><span style="font-size:22px">🪣</span><span>Рыбалка</span></div>
     <div class="top-icon" style="top:12px;left:156px" onclick="toggleBgm()"><span style="font-size:20px" id="voiceIco">🔊</span><span>Музыка</span></div>
     <div class="club-sign" onclick="openWin('seasonsWin')"><b>🏆 Сезон 2</b><small>Статистика • Winter Paws</small></div>
-    <div class="side-badge" style="top:116px" onclick="openFishingGame()"><div style="font-size:18px">🎣🐱</div>Игры</div>
-    <div class="side-badge" style="top:172px;border-color:#0284c7;background:#e0f2fe" onclick="openWin('airdropWin')"><div style="font-size:18px">🎁</div>Airdrop</div>
+    <div class="side-badge" style="top:114px" onclick="openGamesHub()"><div style="font-size:18px">🎮🎡</div>Игры</div>
+    <div class="side-badge" style="top:170px;border-color:#0284c7;background:#e0f2fe" onclick="openWin('airdropWin')"><div style="font-size:18px">🎁</div>Airdrop</div>
   </div>
 
   <div class="mid-hud">
@@ -147,33 +170,55 @@
     <div class="dock-btn" onclick="openWin('feedWin')"><div class="dock-ico">🍖</div><span>Кормить</span></div>
     <div class="dock-btn" onclick="openWin('inviteWin')"><div class="dock-ico">💌</div><span>Друзья</span></div>
   </div>
+  <div class="win-overlay" id="gamesHubWin">
+    <div class="win-box">
+      <div class="win-head"><b>🎮 Игровой центр</b><button class="btn-x" onclick="closeWin('gamesHubWin')">✖</button></div>
+      <div class="item-card" style="background:#e0f2fe;border-color:#0284c7">
+        <div><b>🎣 Рыбалка от 1-го лица</b><div style="font-size:11px;color:#0369a1">Забрось удочку (50 🐟) и вытяни горы лапок!</div></div>
+        <button class="btn-buy" style="background:#0284c7" onclick="closeWin('gamesHubWin');openFishingGame()">Играть</button>
+      </div>
+      <div class="item-card" style="background:#fef3c7;border-color:#d97706">
+        <div><b>🎡 Колесо Фортуны (Спин)</b><div style="font-size:11px;color:#78350f">Крути за 30 🐟: лапки, котики, рыбки или x2!</div></div>
+        <button class="btn-buy" onclick="spinWheel()">Крутить (30 🐟)</button>
+      </div>
+      <div id="spinResultBox" style="font-size:13px;font-weight:900;color:#15803d;margin-top:6px"></div>
+    </div>
+  </div>
+
   <div class="fish-screen" id="fishScreen">
     <div style="width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center">
-      <div style="background:rgba(15,23,42,0.7);padding:6px 14px;border-radius:16px;font-weight:900;font-size:14px">🐟 Рыбки: <span id="fishScreenBal">100</span></div>
+      <div style="background:rgba(15,23,42,0.75);padding:6px 14px;border-radius:16px;font-weight:900;font-size:14px">🐟 Рыбки: <span id="fishScreenBal">100</span></div>
       <button class="btn-x" onclick="closeFishingGame()">✖ В Кафе</button>
     </div>
     <canvas id="fishCvs" width="380" height="300"></canvas>
-    <b id="fishStatusTxt" style="font-size:14px;text-align:center">Закинь удочку (50 🐟) и поймай крючок в зелёной зоне!</b>
+    <b id="fishStatusTxt" style="font-size:14px;text-align:center">Забрось удочку (50 🐟) и поймай поплавок в зелёной зоне!</b>
     <div class="fish-bar"><div class="fish-zone"></div><div class="fish-hook" id="fishHookEl"></div></div>
     <button class="btn-buy" id="fishActBtn" style="width:100%;max-width:380px;padding:13px;font-size:15px" onclick="handleFishingAction()">🎣 Забросить удочку (50 🐟)</button>
   </div>
 
-  <div class="win-overlay" id="leaguesWin"><div class="win-box"><div class="win-head"><b>🏆 Лиги (1–10)</b><button class="btn-x" onclick="closeWin('leaguesWin')">✖</button></div><div id="leagueCarouselBox"></div></div></div>
+  <div class="win-overlay" id="leaguesWin"><div class="win-box"><div class="win-head"><b>🏆 Лиги (1–13)</b><button class="btn-x" onclick="closeWin('leaguesWin')">✖</button></div><div id="leagueCarouselBox"></div></div></div>
 
   <div class="win-overlay" id="shopWin">
     <div class="win-box">
-      <div class="win-head"><b>🏪 Магазин</b><button class="btn-x" onclick="closeWin('shopWin')">✖</button></div>
+      <div class="win-head"><b>🏪 Магазин Кафе</b><button class="btn-x" onclick="closeWin('shopWin')">✖</button></div>
       <div class="tabs-row">
         <button class="sub-tab act" id="tabFishShop" onclick="openShopTab('fish')">🐟 Рыбки за ⭐️</button>
         <button class="sub-tab" id="tabPawsShop" onclick="openShopTab('paws')">🐾 Золотые лапки</button>
       </div>
       <div id="shopBody"></div>
+      <div style="margin-top:10px;padding-top:10px;border-top:2px dashed #d97706">
+        <div style="font-size:11px;font-weight:900;color:#78350f;margin-bottom:5px">🎟 Есть промокод? Введи ниже:</div>
+        <div style="display:flex;gap:6px">
+          <input class="promo-input" id="promoCodeInp" placeholder="Введите код...">
+          <button class="btn-buy" onclick="applyPromoCode()">ОК</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="win-overlay" id="feedWin">
     <div class="win-box">
-      <div class="win-head"><b>🍖 Кормить • Котики по уровням</b><button class="btn-x" onclick="closeWin('feedWin')">✖</button></div>
+      <div class="win-head"><b>🍖 Кормить • Каталог котиков</b><button class="btn-x" onclick="closeWin('feedWin')">✖</button></div>
       <div class="item-card" style="background:#fef3c7">
         <div><b>⚡ Вкусный обед (x2 скорость)</b><div style="font-size:11px;color:#78350f">Ускоряет всех котиков в 2 раза на 5 мин</div></div>
         <button class="btn-buy" onclick="buySpeedFeed()">50 🐟</button>
@@ -199,10 +244,10 @@
     <div class="win-box">
       <div class="win-head"><b>💌 Друзья</b><button class="btn-x" onclick="closeWin('inviteWin')">✖</button></div>
       <div id="inviteCatArt" style="margin-bottom:4px"></div>
-      <b style="font-size:15px">Пригласи друга по ссылке!</b>
-      <p style="font-size:11px;color:#78350f;margin:6px 0 8px">Награда начислится сразу, как только друг <b>перейдёт по твоей ссылке и запустит бота</b>:<br>• Обычный друг: <b>+100 🐟</b> • Telegram Premium: <b>+300 🐟</b></p>
+      <b style="font-size:15px">Пригласи друга в своё Кафе!</b>
+      <p style="font-size:11px;color:#78350f;margin:6px 0 8px">Когда друг перейдёт по твоей ссылке, <b>он сразу получит подарок (+150 🐟 и +5 000 🐾)</b>, а тебе засчитается приглашение (+100 🐟 / +300 🐟 за Premium)!</p>
       <div style="background:#fff;border:2px dashed #d97706;border-radius:12px;padding:7px;font-size:11px;font-weight:800;color:#0369a1;margin-bottom:8px;word-break:break-all" id="refLinkBox"></div>
-      <div class="item-card"><div><b>Приглашено друзей: <span id="refCountTxt">0</span></b><div style="font-size:11px;color:#15803d">Получено: <span id="refEarnedTxt">0</span> 🐟</div></div></div>
+      <div class="item-card"><div><b>Приглашено друзей: <span id="refCountTxt">0</span></b><div style="font-size:11px;color:#15803d">Бонус за друзей: <span id="refEarnedTxt">0</span> 🐟</div></div></div>
       <div style="display:flex;gap:6px">
         <button class="btn-buy" style="flex:1;padding:11px;background:#0284c7;border-color:#0369a1" onclick="copyRefLink()">📋 Копировать</button>
         <button class="btn-buy" style="flex:1;padding:11px" onclick="shareInviteLink()">📤 Отправить</button>
@@ -213,16 +258,16 @@
   <div class="win-overlay" id="airdropWin"><div class="win-box"><div class="win-head"><b>🎁 Награды Airdrop по Лигам</b><button class="btn-x" onclick="closeWin('airdropWin')">✖</button></div><div id="airdropBody"></div></div></div>
   <div class="win-overlay" id="seasonsWin"><div class="win-box"><div class="win-head"><b>🏆 Статистика Сезонов</b><button class="btn-x" onclick="closeWin('seasonsWin')">✖</button></div><div id="seasonsBody"></div></div></div>
 <script>
-const SAVE_KEY = 'psygame_cz_master_v2';
+const SAVE_KEY = 'psygame_cz_master_v3';
 let st = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || {
   bal: 500, totalEarned: 500, fish: 100,
   grid: new Array(12).fill(0), maxLvl: 1, genCount: 0, merges: 0,
   feedEnd: 0, dailyDay: 1, dailyLastTs: 0, doneTasks: '', claimedAch: '',
-  claimedAirdrop: '', refs: 0, refFish: 0, claimedRefId: ''
+  claimedAirdrop: '', usedPromos: '', refs: 0, refFish: 0, claimedRefId: ''
 };
 const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify(st));
 
-const SUFFIXES = ',K,M,B,T,Qa,Qi,Sx,Sp,Oc,No,Dc,Ud,Dd,Td,Qd,Bd'.split(',');
+const SUFFIXES = ',K,M,B,T,Qa,Qi'.split(',');
 function fmt(n) {
   if (!isFinite(n) || n < 1000) return Math.floor(n || 0);
   const tier = Math.min(SUFFIXES.length - 1, Math.floor(Math.log10(n) / 3));
@@ -231,7 +276,8 @@ function fmt(n) {
 }
 const toast = m => { const t = document.getElementById('toast'); t.innerText = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2100); };
 
-const LG_RAW = 'Бронзовая лига|0|#d97706,#92400e|#cd7f32|Airdrop x1.0;Серебряная лига|5000|#94a3b8,#475569|#e2e8f0|Airdrop x1.5;Золотая лига|100000|#facc15,#a16207|#fde047|Airdrop x2.2;Платиновая лига|1e7|#38bdf8,#0369a1|#bae6fd|Airdrop x3.5;Изумрудная лига|1e12|#34d399,#047857|#6ee7b7|Airdrop x5.0;Рубиновая лига|1e18|#f87171,#991b1b|#fca5a5|Airdrop x7.5;Бриллиантовая лига|1e25|#60a5fa,#1d4ed8|#93c5fd|Airdrop x10;Мастер лига|1e33|#c084fc,#6b21a8|#e9d5ff|Airdrop x14;Грандмастер|1e42|#f472b6,#9d174d|#fbcfe8|Airdrop x20;Королевская лига|6.5e54|#fbbf24,#78350f|#fef08a|Королевский Джекпот x30';
+// 13 реалистичных Лиг от Бронзовой до Божественной (до 500 T лапок)
+const LG_RAW = 'Бронзовая лига|0|#d97706,#92400e|#cd7f32|Airdrop x1.0;Серебряная лига|5000|#94a3b8,#475569|#e2e8f0|Airdrop x1.4;Золотая лига|50000|#facc15,#a16207|#fde047|Airdrop x1.8;Платиновая лига|500000|#38bdf8,#0369a1|#bae6fd|Airdrop x2.3;Изумрудная лига|5000000|#34d399,#047857|#6ee7b7|Airdrop x3.0;Рубиновая лига|50000000|#f87171,#991b1b|#fca5a5|Airdrop x4.0;Бриллиантовая лига|5e8|#60a5fa,#1d4ed8|#93c5fd|Airdrop x5.2;Мастер лига|5e9|#c084fc,#6b21a8|#e9d5ff|Airdrop x6.5;Грандмастер|5e10|#f472b6,#9d174d|#fbcfe8|Airdrop x8.0;Элитная лига|5e11|#fb923c,#c2410c|#fed7aa|Airdrop x10;Мифическая лига|5e12|#a78bfa,#4c1d95|#ddd6fe|Airdrop x13;Легендарная лига|5e13|#2dd4bf,#0f766e|#99f6e4|Airdrop x17;Божественная лига|5e14|#fbbf24,#78350f|#fef08a|Джекпот + Stars x25';
 const LEAGUES = LG_RAW.split(';').map(r => { const p = r.split('|'); return { name: p.at(0), min: Number(p.at(1)), bg: p.at(2), cupCol: p.at(3), drop: p.at(4) }; });
 
 function getCurLeagueIdx() {
@@ -240,7 +286,7 @@ function getCurLeagueIdx() {
   return idx;
 }
 
-function getTrophySvg(col, sz = 78) {
+function getTrophySvg(col, sz = 88) {
   return `<svg viewBox="0 0 80 86" width="${sz}" height="${sz}" style="filter:drop-shadow(0 4px 0 rgba(0,0,0,0.35))">
     <path d="M22,22 C8,22 8,44 24,44" fill="none" stroke="${col}" stroke-width="5"/>
     <path d="M58,22 C72,22 72,44 56,44" fill="none" stroke="${col}" stroke-width="5"/>
@@ -253,13 +299,16 @@ function getTrophySvg(col, sz = 78) {
   </svg>`;
 }
 
-const FUR_RAW = '#fed7aa|#ea580c;#ffffff|#94a3b8;#fde68a|#d97706;#cbd5e1|#475569;#fbcfe8|#db2777;#bae6fd|#0284c7;#ddd6fe|#7c3aed;#bbf7d0|#16a34a;#fecaca|#dc2626;#fef08a|#ca8a04;#e9d5ff|#6b21a8;#99f6e4|#0d9488';
+// 16 цветов шерсти (включая милых чёрных угольков!) + размеры (малыши, средние, боссы) и крутые украшения
+const FUR_RAW = '#fed7aa|#ea580c;#334155|#0f172a;#ffffff|#94a3b8;#fde68a|#d97706;#cbd5e1|#475569;#fbcfe8|#db2777;#bae6fd|#0284c7;#ddd6fe|#7c3aed;#bbf7d0|#16a34a;#fecaca|#dc2626;#fef08a|#ca8a04;#e9d5ff|#6b21a8;#99f6e4|#0d9488;#1e293b|#fbbf24;#fed7aa|#be123c;#e0f2fe|#0369a1';
 const FURS = FUR_RAW.split(';').map(x => x.split('|'));
 
-function getCatSvg(lvl, size = 56) {
+function getCatSvg(lvl, baseSize = 56) {
   const f = FURS.at((lvl - 1) % FURS.length);
-  const acc = lvl % 8;
-  const eyeCol = lvl % 2 === 0 ? '#0284c7' : '#d97706';
+  const acc = lvl % 9;
+  const isBoss = lvl >= 10 && lvl % 5 === 0;
+  const sz = lvl <= 3 ? Math.round(baseSize * 0.84) : (isBoss ? Math.round(baseSize * 1.1) : baseSize);
+  const eyeCol = f.at(0) === '#334155' || f.at(0) === '#1e293b' ? '#fde047' : (lvl % 2 === 0 ? '#0284c7' : '#d97706');
   let hat = '';
   if (acc === 1) hat = '<path d="M22,18 Q34,2 48,18 Z" fill="#ef4444" stroke="#451a03" stroke-width="1.5"/><rect x="20" y="15" width="28" height="5" rx="2.5" fill="#fff"/><circle cx="49" cy="18" r="3.5" fill="#fff"/>';
   else if (acc === 2) hat = '<path d="M24,14 L20,4 M22,9 L17,7 M44,14 L48,4 M46,9 L51,7" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>';
@@ -267,9 +316,10 @@ function getCatSvg(lvl, size = 56) {
   else if (acc === 4) hat = '<circle cx="27" cy="29" r="5.5" fill="rgba(56,189,248,0.45)" stroke="#1e293b" stroke-width="1.5"/><circle cx="41" cy="29" r="5.5" fill="rgba(56,189,248,0.45)" stroke="#1e293b" stroke-width="1.5"/>';
   else if (acc === 5) hat = '<path d="M23,45 Q34,50 45,45" stroke="#ef4444" stroke-width="4" fill="none"/><circle cx="34" cy="49" r="3.5" fill="#fbbf24"/>';
   else if (acc === 6) hat = '<ellipse cx="34" cy="11" rx="14" ry="3.5" fill="none" stroke="#38bdf8" stroke-width="2.5"/>';
-  else if (acc === 7 || lvl >= 15) hat = '<polygon points="24,14 28,5 34,11 40,5 44,14" fill="#fbbf24" stroke="#451a03" stroke-width="1.5"/>';
+  else if (acc === 7) hat = '<path d="M18,50 Q8,42 15,34 Q20,40 20,48 Z M50,50 Q60,42 53,34 Q48,40 48,48 Z" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>';
+  else if (acc === 8 || isBoss) hat = '<polygon points="24,14 28,5 34,11 40,5 44,14" fill="#fbbf24" stroke="#451a03" stroke-width="1.5"/>';
 
-  return `<svg viewBox="0 0 68 74" width="${size}" height="${size}">
+  return `<svg viewBox="0 0 68 74" width="${sz}" height="${sz}">
     <path d="M47,58 Q62,50 58,36" fill="none" stroke="${f.at(1)}" stroke-width="5" stroke-linecap="round"/>
     <ellipse cx="34" cy="54" rx="15" ry="13" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
     <ellipse cx="27" cy="65" rx="4.5" ry="3.5" fill="#fff" stroke="#451a03" stroke-width="1.8"/>
@@ -285,8 +335,9 @@ function getCatSvg(lvl, size = 56) {
   </svg>`;
 }
 let aCtx = null, bgmOn = false, bgmMode = 'cafe', bgmTimer = null, nIdx = 0;
-const CAFE_NOTES = '659,587,523,587,659,659,659,587,587,587,659,784,784,659,587,523'.split(',').map(Number);
-const FISH_NOTES = '523,659,784,1046,784,659,587,784,987,1174,987,784'.split(',').map(Number);
+// Не однотипная богатая 32-нотная рождественско-джазовая мелодия Кафе + отдельная тема Рыбалки
+const CAFE_NOTES = '523,659,784,987,1046,987,784,659,587,698,880,1046,1174,1046,880,698,659,784,987,1174,1318,1174,987,784,698,880,987,784,659,587,523,587'.split(',').map(Number);
+const FISH_NOTES = '523,659,784,1046,784,659,587,784,987,1174,987,784,659,880,1046,1318'.split(',').map(Number);
 
 function ensureAudio() {
   if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -306,7 +357,7 @@ function toggleBgm() {
       o.frequency.setValueAtTime(arr.at(nIdx % arr.length), now); nIdx++;
       g.gain.setValueAtTime(0.032, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
       o.connect(g); g.connect(aCtx.destination); o.start(now); o.stop(now + 0.32);
-    }, 360);
+    }, 340);
   }
 }
 
@@ -337,23 +388,23 @@ function launchCafe() {
 
 const cvs = document.getElementById('cafeCvs'), ctx = cvs.getContext('2d');
 let popCoins = new Array();
-const visitors = '95|150|0.45|0|#38bdf8|#1e293b;245|170|-0.4|60|#f472b6|#92400e'.split(';').map(r => { const p = r.split('|'); return { x: +p.at(0), y: +p.at(1), vx: +p.at(2), pet: +p.at(3), shirt: p.at(4), hair: p.at(5) }; });
-const cafeCats = '140|160|0.6|0.3|#fed7aa;215|180|-0.55|-0.25|#ffffff;280|155|-0.6|0.35|#fde68a'.split(';').map(r => { const p = r.split('|'); return { x: +p.at(0), y: +p.at(1), vx: +p.at(2), vy: +p.at(3), col: p.at(4) }; });
+const visitors = '95|148|0.45|0|#38bdf8|#1e293b;245|168|-0.4|60|#f472b6|#92400e'.split(';').map(r => { const p = r.split('|'); return { x: +p.at(0), y: +p.at(1), vx: +p.at(2), pet: +p.at(3), shirt: p.at(4), hair: p.at(5) }; });
+const cafeCats = '140|158|0.6|0.3|#fed7aa;215|178|-0.55|-0.25|#334155;280|153|-0.6|0.35|#fde68a'.split(';').map(r => { const p = r.split('|'); return { x: +p.at(0), y: +p.at(1), vx: +p.at(2), vy: +p.at(3), col: p.at(4) }; });
 
 function renderCafe(t) {
-  ctx.clearRect(0, 0, 410, 240);
-  ctx.fillStyle = '#fbcfe8'; ctx.fillRect(0, 0, 410, 76);
-  ctx.fillStyle = '#78350f'; ctx.fillRect(0, 74, 410, 4);
-  ctx.fillStyle = '#d97706'; ctx.fillRect(0, 78, 410, 162);
+  ctx.clearRect(0, 0, 410, 235);
+  ctx.fillStyle = '#fbcfe8'; ctx.fillRect(0, 0, 410, 74);
+  ctx.fillStyle = '#78350f'; ctx.fillRect(0, 72, 410, 4);
+  ctx.fillStyle = '#d97706'; ctx.fillRect(0, 76, 410, 159);
   ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.5;
-  for (let y = 98; y < 240; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(410, y); ctx.stroke(); }
+  for (let y = 96; y < 235; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(410, y); ctx.stroke(); }
 
-  ctx.fillStyle = '#92400e'; ctx.fillRect(86, 10, 56, 64);
-  ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3; ctx.strokeRect(86, 10, 56, 64);
-  ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(114, 82, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#1e3a8a'; ctx.fillRect(108, 50, 5, 24); ctx.fillRect(115, 50, 5, 24);
-  ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(104, 30, 20, 22, 6); ctx.fill();
-  ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(114, 21, 8.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#92400e'; ctx.fillRect(86, 10, 56, 62);
+  ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3; ctx.strokeRect(86, 10, 56, 62);
+  ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(114, 80, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1e3a8a'; ctx.fillRect(108, 48, 5, 24); ctx.fillRect(115, 48, 5, 24);
+  ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(104, 28, 20, 22, 6); ctx.fill();
+  ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(114, 20, 8.5, 0, Math.PI * 2); ctx.fill();
 
   visitors.forEach(v => {
     const walk = v.pet > 0 ? 0 : Math.sin(t / 140) * 2.5;
@@ -383,7 +434,7 @@ function renderCafe(t) {
   const cnt = Math.min(3, Math.max(1, st.grid.filter(x => x > 0).length));
   for (let i = 0; i < cnt; i++) {
     const c = cafeCats.at(i); c.x += c.vx; c.y += c.vy;
-    if (c.x < 42 || c.x > 340) c.vx *= -1; if (c.y < 105 || c.y > 210) c.vy *= -1;
+    if (c.x < 42 || c.x > 340) c.vx *= -1; if (c.y < 102 || c.y > 205) c.vy *= -1;
     const hop = Math.abs(Math.sin(t / 140 + i)) * 3;
     const dir = c.vx >= 0 ? 1 : -1;
 
@@ -395,7 +446,7 @@ function renderCafe(t) {
     ctx.beginPath(); ctx.arc(c.x + dir * 8, c.y - 4 - hop, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(c.x + dir * 4, c.y - 10 - hop); ctx.lineTo(c.x + dir * 3, c.y - 18 - hop); ctx.lineTo(c.x + dir * 9, c.y - 12 - hop); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(c.x + dir * 10, c.y - 10 - hop); ctx.lineTo(c.x + dir * 13, c.y - 18 - hop); ctx.lineTo(c.x + dir * 15, c.y - 10 - hop); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = c.col === '#334155' ? '#fde047' : '#1e293b';
     ctx.beginPath(); ctx.arc(c.x + dir * 6, c.y - 5 - hop, 1.5, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(c.x + dir * 11, c.y - 5 - hop, 1.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(c.x + dir * 8.5, c.y - 2.5 - hop, 1.3, 0, Math.PI * 2); ctx.fill();
@@ -426,8 +477,8 @@ function renderBoard() {
     if (v === -1) {
       slot.innerHTML += `<div class="star-lvl" style="background:#ef4444;color:#fff">🍖</div><div class="para-drop" onclick="openParachute(${i})">🪂</div>`;
     } else if (v > 0) {
-      const rareCls = v >= 10 ? 'cat-rare' : '';
-      slot.innerHTML += `<div class="star-lvl">${v}</div><div class="cat-sprite ${rareCls}">${getCatSvg(v, 56)}</div>`;
+      const bossCls = v >= 10 && v % 5 === 0 ? 'cat-boss' : '';
+      slot.innerHTML += `<div class="star-lvl">${v}</div><div class="cat-sprite ${bossCls}">${getCatSvg(v, 56)}</div>`;
       slot.onpointerdown = e => {
         e.preventDefault(); dragIdx = i; slot.classList.add('drag');
         ghost.innerHTML = getCatSvg(v, 68); ghost.style.display = 'flex';
@@ -464,24 +515,25 @@ function generateCat() {
   const cost = getGenCost();
   if (st.bal < cost) { toast(`❌ Нужно ${fmt(cost)} 🐾!`); return; }
   const free = st.grid.findIndex(x => x === 0);
-  if (free === -1) { toast('⚠️ Все лежанки заняты! Соедини котиков.'); return; }
+  if (free === -1) { toast('⚠️ Все 12 лежанок заняты! Соедини котиков.'); return; }
   const lvl = getGenLvl();
   st.bal -= cost; st.grid[free] = lvl; st.genCount++;
   playSfx('pop'); save(); renderBoard(); updUI();
 }
 
+// Редкий парашют раз в 75 секунд — даёт котика минимального уровня
 setInterval(() => {
   if (document.getElementById('startScreen').style.display !== 'none') return;
   const free = st.grid.findIndex(x => x === 0);
-  if (free !== -1 && Math.random() < 0.65) { st.grid[free] = -1; renderBoard(); }
-}, 42000);
+  if (free !== -1 && Math.random() < 0.5) { st.grid[free] = -1; renderBoard(); }
+}, 75000);
 
 function openParachute(i) {
   if (st.grid.at(i) !== -1) return;
   playSfx('merge');
-  const lvl = Math.max(1, st.maxLvl - 1);
+  const lvl = getGenLvl();
   st.grid[i] = lvl;
-  toast(`🪂 Из посылки с мясом выпрыгнул котик ${lvl} ур.!`);
+  toast(`🪂 Из посылки с мясом появился котёнок ${lvl} ур.!`);
   save(); renderBoard(); updUI();
 }
 
@@ -493,8 +545,8 @@ function renderLeagueSlide() {
   document.getElementById('leagueCarouselBox').innerHTML = `
     <div class="lg-stage" style="background:linear-gradient(160deg,${cols.at(0)},${cols.at(1)})">
       <div style="font-size:11px;opacity:0.9">Лига ${viewLgIdx + 1} из ${LEAGUES.length}</div>
-      <div style="margin:6px 0">${getTrophySvg(l.cupCol, 86)}</div>
-      <h2 style="font-size:20px;margin-bottom:4px">${l.name}</h2>
+      <div style="margin:6px 0">${getTrophySvg(l.cupCol, 96)}</div>
+      <h2 style="font-size:21px;margin-bottom:4px">${l.name}</h2>
       <div style="font-size:12px;font-weight:800">Требуется: ${fmt(l.min)} 🐾</div>
       <div style="font-size:11px;margin-top:3px;color:#fef08a">${l.drop} • ${unlocked ? 'ОТКРЫТО ✅' : 'ЗАКРЫТО 🔒'}</div>
     </div>
@@ -504,6 +556,32 @@ function renderLeagueSlide() {
       <button class="arrow-btn" onclick="viewLgIdx=(viewLgIdx+1)%LEAGUES.length;renderLeagueSlide()">▶</button>
     </div>`;
 }
+function openGamesHub() { document.getElementById('gamesHubWin').classList.add('open'); }
+function spinWheel() {
+  if (st.fish < 30) { toast('❌ Нужно 30 🐟!'); return; }
+  st.fish -= 30;
+  const r = Math.random();
+  let msg = '';
+  if (r < 0.35) {
+    const paws = Math.max(1500, getTotalInc() * 50);
+    st.bal += paws; st.totalEarned += paws;
+    msg = `🐾 Выпало +${fmt(paws)} золотых лапок!`;
+  } else if (r < 0.65) {
+    st.fish += 60;
+    msg = '🐟 Выпало +60 серебряных рыбок!';
+  } else if (r < 0.85) {
+    st.feedEnd = Date.now() + 300000;
+    msg = '⚡ Выпало ускорение x2 на 5 минут!';
+  } else {
+    const free = st.grid.findIndex(x => x === 0);
+    const lvl = Math.max(1, st.maxLvl - 1);
+    if (free !== -1) { st.grid[free] = lvl; renderBoard(); msg = `🐱 Выпал котик ${lvl} ур. на лежанку!`; }
+    else { st.fish += 80; msg = '🐟 Лежанки заняты — компенсация +80 🐟!'; }
+  }
+  playSfx('merge'); document.getElementById('spinResultBox').innerText = msg;
+  save(); updUI();
+}
+
 function openWin(id) {
   document.getElementById(id).classList.add('open');
   if (id === 'leaguesWin') { viewLgIdx = getCurLeagueIdx(); renderLeagueSlide(); }
@@ -528,9 +606,7 @@ function closeWin(id) { document.getElementById(id).classList.remove('open'); }
 
 function renderAirdropWin() {
   document.getElementById('airdropBody').innerHTML = LEAGUES.slice(1).map((l, idx) => {
-    const tag = 'lg_' + idx;
-    const reached = st.totalEarned >= l.min;
-    const claimed = st.claimedAirdrop.includes(tag);
+    const tag = 'lg_' + idx, reached = st.totalEarned >= l.min, claimed = st.claimedAirdrop.includes(tag);
     return `<div class="item-card">
       <div style="display:flex;align-items:center;gap:8px">${getTrophySvg(l.cupCol, 36)}<div><b>${l.name}</b><div style="font-size:11px;color:#78350f">Порог: ${fmt(l.min)} 🐾 • ${l.drop}</div></div></div>
       <button class="btn-buy" ${(!reached || claimed) ? 'disabled' : ''} onclick="claimLeagueDrop('${tag}','${l.name}')">${claimed ? 'Забрано ✅' : (reached ? 'Забрать 🎁' : 'Закрыто')}</button>
@@ -545,22 +621,35 @@ function openShopTab(tab) {
   document.getElementById('tabPawsShop').classList.toggle('act', tab === 'paws');
   if (tab === 'fish') {
     document.getElementById('shopBody').innerHTML = `
-      <div class="item-card"><div><b>🐟 Стартовый набор (+150 🐟)</b><div style="font-size:11px;color:#0369a1">Для рыбалки и покупки редких котов</div></div><button class="btn-buy" onclick="buyShopPack(150,'15 ⭐️')">15 ⭐️</button></div>
-      <div class="item-card"><div><b>🐟 Набор Кафе (+300 🐟)</b><div style="font-size:11px;color:#0369a1">Выгодный набор серебряных рыбок</div></div><button class="btn-buy" onclick="buyShopPack(300,'25 ⭐️')">25 ⭐️</button></div>
-      <div class="item-card"><div><b>🐟 Ведро рыбок (+700 🐟)</b><div style="font-size:11px;color:#0369a1">Популярный выбор игроков</div></div><button class="btn-buy" onclick="buyShopPack(700,'50 ⭐️')">50 ⭐️</button></div>
-      <div class="item-card"><div><b>🐳 Супер-улов (+2 500 🐟)</b><div style="font-size:11px;color:#0369a1">Максимум рыбок для топ-лиги</div></div><button class="btn-buy" onclick="buyShopPack(2500,'150 ⭐️')">150 ⭐️</button></div>`;
+      <div style="font-size:11px;color:#78350f;margin-bottom:8px">🎁 Отправь подарок на нужную сумму администратору в Telegram — после получения рыбки зачислятся на твой аккаунт!</div>
+      <div class="item-card"><div><b>🐟 Стартовый улов (+150 🐟)</b><div style="font-size:11px;color:#0369a1">Подарок за 15 ⭐️</div></div><button class="btn-buy" onclick="buyGiftStars(150,15)">15 ⭐️</button></div>
+      <div class="item-card"><div><b>🐟 Набор Кафе (+300 🐟)</b><div style="font-size:11px;color:#0369a1">Подарок за 25 ⭐️</div></div><button class="btn-buy" onclick="buyGiftStars(300,25)">25 ⭐️</button></div>
+      <div class="item-card"><div><b>🐳 Ведро рыбок (+750 🐟)</b><div style="font-size:11px;color:#0369a1">Подарок за 50 ⭐️</div></div><button class="btn-buy" onclick="buyGiftStars(750,50)">50 ⭐️</button></div>`;
   } else {
-    const p1 = Math.max(2500, getTotalInc() * 120);
-    const p2 = Math.max(15000, getTotalInc() * 600);
+    const p1 = Math.max(2500, getTotalInc() * 120), p2 = Math.max(15000, getTotalInc() * 600);
     document.getElementById('shopBody').innerHTML = `
       <div class="item-card"><div><b>🐾 Мешок золотых лапок (+${fmt(p1)} 🐾)</b><div style="font-size:11px;color:#78350f">Мгновенный доход за 2 минуты</div></div><button class="btn-buy" onclick="buyPawsForFish(${p1},40)">40 🐟</button></div>
       <div class="item-card"><div><b>👑 Сундук золотых лапок (+${fmt(p2)} 🐾)</b><div style="font-size:11px;color:#78350f">Мгновенный доход за 10 минут</div></div><button class="btn-buy" onclick="buyPawsForFish(${p2},150)">150 🐟</button></div>`;
   }
 }
-function buyShopPack(amt, priceTxt) { st.fish += amt; playSfx('merge'); toast(`🐟 Начислено +${amt} рыбок (${priceTxt})!`); save(); updUI(); }
+function buyGiftStars(amt, stars) {
+  toast(`🎁 Отправь подарок на ${stars} ⭐️ админу в ЛС для получения +${amt} 🐟!`);
+  const url = 'https://t.me';
+  if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url);
+}
 function buyPawsForFish(amt, fCost) {
   if (st.fish < fCost) { toast(`❌ Нужно ${fCost} 🐟!`); return; }
   st.fish -= fCost; st.bal += amt; st.totalEarned += amt; playSfx('merge'); toast(`🐾 Получено +${fmt(amt)} лапок!`); save(); updUI();
+}
+function applyPromoCode() {
+  const code = (document.getElementById('promoCodeInp').value || '').trim().toLowerCase();
+  if (!code) return;
+  if (st.usedPromos.includes(code + ',')) { toast('⚠️ Этот промокод уже использован!'); return; }
+  if (code === 'maks2026') {
+    st.usedPromos += code + ','; st.fish += 500; st.bal += 25000; st.totalEarned += 25000;
+    playSfx('merge'); toast('🎉 Промокод maks2026 активирован: +500 🐟 и +25 000 🐾!');
+    save(); updUI();
+  } else { toast('❌ Неверный промокод!'); }
 }
 function renderFeedList() {
   const maxShow = Math.min(750, Math.max(6, st.maxLvl + 1));
@@ -584,7 +673,7 @@ function buyCatCatalog(lvl, cost, useFish) {
   if (useFish && st.fish < cost) { toast(`❌ Нужно ${cost} 🐟!`); return; }
   if (!useFish && st.bal < cost) { toast(`❌ Нужно ${fmt(cost)} 🐾!`); return; }
   const free = st.grid.findIndex(x => x === 0);
-  if (free === -1) { toast('⚠️ Освободи лежанку!'); return; }
+  if (free === -1) { toast('⚠️ Все 12 лежанок заняты!'); return; }
   if (useFish) st.fish -= cost; else st.bal -= cost;
   st.grid[free] = lvl; if (lvl > st.maxLvl) st.maxLvl = lvl;
   playSfx('merge'); save(); renderBoard(); renderFeedList(); updUI();
@@ -627,26 +716,34 @@ function claimDailyFish(r) { st.fish += r; st.dailyLastTs = Date.now(); st.daily
 function claimFishTask(id, r) { st.doneTasks += id + ','; st.fish += r; playSfx('merge'); toast(`+${r} 🐟!`); save(); switchEarnTab('tasks'); updUI(); }
 function claimFishAch(id, r) { st.claimedAch += id + ','; st.fish += r; playSfx('merge'); toast(`🏅 +${r} 🐟!`); save(); switchEarnTab('ach'); updUI(); }
 let fishOpen = false, fishActive = false, hookPos = 0, hookDir = 1, hookTimer = null;
-function openFishingGame() { fishOpen = true; bgmMode = 'fish'; nIdx = 0; document.getElementById('fishScreen').classList.add('open'); document.getElementById('fishScreenBal').innerText = st.fish; requestAnimationFrame(drawLakeLoop); }
-function closeFishingGame() { fishOpen = false; bgmMode = 'cafe'; nIdx = 0; document.getElementById('fishScreen').classList.remove('open'); }
+function openFishingGame() {
+  fishOpen = true; bgmMode = 'fish'; nIdx = 0;
+  document.getElementById('fishScreen').classList.add('open');
+  document.getElementById('fishScreenBal').innerText = st.fish;
+  requestAnimationFrame(drawFirstPersonLake);
+}
+function closeFishingGame() {
+  fishOpen = false; bgmMode = 'cafe'; nIdx = 0;
+  document.getElementById('fishScreen').classList.remove('open');
+}
 
-function drawLakeLoop(t) {
+function drawFirstPersonLake(t) {
   if (!fishOpen) return;
   const fc = document.getElementById('fishCvs'), fctx = fc.getContext('2d');
   fctx.clearRect(0, 0, 380, 300);
-  fctx.fillStyle = '#bae6fd'; fctx.fillRect(0, 0, 380, 120);
-  fctx.fillStyle = '#0284c7'; fctx.fillRect(0, 120, 380, 180);
-  fctx.fillStyle = '#d97706'; fctx.fillRect(0, 95, 115, 30);
-  fctx.fillStyle = '#fed7aa'; fctx.beginPath(); fctx.arc(82, 75, 16, 0, Math.PI * 2); fctx.fill();
-  fctx.beginPath(); fctx.moveTo(68, 64); fctx.lineTo(66, 50); fctx.lineTo(76, 60); fctx.fill();
-  fctx.beginPath(); fctx.moveTo(96, 64); fctx.lineTo(98, 50); fctx.lineTo(88, 60); fctx.fill();
-  fctx.strokeStyle = '#451a03'; fctx.lineWidth = 4; fctx.beginPath(); fctx.moveTo(95, 78); fctx.lineTo(235, 36); fctx.stroke();
-  const bob = Math.sin(t / 180) * 4;
-  fctx.strokeStyle = '#fff'; fctx.lineWidth = 1.5; fctx.beginPath(); fctx.moveTo(235, 36); fctx.lineTo(235, 130 + bob); fctx.stroke();
-  fctx.fillStyle = '#ef4444'; fctx.beginPath(); fctx.arc(235, 130 + bob, 6, 0, Math.PI * 2); fctx.fill();
-  const fx = 190 + Math.sin(t / 500) * 95;
-  fctx.fillStyle = '#fbbf24'; fctx.beginPath(); fctx.ellipse(fx, 210, 22, 11, 0, 0, Math.PI * 2); fctx.fill();
-  requestAnimationFrame(drawLakeLoop);
+  fctx.fillStyle = '#bae6fd'; fctx.fillRect(0, 0, 380, 95);
+  fctx.fillStyle = '#0284c7'; fctx.fillRect(0, 95, 380, 205);
+  const fx = 190 + Math.sin(t / 460) * 110;
+  fctx.fillStyle = '#fbbf24'; fctx.beginPath(); fctx.ellipse(fx, 185, 24, 11, 0, 0, Math.PI * 2); fctx.fill();
+  const bob = Math.sin(t / 170) * 5;
+  const tipX = 190 + Math.sin(t / 300) * 8, tipY = 115 + bob;
+  fctx.strokeStyle = '#fff'; fctx.lineWidth = 1.8; fctx.beginPath(); fctx.moveTo(tipX, tipY); fctx.lineTo(190, 165 + bob); fctx.stroke();
+  fctx.fillStyle = '#ef4444'; fctx.beginPath(); fctx.arc(190, 165 + bob, 7, 0, Math.PI * 2); fctx.fill();
+  fctx.fillStyle = '#fff'; fctx.beginPath(); fctx.arc(190, 162 + bob, 4, Math.PI, 0); fctx.fill();
+  fctx.strokeStyle = '#78350f'; fctx.lineWidth = 8; fctx.lineCap = 'round';
+  fctx.beginPath(); fctx.moveTo(225, 300); fctx.lineTo(tipX, tipY); fctx.stroke();
+  fctx.fillStyle = '#fed7aa'; fctx.beginPath(); fctx.arc(218, 286, 18, 0, Math.PI * 2); fctx.fill();
+  requestAnimationFrame(drawFirstPersonLake);
 }
 
 function handleFishingAction() {
@@ -655,15 +752,20 @@ function handleFishingAction() {
     if (st.fish < 50) { toast('❌ Нужно 50 🐟!'); return; }
     st.fish -= 50; save(); updUI(); document.getElementById('fishScreenBal').innerText = st.fish;
     fishActive = true; hookPos = 0; btn.innerText = '🛑 ПОДСЕЧЬ!';
-    hookTimer = setInterval(() => { hookPos += hookDir * 3.6; if (hookPos >= 94) hookDir = -1; if (hookPos <= 0) hookDir = 1; document.getElementById('fishHookEl').style.left = hookPos + '%'; }, 24);
+    hookTimer = setInterval(() => {
+      hookPos += hookDir * 3.6;
+      if (hookPos >= 94) hookDir = -1;
+      if (hookPos <= 0) hookDir = 1;
+      document.getElementById('fishHookEl').style.left = hookPos + '%';
+    }, 24);
   } else {
     clearInterval(hookTimer); fishActive = false; btn.innerText = '🎣 Забросить удочку (50 🐟)';
     if (hookPos >= 34 && hookPos <= 64) {
-      const megaPaws = Math.max(1200, getTotalInc() * 60);
+      const megaPaws = Math.max(1500, getTotalInc() * 65);
       st.bal += megaPaws; st.totalEarned += megaPaws; playSfx('merge');
       document.getElementById('fishStatusTxt').innerText = `🐳 ГИГАНТСКИЙ УЛОВ! +${fmt(megaPaws)} золотых лапок!`;
     } else {
-      const smallPaws = Math.max(350, getTotalInc() * 15);
+      const smallPaws = Math.max(400, getTotalInc() * 18);
       st.bal += smallPaws; st.totalEarned += smallPaws; playSfx('pop');
       document.getElementById('fishStatusTxt').innerText = `🐟 Пойман карась: +${fmt(smallPaws)} лапок!`;
     }
@@ -674,12 +776,11 @@ function handleFishingAction() {
 function copyRefLink() { const txt = document.getElementById('refLinkBox').innerText; navigator.clipboard?.writeText(txt); toast('📋 Ссылка скопирована!'); }
 function shareInviteLink() {
   const link = document.getElementById('refLinkBox').innerText;
-  const shareUrl = 'https://t.me' + encodeURIComponent(link) + '&text=' + encodeURIComponent('🐱 Залетай в PsyGame • Season 2: Winter Paws! Собирай котиков до 750 ур.!');
+  const shareUrl = 'https://t.me' + encodeURIComponent(link) + '&text=' + encodeURIComponent('🐱 Залетай в PsyGame • Season 2: Winter Paws! Получи стартовый подарок +150 🐟!');
   if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(shareUrl);
   else window.open(shareUrl, '_blank');
-  toast('📤 Ссылка отправлена! Награда придёт, когда друг запустит бота.');
+  toast('📤 Ссылка отправлена другу!');
 }
-
 function updUI() {
   document.getElementById('balVal').innerText = fmt(st.bal);
   document.getElementById('incVal').innerText = fmt(getTotalInc());
@@ -693,9 +794,24 @@ function updUI() {
   document.getElementById('lgName').innerText = curLg.name.split(' ').at(0);
 }
 
-setInterval(() => { const inc = getTotalInc(); if (inc > 0) { st.bal += inc; st.totalEarned += inc; save(); } updUI(); }, 1000);
+setInterval(() => {
+  const inc = getTotalInc();
+  if (inc > 0) { st.bal += inc; st.totalEarned += inc; save(); }
+  updUI();
+}, 1000);
 
 (function init() {
+  let pct = 0;
+  const ld = setInterval(() => {
+    pct += 25;
+    document.getElementById('loadFillBar').style.width = pct + '%';
+    document.getElementById('loadLabel').innerText = pct < 100 ? `Загрузка новогоднего кафе... ${pct}%` : 'Готово! Нажми «Играть» 🎄';
+    if (pct >= 100) {
+      clearInterval(ld);
+      document.getElementById('playStartBtn').style.display = 'block';
+    }
+  }, 180);
+
   try {
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -704,15 +820,20 @@ setInterval(() => { const inc = getTotalInc(); if (inc > 0) { st.bal += inc; st.
       const u = tg.initDataUnsafe?.user;
       if (sp.startsWith('ref_') && sp !== st.claimedRefId && (!u || sp !== 'ref_' + u.id)) {
         st.claimedRefId = sp;
-        const bonus = u?.is_premium ? 300 : 100;
-        st.refs++; st.refFish += bonus; st.fish += bonus;
-        save(); toast(`🎉 Бонус по приглашению: +${bonus} 🐟!`);
+        st.fish += 150; st.bal += 5000; st.totalEarned += 5000;
+        st.refs++; st.refFish += (u?.is_premium ? 300 : 100);
+        save();
+        toast('🎉 Подарок по ссылке друга: +150 🐟 и +5 000 🐾!');
       }
     }
   } catch (e) {}
+
   const s1 = JSON.parse(localStorage.getItem('crystal_drop_v2') || 'null');
-  if (s1 && s1.bal > 0) document.getElementById('s1PreviewStat').innerText = `Ваш итог: ${fmt(s1.bal)} 💎 (зафиксировано для Airdrop)`;
-  renderBoard(); updUI();
+  if (s1 && s1.bal > 0) {
+    document.getElementById('s1PreviewStat').innerText = `Ваш итог: ${fmt(s1.bal)} 💎 (зафиксировано для Airdrop)`;
+  }
+  renderBoard();
+  updUI();
 })();
 </script>
 </body>
