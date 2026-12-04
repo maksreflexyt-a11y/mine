@@ -34,7 +34,7 @@ const TOYS_POOL = [
 const SAVE_KEY = "psygame_s2_winter_paws_v1";
 let state = JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || {
   bal: 150,
-  grid:, // 12 ячеек (0 = пусто, 1..100 = уровень кота)
+  grid:,
   maxLvl: 1,
   buyCount: 0,
   toys: [], // надетые игрушки на ёлку
