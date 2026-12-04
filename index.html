@@ -538,7 +538,6 @@ function runWheelSpin() {
   }, 2650);
 }
 
-// Новогодняя Ёлочка: рост по уровням (раз в 6 часов) + подарок под ёлкой (раз в 24 часа)
 const TREE_TOYS = ['⭐','⭐🔴','⭐🔴🔵','⭐🔴🔵🟡','⭐🔴🔵🟡🎀','⭐🔴🔵🟡🎀🔔','⭐🔴🔵🟡🎀🔔❄️','⭐🔴🔵🟡🎀🔔❄️🕯️','⭐🔴🔵🟡🎀🔔❄️🕯️✨','👑⭐🔴🔵🟡🎀🔔❄️🕯️✨'];
 function openTreeGame() { document.getElementById('treeScreen').classList.add('open'); updTreeUI(); }
 function closeTreeGame() { document.getElementById('treeScreen').classList.remove('open'); }
@@ -865,29 +864,6 @@ setInterval(() => { const inc = getTotalInc(); if (inc > 0) { st.bal += inc; st.
   const s1 = JSON.parse(localStorage.getItem('crystal_drop_v2') || 'null');
   if (s1 && s1.bal > 0) document.getElementById('s1PreviewStat').innerText = `Ваш итог: ${fmt(s1.bal)} 💎 (зафиксировано для Airdrop)`;
   renderBoard(); updUI();
-})();
-</script>
-      <script>
-window.st = window.st || JSON.parse(localStorage.getItem('psygame_cz_master_v5') || 'null') || {
-  bal: 250, totalEarned: 250, fish: 50, freeSpins: 1,
-  grid:, maxLvl: 1, genCount: 0, merges: 0,
-  feedEnd: 0, treeLvl: 1, lastTreeTs: 0, lastTreeGiftTs: 0,
-  cafeTheme: 0, lastFreeSpinTs: 0, albumClaimed: '',
-  dailyDay: 1, dailyLastTs: 0, doneTasks: '', claimedAch: '',
-  claimedAirdrop: '', usedPromos: '', refs: 0, refFish: 0, claimedRefId: ''
-};
-if (!Array.isArray(window.st.grid) || window.st.grid.length !== 12) {
-  window.st.grid =;
-}
-(function fixStart() {
-  const fill = document.getElementById('loadFillBar');
-  const lbl = document.getElementById('loadLabel');
-  const btn = document.getElementById('playStartBtn');
-  if (fill) fill.style.width = '100%';
-  if (lbl) lbl.innerText = 'Готово! Нажми «Играть» 🎄';
-  if (btn) btn.style.display = 'block';
-  if (typeof renderBoard === 'function') renderBoard();
-  if (typeof updUI === 'function') updUI();
 })();
 </script>
 </body>
