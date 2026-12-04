@@ -212,6 +212,129 @@
 
   <div class="win-overlay" id="airdropWin"><div class="win-box"><div class="win-head"><b>🎁 Награды Airdrop по Лигам</b><button class="btn-x" onclick="closeWin('airdropWin')">✖</button></div><div id="airdropBody"></div></div></div>
   <div class="win-overlay" id="seasonsWin"><div class="win-box"><div class="win-head"><b>🏆 Статистика Сезонов</b><button class="btn-x" onclick="closeWin('seasonsWin')">✖</button></div><div id="seasonsBody"></div></div></div>
+<script>
+const SAVE_KEY = 'psygame_cz_master_v2';
+let st = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || {
+  bal: 500, totalEarned: 500, fish: 100,
+  grid: new Array(12).fill(0), maxLvl: 1, genCount: 0, merges: 0,
+  feedEnd: 0, dailyDay: 1, dailyLastTs: 0, doneTasks: '', claimedAch: '',
+  claimedAirdrop: '', refs: 0, refFish: 0, claimedRefId: ''
+};
+const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify(st));
+
+const SUFFIXES = ',K,M,B,T,Qa,Qi,Sx,Sp,Oc,No,Dc,Ud,Dd,Td,Qd,Bd'.split(',');
+function fmt(n) {
+  if (!isFinite(n) || n < 1000) return Math.floor(n || 0);
+  const tier = Math.min(SUFFIXES.length - 1, Math.floor(Math.log10(n) / 3));
+  const scaled = n / Math.pow(1000, tier);
+  return (scaled >= 100 ? Math.floor(scaled) : scaled.toFixed(2)) + ' ' + SUFFIXES.at(tier);
+}
+const toast = m => { const t = document.getElementById('toast'); t.innerText = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2100); };
+
+const LG_RAW = 'Бронзовая лига|0|#d97706,#92400e|#cd7f32|Airdrop x1.0;Серебряная лига|5000|#94a3b8,#475569|#e2e8f0|Airdrop x1.5;Золотая лига|100000|#facc15,#a16207|#fde047|Airdrop x2.2;Платиновая лига|1e7|#38bdf8,#0369a1|#bae6fd|Airdrop x3.5;Изумрудная лига|1e12|#34d399,#047857|#6ee7b7|Airdrop x5.0;Рубиновая лига|1e18|#f87171,#991b1b|#fca5a5|Airdrop x7.5;Бриллиантовая лига|1e25|#60a5fa,#1d4ed8|#93c5fd|Airdrop x10;Мастер лига|1e33|#c084fc,#6b21a8|#e9d5ff|Airdrop x14;Грандмастер|1e42|#f472b6,#9d174d|#fbcfe8|Airdrop x20;Королевская лига|6.5e54|#fbbf24,#78350f|#fef08a|Королевский Джекпот x30';
+const LEAGUES = LG_RAW.split(';').map(r => { const p = r.split('|'); return { name: p.at(0), min: Number(p.at(1)), bg: p.at(2), cupCol: p.at(3), drop: p.at(4) }; });
+
+function getCurLeagueIdx() {
+  let idx = 0;
+  LEAGUES.forEach((l, i) => { if (st.totalEarned >= l.min) idx = i; });
+  return idx;
+}
+
+function getTrophySvg(col, sz = 78) {
+  return `<svg viewBox="0 0 80 86" width="${sz}" height="${sz}" style="filter:drop-shadow(0 4px 0 rgba(0,0,0,0.35))">
+    <path d="M22,22 C8,22 8,44 24,44" fill="none" stroke="${col}" stroke-width="5"/>
+    <path d="M58,22 C72,22 72,44 56,44" fill="none" stroke="${col}" stroke-width="5"/>
+    <path d="M20,14 H60 L54,48 C52,58 28,58 26,48 Z" fill="${col}" stroke="#451a03" stroke-width="2.5"/>
+    <rect x="35" y="55" width="10" height="12" fill="${col}" stroke="#451a03" stroke-width="2"/>
+    <rect x="24" y="67" width="32" height="10" rx="4" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+    <circle cx="40" cy="34" r="5" fill="#451a03"/>
+    <circle cx="33" cy="27" r="2.3" fill="#451a03"/><circle cx="38" cy="25" r="2.3" fill="#451a03"/>
+    <circle cx="43" cy="25" r="2.3" fill="#451a03"/><circle cx="47" cy="27" r="2.3" fill="#451a03"/>
+  </svg>`;
+}
+
+const FUR_RAW = '#fed7aa|#ea580c;#ffffff|#94a3b8;#fde68a|#d97706;#cbd5e1|#475569;#fbcfe8|#db2777;#bae6fd|#0284c7;#ddd6fe|#7c3aed;#bbf7d0|#16a34a;#fecaca|#dc2626;#fef08a|#ca8a04;#e9d5ff|#6b21a8;#99f6e4|#0d9488';
+const FURS = FUR_RAW.split(';').map(x => x.split('|'));
+
+function getCatSvg(lvl, size = 56) {
+  const f = FURS.at((lvl - 1) % FURS.length);
+  const acc = lvl % 8;
+  const eyeCol = lvl % 2 === 0 ? '#0284c7' : '#d97706';
+  let hat = '';
+  if (acc === 1) hat = '<path d="M22,18 Q34,2 48,18 Z" fill="#ef4444" stroke="#451a03" stroke-width="1.5"/><rect x="20" y="15" width="28" height="5" rx="2.5" fill="#fff"/><circle cx="49" cy="18" r="3.5" fill="#fff"/>';
+  else if (acc === 2) hat = '<path d="M24,14 L20,4 M22,9 L17,7 M44,14 L48,4 M46,9 L51,7" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>';
+  else if (acc === 3) hat = '<path d="M27,46 L34,49 L27,52 Z M41,46 L34,49 L41,52 Z" fill="#ef4444" stroke="#451a03" stroke-width="1"/>';
+  else if (acc === 4) hat = '<circle cx="27" cy="29" r="5.5" fill="rgba(56,189,248,0.45)" stroke="#1e293b" stroke-width="1.5"/><circle cx="41" cy="29" r="5.5" fill="rgba(56,189,248,0.45)" stroke="#1e293b" stroke-width="1.5"/>';
+  else if (acc === 5) hat = '<path d="M23,45 Q34,50 45,45" stroke="#ef4444" stroke-width="4" fill="none"/><circle cx="34" cy="49" r="3.5" fill="#fbbf24"/>';
+  else if (acc === 6) hat = '<ellipse cx="34" cy="11" rx="14" ry="3.5" fill="none" stroke="#38bdf8" stroke-width="2.5"/>';
+  else if (acc === 7 || lvl >= 15) hat = '<polygon points="24,14 28,5 34,11 40,5 44,14" fill="#fbbf24" stroke="#451a03" stroke-width="1.5"/>';
+
+  return `<svg viewBox="0 0 68 74" width="${size}" height="${size}">
+    <path d="M47,58 Q62,50 58,36" fill="none" stroke="${f.at(1)}" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="34" cy="54" rx="15" ry="13" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
+    <ellipse cx="27" cy="65" rx="4.5" ry="3.5" fill="#fff" stroke="#451a03" stroke-width="1.8"/>
+    <ellipse cx="41" cy="65" rx="4.5" ry="3.5" fill="#fff" stroke="#451a03" stroke-width="1.8"/>
+    <polygon points="16,25 14,7 29,17" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
+    <polygon points="52,25 54,7 39,17" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
+    <ellipse cx="34" cy="30" rx="20" ry="17" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
+    <ellipse cx="27" cy="29" rx="3.8" ry="4.5" fill="${eyeCol}"/><ellipse cx="41" cy="29" rx="3.8" ry="4.5" fill="${eyeCol}"/>
+    <circle cx="26" cy="27.5" r="1.6" fill="#fff"/><circle cx="40" cy="27.5" r="1.6" fill="#fff"/>
+    <polygon points="31.5,34 36.5,34 34,37" fill="#f43f5e"/>
+    <path d="M30,38.5 Q34,42 38,38.5" fill="none" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/>
+    ${hat}
+  </svg>`;
+}
+let aCtx = null, bgmOn = false, bgmMode = 'cafe', bgmTimer = null, nIdx = 0;
+const CAFE_NOTES = '659,587,523,587,659,659,659,587,587,587,659,784,784,659,587,523'.split(',').map(Number);
+const FISH_NOTES = '523,659,784,1046,784,659,587,784,987,1174,987,784'.split(',').map(Number);
+
+function ensureAudio() {
+  if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (aCtx.state === 'suspended') aCtx.resume();
+}
+
+function toggleBgm() {
+  ensureAudio();
+  bgmOn = !bgmOn;
+  document.getElementById('voiceIco').innerText = bgmOn ? '🔊' : '🔇';
+  if (bgmOn && !bgmTimer) {
+    bgmTimer = setInterval(() => {
+      if (!bgmOn) return;
+      const arr = bgmMode === 'fish' ? FISH_NOTES : CAFE_NOTES;
+      const o = aCtx.createOscillator(), g = aCtx.createGain(), now = aCtx.currentTime;
+      o.type = bgmMode === 'fish' ? 'triangle' : 'sine';
+      o.frequency.setValueAtTime(arr.at(nIdx % arr.length), now); nIdx++;
+      g.gain.setValueAtTime(0.032, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      o.connect(g); g.connect(aCtx.destination); o.start(now); o.stop(now + 0.32);
+    }, 360);
+  }
+}
+
+function playSfx(t) {
+  try {
+    ensureAudio();
+    const o = aCtx.createOscillator(), g = aCtx.createGain(), now = aCtx.currentTime;
+    o.connect(g); g.connect(aCtx.destination);
+    if (t === 'merge') {
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(523, now);
+      o.frequency.setValueAtTime(784, now + 0.07);
+      o.frequency.exponentialRampToValueAtTime(1174, now + 0.18);
+      g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      o.start(now); o.stop(now + 0.25);
+    } else {
+      o.type = 'sine'; o.frequency.setValueAtTime(480, now); o.frequency.exponentialRampToValueAtTime(780, now + 0.07);
+      g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08); o.start(now); o.stop(now + 0.08);
+    }
+  } catch (e) {}
+}
+
+function launchCafe() {
+  document.getElementById('startScreen').style.display = 'none';
+  if (!bgmOn) toggleBgm();
+  playSfx('merge');
+}
+
 const cvs = document.getElementById('cafeCvs'), ctx = cvs.getContext('2d');
 let popCoins = new Array();
 const visitors = '95|150|0.45|0|#38bdf8|#1e293b;245|170|-0.4|60|#f472b6|#92400e'.split(';').map(r => { const p = r.split('|'); return { x: +p.at(0), y: +p.at(1), vx: +p.at(2), pet: +p.at(3), shirt: p.at(4), hair: p.at(5) }; });
@@ -347,7 +470,6 @@ function generateCat() {
   playSfx('pop'); save(); renderBoard(); updUI();
 }
 
-// Редкий парашют с мясом/котиком раз в 42 секунды
 setInterval(() => {
   if (document.getElementById('startScreen').style.display !== 'none') return;
   const free = st.grid.findIndex(x => x === 0);
@@ -415,11 +537,7 @@ function renderAirdropWin() {
     </div>`;
   }).join('');
 }
-function claimLeagueDrop(tag, name) {
-  st.claimedAirdrop += tag + ','; playSfx('merge');
-  toast(`🎁 Награда Airdrop за «${name}» зафиксирована!`);
-  save(); renderAirdropWin();
-}
+function claimLeagueDrop(tag, name) { st.claimedAirdrop += tag + ','; playSfx('merge'); toast(`🎁 Награда Airdrop за «${name}» зафиксирована!`); save(); renderAirdropWin(); }
 
 function openShopTab(tab) {
   document.getElementById('shopWin').classList.add('open');
@@ -509,12 +627,7 @@ function claimDailyFish(r) { st.fish += r; st.dailyLastTs = Date.now(); st.daily
 function claimFishTask(id, r) { st.doneTasks += id + ','; st.fish += r; playSfx('merge'); toast(`+${r} 🐟!`); save(); switchEarnTab('tasks'); updUI(); }
 function claimFishAch(id, r) { st.claimedAch += id + ','; st.fish += r; playSfx('merge'); toast(`🏅 +${r} 🐟!`); save(); switchEarnTab('ach'); updUI(); }
 let fishOpen = false, fishActive = false, hookPos = 0, hookDir = 1, hookTimer = null;
-function openFishingGame() {
-  fishOpen = true; bgmMode = 'fish'; nIdx = 0;
-  document.getElementById('fishScreen').classList.add('open');
-  document.getElementById('fishScreenBal').innerText = st.fish;
-  requestAnimationFrame(drawLakeLoop);
-}
+function openFishingGame() { fishOpen = true; bgmMode = 'fish'; nIdx = 0; document.getElementById('fishScreen').classList.add('open'); document.getElementById('fishScreenBal').innerText = st.fish; requestAnimationFrame(drawLakeLoop); }
 function closeFishingGame() { fishOpen = false; bgmMode = 'cafe'; nIdx = 0; document.getElementById('fishScreen').classList.remove('open'); }
 
 function drawLakeLoop(t) {
@@ -542,12 +655,7 @@ function handleFishingAction() {
     if (st.fish < 50) { toast('❌ Нужно 50 🐟!'); return; }
     st.fish -= 50; save(); updUI(); document.getElementById('fishScreenBal').innerText = st.fish;
     fishActive = true; hookPos = 0; btn.innerText = '🛑 ПОДСЕЧЬ!';
-    hookTimer = setInterval(() => {
-      hookPos += hookDir * 3.6;
-      if (hookPos >= 94) hookDir = -1;
-      if (hookPos <= 0) hookDir = 1;
-      document.getElementById('fishHookEl').style.left = hookPos + '%';
-    }, 24);
+    hookTimer = setInterval(() => { hookPos += hookDir * 3.6; if (hookPos >= 94) hookDir = -1; if (hookPos <= 0) hookDir = 1; document.getElementById('fishHookEl').style.left = hookPos + '%'; }, 24);
   } else {
     clearInterval(hookTimer); fishActive = false; btn.innerText = '🎣 Забросить удочку (50 🐟)';
     if (hookPos >= 34 && hookPos <= 64) {
@@ -563,11 +671,7 @@ function handleFishingAction() {
   }
 }
 
-function copyRefLink() {
-  const txt = document.getElementById('refLinkBox').innerText;
-  navigator.clipboard?.writeText(txt);
-  toast('📋 Ссылка скопирована!');
-}
+function copyRefLink() { const txt = document.getElementById('refLinkBox').innerText; navigator.clipboard?.writeText(txt); toast('📋 Ссылка скопирована!'); }
 function shareInviteLink() {
   const link = document.getElementById('refLinkBox').innerText;
   const shareUrl = 'https://t.me' + encodeURIComponent(link) + '&text=' + encodeURIComponent('🐱 Залетай в PsyGame • Season 2: Winter Paws! Собирай котиков до 750 ур.!');
@@ -611,28 +715,5 @@ setInterval(() => { const inc = getTotalInc(); if (inc > 0) { st.bal += inc; st.
   renderBoard(); updUI();
 })();
 </script>
-<script>
-try {
-  if (!window.st || !Array.isArray(window.st.grid)) {
-    window.st = JSON.parse(localStorage.getItem('psygame_cz_master_v2') || 'null') || {
-      bal: 500, totalEarned: 500, fish: 100,
-      grid: new Array(12).fill(0), maxLvl: 1, genCount: 0, merges: 0,
-      feedEnd: 0, dailyDay: 1, dailyLastTs: 0, doneTasks: '', claimedAch: '',
-      claimedAirdrop: '', refs: 0, refFish: 0, claimedRefId: ''
-    };
-  }
-  if (typeof renderBoard === 'function') renderBoard();
-  if (typeof updUI === 'function') updUI();
-} catch (e) {}
-
-window.launchCafe = function() {
-  const s = document.getElementById('startScreen');
-  if (s) s.style.display = 'none';
-  if (typeof toggleBgm === 'function' && typeof bgmOn !== 'undefined' && !bgmOn) toggleBgm();
-  if (typeof playSfx === 'function') playSfx('merge');
-  if (typeof renderBoard === 'function') renderBoard();
-  if (typeof updUI === 'function') updUI();
-};
-</script>      
 </body>
 </html>
