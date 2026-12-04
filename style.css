@@ -1,0 +1,504 @@
+:root {
+  --bg-dark: #070514;
+  --bg-card: rgba(24, 18, 54, 0.78);
+  --neon-blue: #38bdf8;
+  --neon-purple: #a855f7;
+  --neon-pink: #ec4899;
+  --neon-gold: #fbbf24;
+  --border: rgba(168, 85, 247, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: radial-gradient(circle at top, #1b1042 0%, #070514 75%);
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 14px 86px;
+  overflow-x: hidden;
+}
+
+#fxCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 2000;
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+.splash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, #231259 0%, #060410 85%);
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+.splash-badge {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid var(--neon-blue);
+  color: #7dd3fc;
+  padding: 4px 12px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.splash-ava {
+  font-size: 56px;
+  filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.8));
+  margin-bottom: 4px;
+}
+.splash h1 { font-size: 28px; font-weight: 900; letter-spacing: 1px; }
+.splash-sub { font-size: 13px; color: #c084fc; font-weight: 700; margin-bottom: 16px; }
+.splash-cards {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.s-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.s-card.active-s { border-color: var(--neon-purple); box-shadow: 0 0 20px rgba(168, 85, 247, 0.3); }
+.s-card.done-s { opacity: 0.78; }
+.s-tag { font-size: 10px; font-weight: 900; }
+.s-tag.fire { color: #fbbf24; }
+.s-tag.done { color: #4ade80; }
+.s-card small { font-size: 11px; color: #cbd5e1; }
+
+.topbar {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 6px;
+}
+.user-chip, .season-chip, .boost-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 6px 11px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.boost-chip { border-color: var(--neon-gold); color: #fde047; }
+.season-chip { cursor: pointer; color: #38bdf8; }
+
+.tab {
+  display: none;
+  width: 100%;
+  max-width: 400px;
+  flex-direction: column;
+  gap: 10px;
+}
+.tab.act { display: flex; }
+
+.stats-panel {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 12px 14px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+.bal-row { font-size: 32px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.inc-row { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+.mult-badge { background: rgba(74, 222, 128, 0.18); color: #4ade80; padding: 2px 7px; border-radius: 8px; font-size: 10px; font-weight: 800; }
+.league-box { margin-top: 10px; }
+.lg-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: #c084fc; margin-bottom: 5px; }
+.lg-track { height: 7px; background: rgba(0, 0, 0, 0.5); border-radius: 8px; overflow: hidden; }
+.lg-fill { height: 100%; width: 10%; background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink)); transition: width 0.3s; }
+/* Игровое поле 3x4 (Коты) */
+.merge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: rgba(12, 9, 32, 0.85);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 10px;
+}
+
+.cat-slot {
+  aspect-ratio: 0.92;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px dashed rgba(168, 85, 247, 0.25);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px;
+  position: relative;
+  transition: transform 0.18s, box-shadow 0.2s, border-color 0.2s;
+  touch-action: none;
+}
+
+.cat-slot.has-cat {
+  border-style: solid;
+  background: linear-gradient(165deg, rgba(56, 189, 248, 0.12), rgba(168, 85, 247, 0.16));
+  cursor: grab;
+}
+
+.cat-slot.selected {
+  transform: scale(1.08);
+  border-color: #fde047 !important;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.65) !important;
+}
+
+.cat-slot.dragging {
+  transform: scale(1.12);
+  opacity: 0.85;
+  z-index: 50;
+}
+
+/* Неоновый бейдж Ур. X строго НАД картинкой кота */
+.lvl-badge {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--neon-blue);
+  color: #7dd3fc;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 10px;
+  letter-spacing: 0.3px;
+  z-index: 2;
+}
+
+.cat-img-wrap {
+  width: 62px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+}
+
+.cat-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.cat-fallback {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.35), rgba(15, 23, 42, 0.9));
+  border: 1.5px solid var(--neon-purple);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.4);
+}
+
+/* Кнопки покупки и действия */
+.buy-bar { width: 100%; }
+.btn-buy {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 18px;
+  border: none;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(168, 85, 247, 0.45);
+}
+.btn-buy:active { transform: scale(0.98); }
+
+.btn-main {
+  width: 100%;
+  max-width: 360px;
+  padding: 14px;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn-neon {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  color: #fff;
+  border: none;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn-neon:disabled { opacity: 0.45; }
+
+.card-box {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 14px;
+  text-align: center;
+}
+.muted { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+.sec-title { font-size: 17px; font-weight: 900; text-align: left; }
+
+/* Ёлка */
+.tree-stage {
+  position: relative;
+  margin: 12px 0;
+  padding: 14px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.14), transparent 70%);
+  border-radius: 18px;
+}
+.tree-visual { font-size: 86px; filter: drop-shadow(0 0 22px rgba(74, 222, 128, 0.5)); }
+.ornaments-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.toy-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--neon-gold);
+  border-radius: 12px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.tree-bonus { font-size: 13px; color: #4ade80; font-weight: 800; }
+
+/* Кейсы и CS:GO рулетка */
+.cases-list { display: flex; flex-direction: column; gap: 9px; }
+.case-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.case-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: rgba(168, 85, 247, 0.15);
+  border: 1px solid var(--neon-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  font-size: 30px;
+}
+.case-thumb img { width: 100%; height: 100%; object-fit: contain; }
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 2, 10, 0.92);
+  z-index: 1600;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal.open { display: flex; }
+.modal-box {
+  width: 100%;
+  max-width: 370px;
+  background: #120d2b;
+  border: 2px solid var(--neon-purple);
+  border-radius: 22px;
+  padding: 15px;
+  text-align: center;
+}
+.btn-close { background: rgba(255,255,255,0.12); color: #fff; border: none; padding: 4px 10px; border-radius: 10px; font-weight: 800; cursor: pointer; }
+.cs-window {
+  position: relative;
+  width: 100%;
+  height: 102px;
+  background: #060412;
+  border: 2px solid var(--neon-blue);
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.cs-line {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 3px;
+  background: #facc15;
+  transform: translateX(-50%);
+  z-index: 10;
+  box-shadow: 0 0 12px #facc15;
+}
+.cs-track { display: flex; align-items: center; height: 100%; gap: 6px; padding-left: 50%; will-change: transform; }
+.cs-card {
+  min-width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 4px solid var(--neon-blue);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  flex-shrink: 0;
+}
+.cs-card span { font-size: 26px; }
+.cs-card b { font-size: 9px; margin-top: 3px; color: #e2e8f0; }
+.loot-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-height: 70px; overflow-y: auto; }
+.loot-tag { background: rgba(255,255,255,0.08); border-radius: 8px; padding: 3px 7px; font-size: 10px; }
+
+/* Казик: Краш и Плинко */
+.casino-switch { display: flex; gap: 6px; }
+.c-tab { flex: 1; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg-card); color: #94a3b8; font-weight: 800; font-size: 12px; cursor: pointer; }
+.c-tab.act { background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink)); color: #fff; border: none; }
+.crash-sky {
+  height: 170px;
+  background: radial-gradient(circle at bottom, #1e1b4b, #05030f);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.crash-mult { font-size: 36px; font-weight: 900; color: #38bdf8; z-index: 2; }
+.santa-fly { font-size: 34px; position: absolute; bottom: 18px; left: 20px; transition: transform 0.1s linear; }
+.crash-status { font-size: 11px; color: #cbd5e1; margin-top: 6px; z-index: 2; }
+.bet-controls { display: flex; gap: 8px; margin-top: 8px; }
+.bet-controls input {
+  width: 110px;
+  background: #060412;
+  border: 1.5px solid var(--neon-purple);
+  border-radius: 12px;
+  color: #fff;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.bet-controls button { flex: 1; }
+#plinkoCanvas { background: #060412; border-radius: 14px; max-width: 100%; }
+.plinko-buckets { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; margin-top: 4px; font-size: 9px; font-weight: 900; color: #fde047; }
+
+/* Сезоны и Задания */
+.season-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 13px;
+  position: relative;
+  overflow: hidden;
+}
+.season-card.s-active { border-color: var(--neon-gold); }
+.season-card.s-locked { filter: grayscale(0.7); }
+.lock-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 4, 15, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 13px;
+  color: #c084fc;
+}
+.badge-done { color: #4ade80; font-size: 11px; font-weight: 800; }
+.badge-fire { color: #fbbf24; font-size: 11px; font-weight: 800; }
+.tasks-col { display: flex; flex-direction: column; gap: 8px; }
+
+/* Нижняя навигация */
+.bottom-nav {
+  position: fixed;
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+  max-width: 400px;
+  margin: 0 auto;
+  background: rgba(13, 10, 34, 0.96);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  display: flex;
+  padding: 5px 3px;
+  z-index: 1200;
+  backdrop-filter: blur(10px);
+}
+.nav-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: #64748b;
+  padding: 5px 1px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 800;
+  gap: 2px;
+  cursor: pointer;
+}
+.nav-btn span { font-size: 16px; }
+.nav-btn.act { background: rgba(168, 85, 247, 0.22); color: #fff; }
