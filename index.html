@@ -230,7 +230,7 @@
     <b id="treeBonusTxt" style="font-size:13px;text-align:center;color:#fef08a">Наряжай ёлочку раз в 6 часов и расти её уровень!</b>
     <button class="btn-buy" id="treeUpBtn" style="width:100%;max-width:360px;padding:14px;font-size:15px" onclick="upgradeTree()">✨ Повесить игрушку</button>
   </div>
-  <div class="win-overlay" id="albumWin"><div class="win-box"><div class="win-head"><b>📖 Альбом коллекции котиков</b><button class="btn-x" onclick="closeWin('albumWin')">✖</button></div><div style="font-size:11px;color:#78350f;margin-bottom:8px">Открывай новых котиков и забирай награду в серебряных рыбках!</div><div id="albumGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px"></div></div></div>
+  <div class="win-overlay" id="albumWin"><div class="win-box"><div class="win-head"><b>📖 Альбом коллекции котиков</b><button class="btn-x" onclick="closeWin('albumWin')">✖</button></div><div style="font-size:11px;color:#78350f;margin-bottom:8px">Открывай новых котиков — за закрытых скоро появятся особые награды!</div><div id="albumGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px"></div></div></div>
   <div class="win-overlay" id="leaguesWin"><div class="win-box"><div class="win-head"><b>🏆 Лиги (1–20)</b><button class="btn-x" onclick="closeWin('leaguesWin')">✖</button></div><div id="leagueCarouselBox"></div></div></div>
 
   <div class="win-overlay" id="shopWin">
@@ -269,14 +269,14 @@
   <div class="win-overlay" id="airdropWin"><div class="win-box"><div class="win-head"><b>🎁 Награды Airdrop по Лигам</b><button class="btn-x" onclick="closeWin('airdropWin')">✖</button></div><div id="airdropBody"></div></div></div>
   <div class="win-overlay" id="seasonsWin"><div class="win-box"><div class="win-head"><b>🏆 Статистика Сезонов</b><button class="btn-x" onclick="closeWin('seasonsWin')">✖</button></div><div id="seasonsBody"></div></div></div>
 <script>
-const SAVE_KEY = 'psygame_cz_master_v5';
+const SAVE_KEY = 'psygame_cz_master_v6';
 const CAT_PHOTOS = {};
 
 let st = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || {
   bal: 250, totalEarned: 250, fish: 50, freeSpins: 1,
   grid: new Array(12).fill(0), maxLvl: 1, genCount: 0, merges: 0,
   feedEnd: 0, treeLvl: 1, lastTreeTs: 0, lastTreeGiftTs: 0,
-  cafeTheme: 0, lastFreeSpinTs: 0, albumClaimed: '',
+  cafeTheme: 0, lastFreeSpinTs: 0,
   dailyDay: 1, dailyLastTs: 0, doneTasks: '', claimedAch: '',
   claimedAirdrop: '', usedPromos: '', refs: 0, refFish: 0, claimedRefId: ''
 };
@@ -360,6 +360,8 @@ function getCatSvg(lvl, baseSize = 56) {
 let aCtx = null, bgmOn = true, trackIdx = 0, bgmTimer = null, nIdx = 0;
 let customAudio = new Audio('music.mp3'); customAudio.loop = true; let hasCustomMp3 = false;
 customAudio.addEventListener('canplaythrough', () => { hasCustomMp3 = true; });
+let meowAudio = new Audio('meow.mp3'); let hasMeowMp3 = false;
+meowAudio.addEventListener('canplaythrough', () => { hasMeowMp3 = true; });
 
 const TRACKS_RAW = 'Зимний вальс|523,659,784,987,1046,987,784,659,587,698,880,1046,1174,1046,880,698;Кошачий джаз|659,784,880,987,880,784,659,587,523,659,784,880,784,659,587,493;Новогодние огни|784,784,880,784,1046,987,784,784,880,784,1174,1046,784,1318,1046,880;Уютный камин|440,523,659,784,659,523,493,587,698,880,698,587,523,659,784,659;Снежинки|987,880,784,659,784,880,987,1174,1046,987,880,784,659,587,523,659;Сладкий сон|523,587,659,784,880,784,659,587,493,523,587,659,784,659,587,523;Весёлый хвост|659,659,784,880,880,784,659,587,523,523,587,659,659,587,523,493;Мандарины|784,987,1174,1318,1174,987,784,659,698,880,1046,1174,1046,880,698,587;Звёздная ночь|493,659,784,987,1174,987,784,659,440,587,784,987,784,587,493,659;Праздник котиков|523,784,659,1046,784,1318,1046,784,587,880,698,1174,880,1046,784,659';
 const TRACKS = TRACKS_RAW.split(';').map(r => { const p = r.split('|'); return { name: p.at(0), notes: p.at(1).split(',').map(Number) }; });
@@ -381,7 +383,7 @@ function startMusicLoop() {
       const o = aCtx.createOscillator(), g = aCtx.createGain(), now = aCtx.currentTime;
       o.type = 'sine';
       o.frequency.setValueAtTime(arr.at(nIdx % arr.length), now); nIdx++;
-      g.gain.setValueAtTime(0.028, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      g.gain.setValueAtTime(0.025, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
       o.connect(g); g.connect(aCtx.destination); o.start(now); o.stop(now + 0.32);
     } catch (e) {}
   }, 340);
@@ -406,25 +408,41 @@ function nextTrack() {
   toast(`🎵 ${TRACKS.at(trackIdx).name}`);
 }
 
-function playRealMeow(pitch = 1) {
+// Двухформантное голосовое «М-я-у» настоящего котика (или живая запись meow.mp3, если загрузишь на GitHub)
+function playCatMeow(pitch = 1) {
   if (!bgmOn) return;
+  if (hasMeowMp3) { meowAudio.currentTime = 0; meowAudio.play().catch(() => {}); return; }
   try {
     ensureAudio();
     const now = aCtx.currentTime;
-    const o = aCtx.createOscillator(), f = aCtx.createBiquadFilter(), g = aCtx.createGain();
-    o.type = 'sawtooth';
-    o.frequency.setValueAtTime(340 * pitch, now);
-    o.frequency.linearRampToValueAtTime(560 * pitch, now + 0.14);
-    o.frequency.exponentialRampToValueAtTime(310 * pitch, now + 0.45);
-    f.type = 'bandpass'; f.Q.value = 3.2;
-    f.frequency.setValueAtTime(700 * pitch, now);
-    f.frequency.linearRampToValueAtTime(1250 * pitch, now + 0.16);
-    f.frequency.linearRampToValueAtTime(650 * pitch, now + 0.45);
+    const osc = aCtx.createOscillator();
+    const f1 = aCtx.createBiquadFilter(), f2 = aCtx.createBiquadFilter();
+    const lp = aCtx.createBiquadFilter(), g = aCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(290 * pitch, now);
+    osc.frequency.linearRampToValueAtTime(520 * pitch, now + 0.14);
+    osc.frequency.linearRampToValueAtTime(430 * pitch, now + 0.32);
+    osc.frequency.exponentialRampToValueAtTime(260 * pitch, now + 0.52);
+
+    f1.type = 'bandpass'; f1.Q.value = 4.5;
+    f1.frequency.setValueAtTime(320, now);
+    f1.frequency.linearRampToValueAtTime(920, now + 0.15);
+    f1.frequency.linearRampToValueAtTime(380, now + 0.52);
+
+    f2.type = 'bandpass'; f2.Q.value = 5.0;
+    f2.frequency.setValueAtTime(1100, now);
+    f2.frequency.linearRampToValueAtTime(1950, now + 0.15);
+    f2.frequency.linearRampToValueAtTime(950, now + 0.52);
+
+    lp.type = 'lowpass'; lp.frequency.value = 2400;
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.14, now + 0.08);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
-    o.connect(f); f.connect(g); g.connect(aCtx.destination);
-    o.start(now); o.stop(now + 0.48);
+    g.gain.linearRampToValueAtTime(0.18, now + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.53);
+
+    osc.connect(f1); osc.connect(f2);
+    f1.connect(lp); f2.connect(lp);
+    lp.connect(g); g.connect(aCtx.destination);
+    osc.start(now); osc.stop(now + 0.55);
   } catch (e) {}
 }
 
@@ -556,7 +574,7 @@ window.addEventListener('pointerup', e => {
       else if (a === b && a < 750) {
         const next = a + 1; st.grid[to] = next; st.grid[dragIdx] = 0; st.merges++;
         if (next > st.maxLvl) st.maxLvl = next;
-        playRealMeow(next <= 3 ? 1.25 : (next >= 15 ? 0.85 : 1.0));
+        playCatMeow(next <= 3 ? 1.2 : (next >= 15 ? 0.85 : 1.0));
       } else if (b > 0) { st.grid[to] = a; st.grid[dragIdx] = b; }
     }
   }
@@ -708,21 +726,113 @@ function renderAlbum() {
   const maxShow = Math.max(12, Math.ceil((st.maxLvl + 2) / 3) * 3);
   let html = '';
   for (let l = 1; l <= maxShow; l++) {
-    const unlocked = st.maxLvl >= l, tag = 'c' + l + ',', claimed = st.albumClaimed.includes(tag), rew = l % 5 === 0 ? 8 : 2;
-    html += `<div style="background:${unlocked ? '#fff' : '#fef3c7'};border:2px solid ${unlocked ? '#d97706' : '#cbd5e1'};border-radius:14px;padding:7px 4px;text-align:center">
+    const unlocked = st.maxLvl >= l;
+    html += `<div style="position:relative;background:${unlocked ? '#fff' : '#fef3c7'};border:2px solid ${unlocked ? '#d97706' : '#cbd5e1'};border-radius:14px;padding:7px 4px;text-align:center">
+      ${unlocked ? '' : '<div style="position:absolute;top:5px;left:6px;font-size:14px">🔒</div>'}
       <div style="font-size:10px;font-weight:900;color:#78350f">Ур. ${l} ${l >= 10 && l % 5 === 0 ? '👑' : ''}</div>
       <div style="${unlocked ? '' : 'filter:brightness(0) opacity(0.22)'};margin:2px 0">${getCatSvg(l, 48)}</div>
-      ${unlocked ? (claimed ? '<div style="font-size:10px;font-weight:900;color:#15803d">Открыт ✅</div>' : `<button class="btn-buy" style="padding:3px 7px;font-size:10px" onclick="claimAlbumCat(${l},${rew})">+${rew} 🐟</button>`) : '<div style="font-size:10px;color:#94a3b8;font-weight:800">🔒 ???</div>'}
+      ${unlocked
+        ? '<div style="font-size:10px;font-weight:900;color:#15803d">Открыт ✨</div>'
+        : '<div style="font-size:9px;color:#92400e;font-weight:900">🔒 Скоро приз</div>'}
     </div>`;
   }
   document.getElementById('albumGrid').innerHTML = html;
 }
-function claimAlbumCat(lvl, rew) {
-  const tag = 'c' + lvl + ',';
-  if (st.albumClaimed.includes(tag)) return;
-  st.albumClaimed += tag; st.fish += rew;
-  toast(`📖 Открыт котик ${lvl} ур. в альбоме: +${rew} 🐟!`);
-  save(); updUI(); renderAlbum();
+function openWin(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'leaguesWin') { viewLgIdx = getCurLeagueIdx(); renderLeagueSlide(); }
+  if (id === 'feedWin') renderFeedList();
+  if (id === 'earnWin') { document.getElementById('earnHeroCat').innerHTML = getCatSvg(Math.max(6, st.maxLvl), 68); switchEarnTab('daily'); }
+  if (id === 'inviteWin') {
+    const uid = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 'player';
+    document.getElementById('refLinkBox').innerText = `https://t.me{uid}`;
+    document.getElementById('inviteCatArt').innerHTML = getCatSvg(12, 64);
+    document.getElementById('refCountTxt').innerText = st.refs;
+    document.getElementById('refEarnedTxt').innerText = st.refFish;
+  }
+  if (id === 'airdropWin') renderAirdropWin();
+  if (id === 'seasonsWin') {
+    const s1 = JSON.parse(localStorage.getItem('crystal_drop_v2') || 'null');
+    document.getElementById('seasonsBody').innerHTML = `
+      <div class="item-card"><div><b>💎 Сезон 1: Crystal Drop</b><div style="font-size:11px;color:#15803d">${s1 && s1.bal > 0 ? 'Ваш итог: ' + fmt(s1.bal) + ' 💎' : 'Завершён ✅ (Airdrop зафиксирован)'}</div></div><span>✅</span></div>
+      <div class="item-card" style="border-color:#f59e0b"><div><b>🐱 Сезон 2: Winter Paws</b><div style="font-size:11px;color:#b45309">Лапки: ${fmt(st.bal)} 🐾 • Рыбки: ${st.fish} 🐟 • Котик: Ур. ${st.maxLvl}</div></div><span>🔥</span></div>`;
+  }
+}
+function closeWin(id) { document.getElementById(id).classList.remove('open'); }
+
+function renderAirdropWin() {
+  document.getElementById('airdropBody').innerHTML = LEAGUES.slice(1).map((l, idx) => {
+    const tag = 'lg_' + idx, reached = st.totalEarned >= l.min, claimed = st.claimedAirdrop.includes(tag);
+    return `<div class="item-card">
+      <div style="display:flex;align-items:center;gap:8px">${getTrophySvg(l.cupCol, 36, l.tier)}<div><b>${l.name}</b><div style="font-size:11px;color:#78350f">Порог: ${fmt(l.min)} 🐾 • ${l.drop}</div></div></div>
+      <button class="btn-buy" ${(!reached || claimed) ? 'disabled' : ''} onclick="claimLeagueDrop('${tag}','${l.name}')">${claimed ? 'Забрано ✅' : (reached ? 'Забрать 🎁' : 'Закрыто')}</button>
+    </div>`;
+  }).join('');
+}
+function claimLeagueDrop(tag, name) { st.claimedAirdrop += tag + ','; toast(`🎁 Награда Airdrop за «${name}» зафиксирована!`); save(); renderAirdropWin(); }
+
+function openShopTab(tab) {
+  document.getElementById('shopWin').classList.add('open');
+  document.getElementById('tabFishShop').classList.toggle('act', tab === 'fish');
+  document.getElementById('tabPawsShop').classList.toggle('act', tab === 'paws');
+  document.getElementById('tabThemeShop').classList.toggle('act', tab === 'themes');
+  if (tab === 'fish') {
+    document.getElementById('shopBody').innerHTML = `
+      <div style="font-size:11px;color:#78350f;margin-bottom:8px">🎁 Отправь подарок на нужную сумму администратору в Telegram — после получения рыбки зачислятся!</div>
+      <div class="item-card"><div><b>🐟 Стартовый улов (+150 🐟)</b><div style="font-size:11px;color:#0369a1">Подарок за 15 ⭐️</div></div><button class="btn-buy" onclick="buyGiftStars(150,15)">15 ⭐️</button></div>
+      <div class="item-card"><div><b>🐟 Набор Кафе (+300 🐟)</b><div style="font-size:11px;color:#0369a1">Подарок за 25 ⭐️</div></div><button class="btn-buy" onclick="buyGiftStars(300,25)">25 ⭐️</button></div>
+      <div class="item-card"><div><b>🐳 Ведро рыбок (+750 🐟)</b><div style="font-size:11px;color:#0369a1">Подарок за 50 ⭐️</div></div><button class="btn-buy" onclick="buyGiftStars(750,50)">50 ⭐️</button></div>`;
+  } else if (tab === 'paws') {
+    document.getElementById('shopBody').innerHTML = `
+      <div class="item-card"><div><b>🐾 Горсть золотых лапок (+300 🐾)</b><div style="font-size:11px;color:#78350f">Стартовая помощь для Кафе</div></div><button class="btn-buy" onclick="buyPawsForFish(300,20)">20 🐟</button></div>
+      <div class="item-card"><div><b>🐾 Мешочек золотых лапок (+1 000 🐾)</b><div style="font-size:11px;color:#78350f">Небольшой запас лапок</div></div><button class="btn-buy" onclick="buyPawsForFish(1000,50)">50 🐟</button></div>`;
+  } else {
+    document.getElementById('shopBody').innerHTML = CAFE_THEMES.map((t, idx) => `
+      <div class="item-card" style="${st.cafeTheme === idx ? 'border-color:#65a30d;background:#f7fee7' : ''}">
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:50%;background:${t.floor};border:2px solid #451a03;display:inline-block"></span><b>${t.name}</b></div>
+        <button class="btn-buy" onclick="st.cafeTheme=${idx};save();openShopTab('themes');toast('🎨 Фон: ${t.name}')">${st.cafeTheme === idx ? 'Выбран ✅' : 'Выбрать'}</button>
+      </div>`).join('');
+  }
+}
+function buyGiftStars(amt, stars) {
+  toast(`🎁 Отправь подарок на ${stars} ⭐️ админу в ЛС для получения +${amt} 🐟!`);
+  const url = 'https://t.me';
+  if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url);
+}
+function buyPawsForFish(amt, fCost) {
+  if (st.fish < fCost) { toast(`❌ Нужно ${fCost} 🐟!`); return; }
+  st.fish -= fCost; st.bal += amt; st.totalEarned += amt; toast(`🐾 Получено +${fmt(amt)} лапок!`); save(); updUI();
+}
+
+function applyPromoCode() {
+  const code = (document.getElementById('promoCodeInp').value || '').trim().toLowerCase();
+  if (!code) return;
+  if (code === 'maks2026') { closeWin('shopWin'); openWin('adminWin'); return; }
+  if (st.usedPromos.includes(code + ',')) { toast('⚠️ Этот код уже активирован!'); return; }
+  if (code.startsWith('psy-')) {
+    const parts = code.split('-'), type = parts.at(1), val = parseInt(parts.at(2), 10);
+    if (val > 0 && (type === 'paws' || type === 'fish' || type === 'spin')) {
+      st.usedPromos += code + ',';
+      if (type === 'paws') { st.bal += val; st.totalEarned += val; toast(`🎉 Ваучер: +${val} 🐾!`); }
+      if (type === 'fish') { st.fish += val; toast(`🎉 Ваучер: +${val} 🐟!`); }
+      if (type === 'spin') { st.freeSpins += val; toast(`🎉 Ваучер: +${val} Спина!`); }
+      save(); updUI(); return;
+    }
+  }
+  toast('❌ Неверный код!');
+}
+function adminSelf(type, val) {
+  if (type === 'paws') { st.bal += val; st.totalEarned += val; }
+  if (type === 'fish') { st.fish += val; }
+  if (type === 'spin') { st.freeSpins += val; }
+  save(); updUI(); toast(`👑 Выдано себе: +${val}!`);
+}
+function makeVoucher(type, val) {
+  const rnd = Math.floor(1000 + Math.random() * 9000);
+  const voucher = `PSY-${type.toUpperCase()}-${val}-${rnd}`;
+  const box = document.getElementById('voucherOutBox');
+  box.style.display = 'block'; box.innerText = `Код для игрока: ${voucher}`;
+  navigator.clipboard?.writeText(voucher); toast('📋 Код скопирован в буфер!');
 }
 function renderFeedList() {
   const maxShow = Math.min(750, Math.max(6, st.maxLvl + 1)), startL = Math.max(1, maxShow - 12);
@@ -860,6 +970,7 @@ function shareInviteLink() {
   else window.open(shareUrl, '_blank');
   toast('📤 Ссылка отправлена другу!');
 }
+
 function updUI() {
   document.getElementById('balVal').innerText = fmt(st.bal);
   document.getElementById('incVal').innerText = fmt(getTotalInc());
@@ -907,23 +1018,6 @@ setInterval(() => {
   renderBoard();
   updUI();
 })();
-  window.playRealMeow = function(pitch = 1) {
-  if (!bgmOn) return;
-  try {
-    ensureAudio();
-    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-      const now = aCtx.currentTime + i * 0.065;
-      const o = aCtx.createOscillator(), g = aCtx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(freq * (pitch > 1 ? 1.12 : 1), now);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.09, now + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.38);
-      o.connect(g); g.connect(aCtx.destination);
-      o.start(now); o.stop(now + 0.4);
-    });
-  } catch (e) {}
-};
 </script>
 </body>
 </html>
