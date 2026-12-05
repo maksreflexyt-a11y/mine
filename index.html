@@ -2275,5 +2275,190 @@ setInterval(() => {
   if (typeof updUI === 'function') updUI();
 })();
 </script>
+  <script>
+(function build50LeaguesGarfieldAndWardrobe() {
+  // 1. Расширяем лиги с 30 до 50 (без потери прогресса!)
+  if (typeof LEAGUES !== 'undefined' && Array.isArray(LEAGUES) && LEAGUES.length <= 30) {
+    const EXTRA_50 = 'Хранитель Зимы|1e18|#0284c7,#0f172a|#38bdf8|8|Airdrop x250;Повелитель Вселенной|4e18|#4f46e5,#1e1b4b|#818cf8|8|Airdrop x320;Властелин Времени|1.5e19|#7c3aed,#2e1065|#c084fc|8|Airdrop x400;Сверхновая|6e19|#db2777,#500724|#f472b6|8|Airdrop x500;Астральный Монарх|2.5e20|#e11d48,#4c0519|#fb7185|8|Airdrop x650;Бог Котиков|1e21|#ea580c,#431407|#fb923c|9|Airdrop x800;Великий Архитектор|4e21|#d97706,#451a03|#fbbf24|9|Airdrop x1000;Бесконечность|1.5e22|#059669,#022c22|#34d399|9|Airdrop x1250;Абсолютный Разум|6e22|#0891b2,#083344|#22d3ee|9|Airdrop x1600;Высший Гарфилд|2.5e23|#f59e0b,#451a03|#fef08a|9|Airdrop x2000;Барон Пушистых|1e24|#1d4ed8,#172554|#60a5fa|9|Airdrop x2500;Граф Мурлыка|5e24|#6d28d9,#2e1065|#a78bfa|9|Airdrop x3200;Принц Снежных Лап|2.5e25|#be185d,#500724|#f472b6|9|Airdrop x4000;Король Лев Кафе|1e26|#b45309,#451a03|#fbbf24|10|Airdrop x5000;Император Усатых|5e26|#dc2626,#450a0a|#f87171|10|Airdrop x6500;Самурай Неко|2.5e27|#0f766e,#042f2e|#2dd4bf|10|Airdrop x8000;Дракон Мурчания|1e28|#9333ea,#3b0764|#e879f9|10|Airdrop x10000;Титан Когтей|5e28|#c2410c,#431407|#fdba74|10|Airdrop x13000;Хранитель Галактики|2.5e29|#0369a1,#082f49|#7dd3fc|10|Airdrop x16000;Абсолютный Император Гарфилд|1e30|#f59e0b,#451a03|#fde047|10|Мега-Джекпот + Stars x2000';
+    EXTRA_50.split(';').forEach(r => {
+      const p = r.split('|');
+      LEAGUES.push({ name: p.at(0), min: Number(p.at(1)), bg: p.at(2), cupCol: p.at(3), tier: +p.at(4), drop: p.at(5) });
+    });
+    const titleEl = document.querySelector('#leaguesWin .win-head b');
+    if (titleEl) titleEl.innerText = '🏆 Лиги (1–50)';
+  }
+
+  // Элитные 8, 9 и 10 ранги кубков
+  const prevTrophy = window.getTrophySvg;
+  window.getTrophySvg = function(col, sz = 92, tier = 3) {
+    if (tier < 8 && typeof prevTrophy === 'function') return prevTrophy(col, sz, tier);
+    const aura = tier >= 9 ? '<circle cx="40" cy="40" r="37" fill="none" stroke="#fde047" stroke-width="2.2" stroke-dasharray="5 4"/>' : '';
+    const fireRing = tier >= 10 ? '<circle cx="40" cy="40" r="32" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3 3"/>' : '';
+    const wings = '<path d="M14,22 Q-2,6 6,30 Q12,34 19,30 Z M66,22 Q82,6 74,30 Q68,34 61,30 Z M13,38 Q0,30 8,48 Q14,50 21,44 Z M67,38 Q80,30 72,48 Q66,50 59,44 Z" fill="#fef08a" stroke="#451a03" stroke-width="1.4"/>';
+    const crown = '<polygon points="22,13 27,2 34,10 40,1 46,10 53,2 58,13" fill="#fde047" stroke="#451a03" stroke-width="1.6"/>';
+    return `<svg viewBox="0 0 80 86" width="${sz}" height="${sz}" style="filter:drop-shadow(0 0 18px rgba(253,224,71,1))">
+      ${aura}${fireRing}${wings}${crown}
+      <path d="M22,22 C5,22 5,47 24,47" fill="none" stroke="${col}" stroke-width="6"/>
+      <path d="M58,22 C75,22 75,47 56,47" fill="none" stroke="${col}" stroke-width="6"/>
+      <path d="M18,14 H62 L55,50 C52,60 28,60 25,50 Z" fill="${col}" stroke="#451a03" stroke-width="2.5"/>
+      <rect x="34" y="57" width="12" height="11" fill="${col}" stroke="#451a03" stroke-width="2"/>
+      <rect x="19" y="68" width="42" height="10" rx="4" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+      <circle cx="30" cy="73" r="3.2" fill="#f43f5e"/><circle cx="40" cy="73" r="4" fill="#38bdf8" stroke="#fff" stroke-width="1"/><circle cx="50" cy="73" r="3.2" fill="#4ade80"/>
+      <circle cx="40" cy="35" r="6" fill="#451a03"/>
+    </svg>`;
+  };
+
+  // 2. 30 сочных окрасов шерсти и список костюмов Гардероба
+  const MORE_FURS = '#fb923c|#9a3412;#fed7aa|#c2410c;#f8fafc|#64748b;#475569|#0f172a;#fde047|#b45309;#f9a8d4|#be185d;#7dd3fc|#0369a1;#c4b5fd|#5b21b6;#86efac|#15803d;#fca5a5|#991b1b;#fcd34d|#92400e;#d8b4fe|#6b21a8;#5eead4|#0f766e;#334155|#f59e0b;#ffedd5|#9f1239;#bae6fd|#1d4ed8;#f0abfc|#86198f;#bef264|#3f6212;#fed7aa|#7c2d12;#e2e8f0|#1e293b;#fde68a|#78350f;#fbcfe8|#9d174d;#a5f3fc|#155e75;#ddd6fe|#4c1d95;#bbf7d0|#14532d;#fecdd3|#881337;#fef08a|#854d0e;#e9d5ff|#581c87;#99f6e4|#115e59;#1e293b|#38bdf8'.split(';').map(x => x.split('|'));
+  const WARDROBE_ITEMS = '0|✨ Авто по уровню;1|👔 Офисный пиджак и галстук;2|👓 Рубашка и очки аналитика;3|🎧 Гарнитура менеджера;4|🎅 Новогодний колпак Санты;5|⛄ Шарф и нос Снеговика;6|🦌 Рожки Северного Оленя;7|🧝 Зелёный колпак Эльфа;8|👨‍🍳 Колпак Шеф-повара;9|🏴‍☠️ Пиратская треуголка;10|👑 Золотая корона Босса;11|🚀 Шлем Космонавта;12|🥷 Повязка Ниндзя'.split(';').map(x => { const p = x.split('|'); return { id: +p.at(0), name: p.at(1) }; });
+  // 3. Толстые упитанные котики (как Гарфилды) + 18 костюмов и примерка из Гардероба
+  const prevCatSvg = window.getCatSvg;
+  window.getCatSvg = function(lvl, baseSize = 56) {
+    if (typeof CAT_PHOTOS !== 'undefined' && CAT_PHOTOS[lvl]) {
+      return prevCatSvg(lvl, baseSize);
+    }
+
+    const f = MORE_FURS.at((lvl - 1) % MORE_FURS.length);
+    const isChonky = (lvl % 3 === 0) || (lvl >= 15);
+    const isBoss = lvl >= 10 && lvl % 5 === 0;
+    const sz = isBoss ? Math.round(baseSize * 1.12) : (isChonky ? Math.round(baseSize * 1.06) : baseSize);
+    const bodyRx = isChonky ? 21 : 15;
+    const bodyRy = isChonky ? 16 : 13;
+    const headRx = isChonky ? 23 : 20;
+    const eyeCol = (f.at(0) === '#475569' || f.at(0) === '#334155' || f.at(0) === '#1e293b') ? '#fde047' : (lvl % 2 === 0 ? '#0284c7' : '#d97706');
+
+    const wornOutfit = Number(localStorage.getItem('psygame_worn_outfit') || '0');
+    const skinIdx = wornOutfit > 0 ? wornOutfit : (lvl % 18);
+
+    let outfit = '';
+    if (skinIdx === 1) {
+      outfit = '<path d="M18,45 L34,54 L50,45 L52,65 L16,65 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/><polygon points="32,46 36,46 35,61 34,64 33,61" fill="#ef4444"/>';
+    } else if (skinIdx === 2) {
+      outfit = '<path d="M20,46 L34,53 L48,46 L49,64 L19,64 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><polygon points="32,47 36,47 35,60 33,60" fill="#2563eb"/><rect x="21" y="25" width="11" height="7" rx="2" fill="none" stroke="#1e293b" stroke-width="1.8"/><rect x="36" y="25" width="11" height="7" rx="2" fill="none" stroke="#1e293b" stroke-width="1.8"/><line x1="32" y1="28" x2="36" y2="28" stroke="#1e293b" stroke-width="1.8"/>';
+    } else if (skinIdx === 3) {
+      outfit = '<path d="M15,28 A19,19 0 0,1 53,28" fill="none" stroke="#334155" stroke-width="3"/><rect x="12" y="24" width="5" height="9" rx="2" fill="#38bdf8"/><rect x="51" y="24" width="5" height="9" rx="2" fill="#38bdf8"/><path d="M52,31 Q48,40 39,40" fill="none" stroke="#334155" stroke-width="1.5"/>';
+    } else if (skinIdx === 4) {
+      outfit = '<path d="M21,18 Q34,1 48,18 Z" fill="#ef4444" stroke="#451a03" stroke-width="1.5"/><rect x="19" y="15" width="30" height="5" rx="2.5" fill="#fff"/><circle cx="49" cy="18" r="3.5" fill="#fff"/><path d="M21,46 Q34,52 47,46 L49,64 L19,64 Z" fill="#ef4444"/>';
+    } else if (skinIdx === 5) {
+      outfit = '<path d="M21,45 Q34,50 47,45" stroke="#0284c7" stroke-width="5" fill="none"/><polygon points="34,34 44,36 34,38" fill="#f97316"/>';
+    } else if (skinIdx === 6) {
+      outfit = '<path d="M23,14 L19,3 M21,8 L16,6 M45,14 L49,3 M47,8 L52,6" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/><circle cx="34" cy="35" r="3.2" fill="#ef4444"/>';
+    } else if (skinIdx === 7) {
+      outfit = '<polygon points="21,17 34,2 47,17" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/><circle cx="34" cy="3" r="3" fill="#fde047"/>';
+    } else if (skinIdx === 8) {
+      outfit = '<path d="M22,16 C18,6 50,6 46,16 Z" fill="#fff" stroke="#64748b" stroke-width="1.5"/><rect x="23" y="13" width="22" height="4" fill="#fff" stroke="#64748b" stroke-width="1.2"/>';
+    } else if (skinIdx === 9) {
+      outfit = '<path d="M16,17 Q34,4 52,17 L46,20 L22,20 Z" fill="#1e293b" stroke="#000" stroke-width="1.5"/><circle cx="34" cy="13" r="2.2" fill="#fde047"/>';
+    } else if (skinIdx === 10) {
+      outfit = '<polygon points="22,15 26,4 34,11 42,4 46,15" fill="#fbbf24" stroke="#451a03" stroke-width="1.5"/>';
+    } else if (skinIdx === 11) {
+      outfit = '<circle cx="34" cy="30" r="23" fill="rgba(186,230,253,0.22)" stroke="#38bdf8" stroke-width="2"/>';
+    } else if (skinIdx === 12) {
+      outfit = '<rect x="16" y="18" width="36" height="4.5" rx="2" fill="#dc2626"/><path d="M51,20 L58,16 M51,21 L59,23" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>';
+    } else if (skinIdx === 13) {
+      outfit = '<polygon points="26,45 34,49 26,53" fill="#ec4899"/><polygon points="42,45 34,49 42,53" fill="#ec4899"/><circle cx="34" cy="49" r="2" fill="#fde047"/>';
+    } else if (skinIdx === 14) {
+      outfit = '<ellipse cx="34" cy="9" rx="13" ry="3.2" fill="none" stroke="#fde047" stroke-width="2.5"/>';
+    } else if (skinIdx === 15) {
+      outfit = '<path d="M18,46 L10,64 L58,64 L50,46 Z" fill="#dc2626" opacity="0.85"/><rect x="18" y="25" width="32" height="6" rx="3" fill="#dc2626"/>';
+    } else if (skinIdx === 16) {
+      outfit = '<rect x="20" y="25" width="12" height="7" rx="2" fill="#0f172a"/><rect x="36" y="25" width="12" height="7" rx="2" fill="#0f172a"/><line x1="32" y1="27" x2="36" y2="27" stroke="#0f172a" stroke-width="2"/>';
+    } else if (skinIdx === 17) {
+      outfit = '<path d="M15,28 A19,19 0 0,1 53,28" fill="none" stroke="#f43f5e" stroke-width="2.5"/><circle cx="14" cy="29" r="5" fill="#fda4af"/><circle cx="54" cy="29" r="5" fill="#fda4af"/>';
+    }
+
+    const stripes = isChonky
+      ? `<path d="M24,14 L27,20 M34,13 L34,19 M44,14 L41,20" stroke="${f.at(1)}" stroke-width="2" stroke-linecap="round"/>
+         <ellipse cx="34" cy="55" rx="11" ry="8" fill="#fffbeb" opacity="0.55"/>`
+      : '';
+
+    return `<svg viewBox="0 0 68 74" width="${sz}" height="${sz}">
+      <path d="M47,58 Q63,50 59,35" fill="none" stroke="${f.at(1)}" stroke-width="${isChonky ? 6 : 5}" stroke-linecap="round"/>
+      <ellipse cx="34" cy="54" rx="${bodyRx}" ry="${bodyRy}" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
+      ${stripes}
+      <ellipse cx="26" cy="66" rx="5" ry="3.8" fill="#fff" stroke="#451a03" stroke-width="1.8"/>
+      <ellipse cx="42" cy="66" rx="5" ry="3.8" fill="#fff" stroke="#451a03" stroke-width="1.8"/>
+      <polygon points="16,25 14,7 29,17" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
+      <polygon points="52,25 54,7 39,17" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
+      <ellipse cx="34" cy="30" rx="${headRx}" ry="17" fill="${f.at(0)}" stroke="#451a03" stroke-width="2"/>
+      <ellipse cx="27" cy="29" rx="3.8" ry="4.5" fill="${eyeCol}"/><ellipse cx="41" cy="29" rx="3.8" ry="4.5" fill="${eyeCol}"/>
+      <circle cx="26" cy="27.5" r="1.6" fill="#fff"/><circle cx="40" cy="27.5" r="1.6" fill="#fff"/>
+      <polygon points="31.5,34 36.5,34 34,37" fill="#f43f5e"/>
+      <path d="M30,38.5 Q34,42 38,38.5" fill="none" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/>
+      ${outfit}
+    </svg>`;
+  };
+  const origTotalInc = window.getTotalInc;
+  if (typeof origTotalInc === 'function') {
+    window.getTotalInc = function() {
+      const base = origTotalInc();
+      const lgIdx = typeof getCurLeagueIdx === 'function' ? getCurLeagueIdx() : 0;
+      const highBonus = lgIdx >= 20 ? 1 + (lgIdx - 19) * 0.05 : 1;
+      return Math.floor(base * highBonus);
+    };
+  }
+
+  const padTabs = document.querySelector('#tabletWin .tabs-row');
+  if (padTabs && !document.getElementById('tabPadWardrobe')) {
+    const wTab = document.createElement('button');
+    wTab.id = 'tabPadWardrobe';
+    wTab.className = 'sub-tab';
+    wTab.innerText = '👔 Гардероб';
+    wTab.onclick = () => switchTabletTab('wardrobe');
+    padTabs.appendChild(wTab);
+  }
+
+  window.wearCatOutfit = function(outfitId) {
+    localStorage.setItem('psygame_worn_outfit', String(outfitId));
+    if (typeof renderBoard === 'function') renderBoard();
+    if (typeof updUI === 'function') updUI();
+    switchTabletTab('wardrobe');
+    if (typeof toast === 'function') {
+      const item = WARDROBE_ITEMS.find(x => x.id === outfitId);
+      toast(`👔 Надет стиль: ${item ? item.name : 'Авто'}`);
+    }
+  };
+
+  const origSwitchPad = window.switchTabletTab;
+  window.switchTabletTab = function(tab) {
+    document.getElementById('tabPadWardrobe')?.classList.toggle('act', tab === 'wardrobe');
+    if (tab !== 'wardrobe') {
+      if (typeof origSwitchPad === 'function') origSwitchPad(tab);
+      return;
+    }
+    document.getElementById('tabPadAlbum')?.classList.remove('act');
+    document.getElementById('tabPadTree')?.classList.remove('act');
+    document.getElementById('tabPadPara')?.classList.remove('act');
+
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    const topLvl = typeof st !== 'undefined' ? st.maxLvl : 1;
+    const cName = typeof getCatName === 'function' ? getCatName(topLvl) : `Котик ${topLvl} ур.`;
+    const worn = Number(localStorage.getItem('psygame_worn_outfit') || '0');
+
+    const itemsHtml = WARDROBE_ITEMS.map(it => {
+      const isAct = worn === it.id;
+      return `<div class="item-card" style="${isAct ? 'border-color:#0284c7;background:#e0f2fe' : ''}">
+        <b style="font-size:12px">${it.name}</b>
+        <button class="btn-buy" style="padding:5px 10px;${isAct ? 'background:#0284c7' : ''}" onclick="wearCatOutfit(${it.id})">${isAct ? 'Надето ✅' : 'Примерить'}</button>
+      </div>`;
+    }).join('');
+
+    body.innerHTML = `
+      <div style="background:#fff;border:2.5px solid #38bdf8;border-radius:16px;padding:10px;text-align:center;margin-bottom:8px">
+        <div style="font-size:11px;font-weight:900;color:#0284c7">Главный модник Кафе • Ур. ${topLvl}</div>
+        <div style="margin:4px auto">${window.getCatSvg(topLvl, 96)}</div>
+        <b style="font-size:14px;color:#0c4a6e">${cName}</b>
+      </div>
+      <div style="font-size:11px;font-weight:900;color:#0369a1;margin-bottom:6px">Выбери костюм или украшение для котиков:</div>
+      ${itemsHtml}
+    `;
+  };
+
+  if (typeof renderBoard === 'function') renderBoard();
+  if (typeof updUI === 'function') updUI();
+})();
+</script>
 </body>
 </html>
+
