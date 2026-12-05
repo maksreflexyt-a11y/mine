@@ -1229,12 +1229,118 @@ setInterval(() => {
     if (svg) svg.outerHTML = '<img src="logo_cat.png" style="width:125px;height:125px;object-fit:contain;margin-bottom:4px;z-index:2">';
   };
   testLogo.src = 'logo_cat.png';
-    if (typeof customAudio !== 'undefined') customAudio.volume = 0.25;
+     if (typeof customAudio !== 'undefined') customAudio.volume = 0.22;
 })();
 </script>
-</body>
-</html>
+    
+<script>
+(function addWinterAndSecondTrack() {
+  const track2 = new Audio('music2.mp3');
+  track2.volume = 0.22;
+  if (typeof customAudio !== 'undefined') {
+    customAudio.volume = 0.22;
+    customAudio.loop = false;
+    customAudio.onended = () => {
+      if (window.musicEnabled) {
+        track2.currentTime = 0;
+        track2.play().catch(() => customAudio.play().catch(() => {}));
+      }
+    };
+    track2.onended = () => {
+      if (window.musicEnabled) {
+        customAudio.currentTime = 0;
+        customAudio.play().catch(() => {});
+      }
+    };
+  }
 
+  const origStart = window.startMusicLoop;
+  window.startMusicLoop = function() {
+    if (!window.musicEnabled) return;
+    if (track2 && !track2.paused) return;
+    if (typeof origStart === 'function') origStart();
+  };
+
+  const mBtn = document.getElementById('musIco')?.closest('.top-icon');
+  if (mBtn) {
+    const prevClick = mBtn.onclick;
+    mBtn.onclick = function() {
+      if (prevClick) prevClick.call(this);
+      if (!window.musicEnabled) track2.pause();
+    };
+  }
+
+  if (typeof CAFE_THEMES !== 'undefined' && Array.isArray(CAFE_THEMES)) {
+    CAFE_THEMES.push(
+      { name: '❄️ Новогодняя ночь (Снег)', wall: '#1e3a8a', floor: '#3b82f6' },
+      { name: '🎅 Резиденция Санты', wall: '#991b1b', floor: '#dc2626' },
+      { name: '🧊 Ледяной замок', wall: '#cffafe', floor: '#06b6d4' }
+    );
+  }
+
+  const c = document.getElementById('cafeCvs');
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const flakes = Array.from({ length: 28 }, () => ({
+    x: Math.random() * 410,
+    y: Math.random() * 235,
+    r: 1.5 + Math.random() * 2.5,
+    sp: 0.4 + Math.random() * 0.7
+  }));
+  let snowballs = [];
+  let sparks = [];
+
+  setInterval(() => {
+    if (typeof cafeCats === 'undefined' || cafeCats.length < 2) return;
+    const a = cafeCats[0], b = cafeCats[1];
+    snowballs.push({ sx: a.x, sy: a.y - 6, tx: b.x, ty: b.y - 6, p: 0 });
+  }, 4500);
+
+  function drawWinterFX() {
+    cx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    flakes.forEach(f => {
+      f.y += f.sp;
+      f.x += Math.sin(f.y / 25) * 0.35;
+      if (f.y > 235) { f.y = -4; f.x = Math.random() * 410; }
+      cx.beginPath();
+      cx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      cx.fill();
+    });
+
+    snowballs = snowballs.filter(s => s.p < 1);
+    snowballs.forEach(s => {
+      s.p += 0.032;
+      const curX = s.sx + (s.tx - s.sx) * s.p;
+      const curY = s.sy + (s.ty - s.sy) * s.p - Math.sin(s.p * Math.PI) * 34;
+      cx.fillStyle = '#ffffff';
+      cx.strokeStyle = '#38bdf8';
+      cx.lineWidth = 1.5;
+      cx.beginPath();
+      cx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+      cx.fill();
+      cx.stroke();
+      if (s.p >= 1) {
+        for (let i = 0; i < 7; i++) {
+          sparks.push({ x: curX, y: curY, vx: (Math.random() - 0.5) * 3.5, vy: (Math.random() - 0.5) * 3.5, a: 1 });
+        }
+      }
+    });
+
+    sparks = sparks.filter(p => p.a > 0.05);
+    sparks.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.a *= 0.9;
+      cx.globalAlpha = p.a;
+      cx.fillStyle = '#e0f2fe';
+      cx.beginPath();
+      cx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+      cx.fill();
+    });
+    cx.globalAlpha = 1;
+    requestAnimationFrame(drawWinterFX);
+  }
+  requestAnimationFrame(drawWinterFX);
 })();
 </script>
 </body>
