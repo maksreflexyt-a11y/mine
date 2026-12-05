@@ -2459,5 +2459,465 @@ setInterval(() => {
   if (typeof updUI === 'function') updUI();
 })();
 </script>
+  <style>
+@keyframes catGlare { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.16); } }
+@keyframes glowGold { 0%,100% { box-shadow: 0 0 8px #eab308; } 50% { box-shadow: 0 0 18px #f59e0b; } }
+@keyframes glowRed { 0%,100% { box-shadow: 0 0 10px #ef4444; } 50% { box-shadow: 0 0 20px #dc2626; } }
+@keyframes glowRainbow { 0% { box-shadow: 0 0 14px #ec4899; border-color: #ec4899; } 50% { box-shadow: 0 0 20px #38bdf8; border-color: #38bdf8; } 100% { box-shadow: 0 0 14px #eab308; border-color: #eab308; } }
+@keyframes glowBlackNeon { 0%,100% { box-shadow: 0 0 14px #38bdf8, inset 0 0 8px #a855f7; } 50% { box-shadow: 0 0 22px #a855f7, inset 0 0 14px #38bdf8; } }
+
+.bed-slot svg { width: 52px !important; height: 52px !important; }
+.pet-glare { animation: catGlare 2.2s ease-in-out infinite; }
+.rar-gray { border: 2.5px solid #94a3b8 !important; background: #ffffff !important; }
+.rar-green { border: 2.5px solid #22c55e !important; background: #f0fdf4 !important; box-shadow: 0 0 9px rgba(34,197,94,0.6) !important; }
+.rar-blue { border: 2.5px solid #3b82f6 !important; background: #eff6ff !important; box-shadow: 0 0 11px rgba(59,130,246,0.7) !important; }
+.rar-purple { border: 2.5px solid #a855f7 !important; background: #faf5ff !important; box-shadow: 0 0 13px rgba(168,85,247,0.8) !important; }
+.rar-gold { border: 3px solid #eab308 !important; background: #fefce8 !important; animation: glowGold 2s infinite !important; }
+.rar-red { border: 3px solid #ef4444 !important; background: #fef2f2 !important; animation: glowRed 1.8s infinite !important; }
+.rar-rainbow { border: 3px solid #ec4899 !important; background: linear-gradient(135deg,#fef08a,#fbcfe8,#bae6fd) !important; animation: glowRainbow 2.4s infinite !important; }
+.rar-blackneon { border: 3px solid #38bdf8 !important; background: #090d16 !important; color: #f8fafc !important; animation: glowBlackNeon 1.8s infinite !important; }
+
+.col-frm-ice { outline: 2.5px solid #38bdf8 !important; outline-offset: -3px; }
+.col-frm-gold { outline: 2.5px solid #fbbf24 !important; outline-offset: -3px; }
+.col-frm-xmas { outline: 2.5px dashed #16a34a !important; outline-offset: -3px; }
+.col-frm-neon { outline: 2.5px solid #e879f9 !important; outline-offset: -3px; }
+</style>
+
+<script>
+(function buildAirdropCountdownPillowsAndZoo() {
+  // 1. Живой обратный отсчёт до конца Airdrop (31 декабря 2026, 23:59:59)
+  const AIRDROP_DEADLINE = new Date(2026, 11, 31, 23, 59, 59).getTime();
+
+  function formatAirdropLeft() {
+    const diff = Math.max(0, AIRDROP_DEADLINE - Date.now());
+    if (diff === 0) return 'Сезон завершён! Идёт подсчёт наград';
+    const d = Math.floor(diff / 86400000);
+    const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+    const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    return '⏳ До конца Airdrop (31 дек): ' + d + ' дн. ' + h + ':' + m + ':' + s;
+  }
+
+  const prevRenderAirdrop = window.renderAirdropWin;
+  window.renderAirdropWin = function() {
+    if (typeof prevRenderAirdrop === 'function') prevRenderAirdrop();
+    const ab = document.getElementById('airdropBody');
+    if (ab && !document.getElementById('airdropDec31Banner')) {
+      const banner = document.createElement('div');
+      banner.id = 'airdropDec31Banner';
+      banner.style.cssText = 'background:linear-gradient(90deg,#0284c7,#1d4ed8);color:#fff;border:2px solid #fde047;border-radius:14px;padding:8px 10px;text-align:center;font-size:12px;font-weight:900;margin-bottom:8px;box-shadow:0 3px 0 #1e3a8a';
+      banner.innerText = formatAirdropLeft();
+      ab.insertBefore(banner, ab.firstChild);
+    }
+  };
+
+  setInterval(function() {
+    const el = document.getElementById('airdropDec31Banner');
+    if (el) el.innerText = formatAirdropLeft();
+  }, 1000);
+
+  // 2. Жёсткий 15-минутный таймер парашюта через localStorage + стопки x2/x3
+  const PARA_TS_KEY = 'psygame_strict_next_para_ts';
+  const PARA_INTERVAL = 15 * 60 * 1000;
+  if (!localStorage.getItem(PARA_TS_KEY)) {
+    localStorage.setItem(PARA_TS_KEY, String(Date.now() + PARA_INTERVAL));
+  }
+  window.nextParaTs = Number(localStorage.getItem(PARA_TS_KEY));
+
+  window.paraStacks = JSON.parse(localStorage.getItem('psygame_para_stacks') || '{}');
+  function saveStacks() { localStorage.setItem('psygame_para_stacks', JSON.stringify(window.paraStacks)); }
+
+  const origDropPara = window.dropAnimatedParachute;
+  window.dropAnimatedParachute = function(slotIdx, cargoCode) {
+    if (typeof st === 'undefined') return;
+    const now = Date.now();
+    const targetTs = Number(localStorage.getItem(PARA_TS_KEY) || '0');
+    if (targetTs > now + 2000) {
+      window.nextParaTs = targetTs;
+      return;
+    }
+    localStorage.setItem(PARA_TS_KEY, String(now + PARA_INTERVAL));
+    window.nextParaTs = now + PARA_INTERVAL;
+
+    const exIdx = st.grid.findIndex(function(x) { return x === cargoCode; });
+    if (exIdx !== -1) {
+      window.paraStacks[exIdx] = (window.paraStacks[exIdx] || 1) + 1;
+      saveStacks();
+      if (typeof renderBoard === 'function') renderBoard();
+      if (typeof toast === 'function') toast('🪂 Посылка добавлена в стопку (x' + window.paraStacks[exIdx] + ')!');
+      return;
+    }
+    window.paraStacks[slotIdx] = 1;
+    saveStacks();
+    if (typeof origDropPara === 'function') origDropPara(slotIdx, cargoCode);
+  };
+
+  setInterval(function() {
+    const savedTs = Number(localStorage.getItem(PARA_TS_KEY) || '0');
+    if (savedTs > 0) window.nextParaTs = savedTs;
+  }, 1000);
+
+  // 3. 8 классов и названия питомцев
+  window.getPetClassMeta = function(lvl) {
+    if (lvl >= 500) return { id: 'god', tag: '👑 Император Зверей', css: 'rar-blackneon', glow: '#38bdf8' };
+    if (lvl >= 251) return { id: 'spirit', tag: '🦊 Звёздный Кицунэ', css: 'rar-rainbow', glow: '#ec4899' };
+    if (lvl >= 121) return { id: 'titan', tag: '🐼 Панда / Барс', css: 'rar-red', glow: '#ef4444' };
+    if (lvl >= 61) return { id: 'mythic', tag: '🦄 Единорог / Дракон', css: 'rar-gold', glow: '#eab308' };
+    if (lvl >= 36) return { id: 'garfield', tag: '🧡 Пушистый Гарфилд', css: 'rar-purple', glow: '#a855f7' };
+    if (lvl >= 21) return { id: 'big', tag: '🦁 Упитанный кот', css: 'rar-blue', glow: '#3b82f6' };
+    if (lvl >= 11) return { id: 'mid', tag: '🐾 Непоседа', css: 'rar-green', glow: '#22c55e' };
+    return { id: 'baby', tag: '🐱 Малыш', css: 'rar-gray', glow: '' };
+  };
+
+  const baseNameFn = window.getCatName;
+  window.getCatName = function(lvl) {
+    if (lvl === 750) return '🌌 Высший Радужный Феникс-Император';
+    if (lvl === 500) return '👑 Золотой Король-Грифон';
+    if (lvl === 250) return '❄️ Ледяной Белый Тигр-Хранитель';
+    if (lvl === 100) return '🐉 Изумрудный Императорский Дракон';
+    const raw = typeof baseNameFn === 'function' ? baseNameFn(lvl).replace(/^(🧡 Гарфилд|👑 Император Зверей|🦊 Звёздный Кицунэ|🐼 Панда \/ Барс|🦄 Единорог \/ Дракон|🧡 Пушистый Гарфилд|🦁 Упитанный кот|🐾 Непоседа|🐱 Малыш)\s*•\s*/, '') : ('Питомец ' + lvl);
+    return getPetClassMeta(lvl).tag + ' • ' + raw;
+  };
+  const PALETTES = 'fb923c|7c2d12|fed7aa;38bdf8|1e3a8a|bae6fd;a855f7|3b0764|f3e8ff;10b981|064e3b|a7f3d0;f43f5e|881337|ffe4e6;eab308|713f12|fef08a;ec4899|831843|fbcfe8;14b8a6|134e4a|99f6e4;f97316|431407|ffedd5;6366f1|1e1b4b|c7d2fe;84cc16|365314|ecfccb;06b6d4|164e63|cffafe'.split(';').map(function(r) { return r.split('|'); });
+
+  const prevGetCatSvg = window.getCatSvg;
+  window.getCatSvg = function(lvl, sz = 52) {
+    if (typeof CAT_PHOTOS !== 'undefined' && CAT_PHOTOS[lvl]) return prevGetCatSvg(lvl, sz);
+
+    const pal = PALETTES.at((lvl * 7) % PALETTES.length);
+    const fur = '#' + pal.at(0), dark = '#' + pal.at(1), belly = '#' + pal.at(2);
+
+    if (lvl === 750) {
+      return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '" style="filter:drop-shadow(0 0 9px #38bdf8)">' +
+        '<circle cx="34" cy="38" r="32" fill="none" stroke="#a855f7" stroke-width="2.4" stroke-dasharray="4 3"/>' +
+        '<path d="M8,42 Q-8,12 4,48 Q-6,60 16,55 Z M60,42 Q76,12 64,48 Q74,60 52,55 Z" fill="#ec4899" stroke="#fde047" stroke-width="1.6"/>' +
+        '<ellipse cx="34" cy="54" rx="22" ry="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.4"/>' +
+        '<polygon points="22,45 34,63 46,45" fill="#fde047"/>' +
+        '<circle cx="34" cy="30" r="23" fill="#1e1b4b" stroke="#a855f7" stroke-width="2.2"/>' +
+        '<polygon points="18,16 24,1 34,11 44,1 50,16" fill="#fde047" stroke="#ef4444" stroke-width="1.6"/>' +
+        '<circle cx="34" cy="19" r="3.5" fill="#38bdf8"/>' +
+        '<ellipse cx="25" cy="30" rx="4.5" ry="5" fill="#fde047"/><ellipse cx="43" cy="30" rx="4.5" ry="5" fill="#fde047"/>' +
+        '<path d="M27,40 Q34,45 41,40" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+
+    if (lvl >= 500) {
+      return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '" style="filter:drop-shadow(0 0 7px #38bdf8)">' +
+        '<path d="M10,44 Q-6,18 5,48 Q-3,56 15,54 Z M58,44 Q74,18 63,48 Q71,56 53,54 Z" fill="#fde047" stroke="#451a03" stroke-width="1.5"/>' +
+        '<ellipse cx="34" cy="54" rx="22" ry="16" fill="' + fur + '" stroke="#0f172a" stroke-width="2.2"/>' +
+        '<circle cx="34" cy="30" r="24" fill="' + dark + '" stroke="#0f172a" stroke-width="2"/>' +
+        '<ellipse cx="34" cy="31" rx="18" ry="16" fill="' + fur + '" stroke="#0f172a" stroke-width="2"/>' +
+        '<polygon points="21,15 26,3 34,11 42,3 47,15" fill="#fde047" stroke="#0f172a" stroke-width="1.5"/>' +
+        '<ellipse cx="27" cy="29" rx="4" ry="4.5" fill="#fde047"/><ellipse cx="41" cy="29" rx="4" ry="4.5" fill="#fde047"/>' +
+        '<polygon points="31,34 37,34 34,38" fill="#0f172a"/>' +
+        '<path d="M28,40 Q34,44 40,40" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+
+    if (lvl >= 251) {
+      return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+        '<path d="M46,56 Q68,38 62,18 M47,58 Q72,50 66,32 M22,56 Q0,38 6,18 M21,58 Q-4,50 2,32 M34,58 Q34,12 34,12" fill="none" stroke="' + fur + '" stroke-width="7" stroke-linecap="round"/>' +
+        '<ellipse cx="34" cy="53" rx="20" ry="15" fill="' + fur + '" stroke="#451a03" stroke-width="2"/>' +
+        '<polygon points="13,26 10,3 28,17" fill="' + fur + '" stroke="#451a03" stroke-width="2"/>' +
+        '<polygon points="55,26 58,3 40,17" fill="' + fur + '" stroke="#451a03" stroke-width="2"/>' +
+        '<polygon points="14,31 34,14 54,31 46,45 22,45" fill="' + fur + '" stroke="#451a03" stroke-width="2"/>' +
+        '<ellipse cx="26" cy="31" rx="4" ry="3.2" fill="#fde047"/><ellipse cx="42" cy="31" rx="4" ry="3.2" fill="#fde047"/>' +
+        '<polygon points="32,37 36,37 34,40" fill="#0f172a"/>' +
+      '</svg>';
+    }
+
+    if (lvl >= 121) {
+      if (lvl % 2 === 1) {
+        return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+          '<ellipse cx="34" cy="53" rx="23" ry="17" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>' +
+          '<circle cx="17" cy="15" r="6.5" fill="#0f172a"/><circle cx="51" cy="15" r="6.5" fill="#0f172a"/>' +
+          '<ellipse cx="34" cy="30" rx="23" ry="18" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>' +
+          '<path d="M16,17 L11,5 L25,14 Z M52,17 L57,5 L43,14 Z" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>' +
+          '<ellipse cx="25" cy="29" rx="6" ry="5" transform="rotate(-18 25 29)" fill="#0f172a"/>' +
+          '<ellipse cx="43" cy="29" rx="6" ry="5" transform="rotate(18 43 29)" fill="#0f172a"/>' +
+          '<circle cx="26" cy="28" r="2.2" fill="#fff"/><circle cx="42" cy="28" r="2.2" fill="#fff"/>' +
+          '<ellipse cx="34" cy="35" rx="3.5" ry="2.2" fill="#0f172a"/>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+        '<path d="M48,58 Q66,46 60,28" fill="none" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>' +
+        '<ellipse cx="34" cy="53" rx="22" ry="16" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>' +
+        '<polygon points="15,24 13,5 28,16" fill="#f8fafc" stroke="#334155" stroke-width="2"/>' +
+        '<polygon points="53,24 55,5 40,16" fill="#f8fafc" stroke="#334155" stroke-width="2"/>' +
+        '<ellipse cx="34" cy="30" rx="22" ry="17" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>' +
+        '<ellipse cx="26" cy="29" rx="4.2" ry="4.8" fill="#38bdf8"/><ellipse cx="42" cy="29" rx="4.2" ry="4.8" fill="#38bdf8"/>' +
+        '<polygon points="31.5,34 36.5,34 34,37" fill="#f43f5e"/>' +
+      '</svg>';
+    }
+    if (lvl >= 61) {
+      if (lvl % 2 === 0) {
+        return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+          '<path d="M48,56 Q66,44 60,26" fill="none" stroke="#ec4899" stroke-width="9" stroke-linecap="round"/>' +
+          '<ellipse cx="34" cy="53" rx="22" ry="16" fill="#ffffff" stroke="#6366f1" stroke-width="2.2"/>' +
+          '<polygon points="16,23 14,7 27,17" fill="#fff" stroke="#6366f1" stroke-width="2"/>' +
+          '<polygon points="52,23 54,7 41,17" fill="#fff" stroke="#6366f1" stroke-width="2"/>' +
+          '<ellipse cx="34" cy="30" rx="21" ry="17" fill="#ffffff" stroke="#6366f1" stroke-width="2.2"/>' +
+          '<polygon points="30,15 34,0 38,15" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>' +
+          '<circle cx="24" cy="18" r="4" fill="#ec4899"/><circle cx="44" cy="18" r="4" fill="#38bdf8"/>' +
+          '<ellipse cx="26" cy="29" rx="4" ry="4.6" fill="#6366f1"/><ellipse cx="42" cy="29" rx="4" ry="4.6" fill="#6366f1"/>' +
+          '<ellipse cx="34" cy="36" rx="8" ry="5" fill="#fbcfe8"/>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+        '<path d="M12,45 Q-3,24 6,50 Q12,54 18,49 Z M56,45 Q71,24 62,50 Q56,54 50,49 Z" fill="#fde047" stroke="#14532d" stroke-width="1.6"/>' +
+        '<path d="M48,58 Q66,46 60,26" fill="none" stroke="' + fur + '" stroke-width="10" stroke-linecap="round"/>' +
+        '<ellipse cx="34" cy="53" rx="22" ry="16" fill="' + fur + '" stroke="#14532d" stroke-width="2.2"/>' +
+        '<polygon points="20,16 15,3 27,13" fill="#fde047" stroke="#14532d" stroke-width="1.6"/>' +
+        '<polygon points="48,16 53,3 41,13" fill="#fde047" stroke="#14532d" stroke-width="1.6"/>' +
+        '<ellipse cx="34" cy="30" rx="22" ry="17" fill="' + fur + '" stroke="#14532d" stroke-width="2.2"/>' +
+        '<ellipse cx="26" cy="28" rx="4.2" ry="4.8" fill="#fde047"/><ellipse cx="42" cy="28" rx="4.2" ry="4.8" fill="#fde047"/>' +
+        '<polygon points="28,39 30,44 32,39 36,39 38,44 40,39" fill="#fff"/>' +
+        '<path d="M31,42 Q34,50 37,42 Z" fill="#ef4444"/>' +
+      '</svg>';
+    }
+
+    const worn = Number(localStorage.getItem('psygame_worn_outfit') || '0');
+    const styleSeed = worn > 0 ? worn : ((lvl * 5) % 14);
+    const chonky = lvl >= 21, garfield = lvl >= 36;
+    const bodyRx = chonky ? 23 : 15, headRx = chonky ? 24 : 20;
+    const gFur = garfield ? '#fb923c' : fur, gDark = garfield ? '#9a3412' : dark;
+
+    let outfit = '';
+    if (styleSeed === 1) outfit = '<path d="M18,46 L34,55 L50,46 L52,65 L16,65 Z" fill="#1e293b"/><polygon points="32,47 36,47 35,62 33,62" fill="#ef4444"/>';
+    else if (styleSeed === 2) outfit = '<rect x="20" y="25" width="12" height="7" rx="2" fill="#0f172a"/><rect x="36" y="25" width="12" height="7" rx="2" fill="#0f172a"/>';
+    else if (styleSeed === 4) outfit = '<path d="M20,18 Q34,0 49,18 Z" fill="#ef4444"/><rect x="18" y="15" width="32" height="5" rx="2.5" fill="#fff"/><circle cx="50" cy="18" r="3.6" fill="#fff"/>';
+    else if (styleSeed === 5) outfit = '<path d="M20,46 Q34,52 48,46" stroke="#0284c7" stroke-width="5" fill="none"/>';
+    else if (styleSeed === 10) outfit = '<polygon points="21,15 26,3 34,10 42,3 47,15" fill="#fbbf24" stroke="#451a03" stroke-width="1.5"/>';
+    else if (styleSeed === 11) outfit = '<circle cx="34" cy="30" r="23" fill="rgba(186,230,253,0.22)" stroke="#38bdf8" stroke-width="2"/>';
+
+    const stripes = chonky ? '<path d="M24,14 L27,20 M34,13 L34,20 M44,14 L41,20" stroke="' + gDark + '" stroke-width="2.2" stroke-linecap="round"/>' : '';
+    const lids = garfield ? '<path d="M21,28 L31,28 L31,25 Q26,23 21,25 Z M37,28 L47,28 L47,25 Q42,23 37,25 Z" fill="' + gFur + '" stroke="#451a03" stroke-width="1.1"/>' : '';
+
+    return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+      '<path d="M48,58 Q65,48 60,31" fill="none" stroke="' + gDark + '" stroke-width="' + (chonky ? 10 : 7) + '" stroke-linecap="round"/>' +
+      '<ellipse cx="34" cy="53" rx="' + bodyRx + '" ry="16" fill="' + gFur + '" stroke="#451a03" stroke-width="2.1"/>' +
+      '<ellipse cx="34" cy="55" rx="' + (bodyRx - 9) + '" ry="10" fill="' + belly + '"/>' +
+      '<polygon points="14,24 12,5 28,16" fill="' + gFur + '" stroke="#451a03" stroke-width="2.1"/>' +
+      '<polygon points="54,24 56,5 40,16" fill="' + gFur + '" stroke="#451a03" stroke-width="2.1"/>' +
+      '<ellipse cx="34" cy="30" rx="' + headRx + '" ry="18" fill="' + gFur + '" stroke="#451a03" stroke-width="2.1"/>' +
+      stripes +
+      '<ellipse cx="26" cy="29" rx="4.2" ry="4.8" fill="#0284c7"/><ellipse cx="42" cy="29" rx="4.2" ry="4.8" fill="#0284c7"/>' +
+      lids +
+      '<polygon points="31.5,34 36.5,34 34,37" fill="#fb7185"/>' +
+      '<path d="M29,39 Q34,43 39,39" fill="none" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/>' +
+      outfit +
+    '</svg>';
+  };
+  // 5. Мягкие декоративные подушечки с золотыми кисточками на доске + стек парашютов x2/x3
+  const PILLOW_STYLES = 'default|🌸 Розовая подушечка|0|linear-gradient(180deg,#fce7f3,#fbcfe8)|#ec4899;ice|❄️ Ледяная подушка|8|linear-gradient(180deg,#e0f2fe,#bae6fd)|#0284c7;royal|👑 Королевский бархат|12|linear-gradient(180deg,#fef3c7,#fde68a)|#d97706;xmas|🎄 Новогодняя с вышивкой|15|linear-gradient(180deg,#dcfce7,#bbf7d0)|#16a34a;neon|🌌 Неоновая подушка|20|linear-gradient(180deg,#1e1b4b,#312e81)|#38bdf8'.split(';').map(function(r) {
+    const p = r.split('|'); return { id: p.at(0), name: p.at(1), price: +p.at(2), bg: p.at(3), brd: p.at(4) };
+  });
+
+  const prevBoardR = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof prevBoardR === 'function') prevBoardR();
+    if (typeof st === 'undefined') return;
+    const slots = document.querySelectorAll('.bed-slot');
+    const curBedId = localStorage.getItem('psygame_active_bed') || 'default';
+    const bedMeta = PILLOW_STYLES.find(function(x) { return x.id === curBedId; }) || PILLOW_STYLES.at(0);
+
+    st.grid.forEach(function(v, i) {
+      const slot = slots.item(i);
+      if (!slot) return;
+      const oval = slot.querySelector('.bed-oval');
+      if (oval) {
+        oval.style.background = bedMeta.bg;
+        oval.style.borderColor = bedMeta.brd;
+        oval.style.borderRadius = '16px';
+        if (!oval.querySelector('.pillow-tassels')) {
+          const ts = document.createElement('div');
+          ts.className = 'pillow-tassels';
+          ts.style.cssText = 'position:absolute;inset:-3px;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;font-size:9px';
+          ts.innerHTML = '<span>🔸</span><span>🔸</span>';
+          oval.appendChild(ts);
+        }
+      }
+      if (v <= -1) {
+        const cnt = window.paraStacks[i] || 1;
+        if (cnt > 1 && !slot.querySelector('.stack-cnt')) {
+          const b = document.createElement('div');
+          b.className = 'stack-cnt';
+          b.style.cssText = 'position:absolute;bottom:2px;right:4px;background:#dc2626;color:#fff;border:1.5px solid #fff;border-radius:8px;padding:0 5px;font-size:10px;font-weight:900;z-index:5;pointer-events:none';
+          b.innerText = 'x' + cnt;
+          slot.appendChild(b);
+        }
+        return;
+      }
+      if (v > 0) {
+        const svg = slot.querySelector('svg');
+        if (svg && v >= 11) svg.classList.add('pet-glare');
+        const meta = getPetClassMeta(v);
+        if (oval && meta.glow) oval.style.boxShadow = '0 0 12px ' + meta.glow;
+      }
+    });
+  };
+
+  // 6. Покупки в Гардеробе и награды за категории
+  const CAT_GROUPS = 'baby|🐱 Малыши (1–10)|1|10|paws|800;mid|🐾 Непоседы (11–20)|11|20|paws|5000;big|🦁 Упитанные (21–35)|21|35|paws|35000;garfield|🧡 Гарфилды (36–60)|36|60|paws|250000;mythic|🦄 Драконы (61–120)|61|120|fish|5;titan|🐼 Панды/Барсы (121–250)|121|250|fish|12;spirit|🦊 Кицунэ (251–499)|251|499|fish|25;god|👑 Императоры (500–750)|500|750|fish|50'.split(';').map(function(r) {
+    const p = r.split('|'); return { id: p.at(0), title: p.at(1), min: +p.at(2), max: +p.at(3), kind: p.at(4), reward: +p.at(5) };
+  });
+
+  const FRAMES_SHOP = 'none|Без рамки|0;ice|❄️ Морозный узор|6;xmas|🎄 Гирлянда|10;gold|👑 Золотая рамка|14;neon|⚡ Неон|18'.split(';').map(function(r) {
+    const p = r.split('|'); return { id: p.at(0), name: p.at(1), price: +p.at(2) };
+  });
+
+  const OUTFITS_SHOP = '0|✨ Авто по уровню|0;1|👔 Офисный пиджак|5;2|👓 Очки аналитика|8;4|🎅 Колпак Санты|10;5|⛄ Шарф Снеговика|10;10|👑 Золотая корона|20;11|🚀 Шлем Космонавта|25'.split(';').map(function(r) {
+    const p = r.split('|'); return { id: +p.at(0), name: p.at(1), price: +p.at(2) };
+  });
+
+  let ownedBeds = JSON.parse(localStorage.getItem('psygame_owned_beds') || '["default"]');
+  let ownedFrames = JSON.parse(localStorage.getItem('psygame_dec_frames') || '["none"]');
+  let ownedOut = JSON.parse(localStorage.getItem('psygame_owned_outfits') || '[0]');
+  let claimedG = JSON.parse(localStorage.getItem('psygame_claimed_cats') || '[]');
+  let curFilter = 'all';
+
+  window.claimCatGroupReward = function(gid, kind, amt) {
+    if (claimedG.includes(gid) || typeof st === 'undefined') return;
+    claimedG.push(gid);
+    localStorage.setItem('psygame_claimed_cats', JSON.stringify(claimedG));
+    if (kind === 'fish') st.fish += amt;
+    else { st.bal += amt; st.totalEarned += amt; }
+    if (typeof save === 'function') save();
+    if (typeof updUI === 'function') updUI();
+    switchTabletTab('album');
+    if (typeof toast === 'function') toast('🎉 Награда получена: +' + (typeof fmt === 'function' ? fmt(amt) : amt) + (kind === 'fish' ? ' 🐟!' : ' 🐾!'));
+  };
+
+  window.buyOrApplyBed = function(bid, price) {
+    if (!ownedBeds.includes(bid)) {
+      if (typeof st === 'undefined' || st.fish < price) { if (typeof toast === 'function') toast('❌ Нужно ' + price + ' 🐟!'); return; }
+      st.fish -= price; ownedBeds.push(bid);
+      localStorage.setItem('psygame_owned_beds', JSON.stringify(ownedBeds));
+      if (typeof save === 'function') save(); if (typeof updUI === 'function') updUI();
+    }
+    localStorage.setItem('psygame_active_bed', bid);
+    if (typeof renderBoard === 'function') renderBoard();
+    switchTabletTab('wardrobe');
+    if (typeof toast === 'function') toast('🛏️ Новые подушечки постелены!');
+  };
+
+  window.buyOrApplyFrame = function(fid, price) {
+    if (!ownedFrames.includes(fid)) {
+      if (typeof st === 'undefined' || st.fish < price) { if (typeof toast === 'function') toast('❌ Нужно ' + price + ' 🐟!'); return; }
+      st.fish -= price; ownedFrames.push(fid);
+      localStorage.setItem('psygame_dec_frames', JSON.stringify(ownedFrames));
+      if (typeof save === 'function') save(); if (typeof updUI === 'function') updUI();
+    }
+    localStorage.setItem('psygame_active_dec_frame', fid);
+    switchTabletTab('wardrobe');
+    if (typeof toast === 'function') toast('🖼️ Рамка вставлена в коллекцию!');
+  };
+
+  window.buyOrApplyOutfit = function(oid, price) {
+    if (!ownedOut.includes(oid)) {
+      if (typeof st === 'undefined' || st.fish < price) { if (typeof toast === 'function') toast('❌ Нужно ' + price + ' 🐟!'); return; }
+      st.fish -= price; ownedOut.push(oid);
+      localStorage.setItem('psygame_owned_outfits', JSON.stringify(ownedOut));
+      if (typeof save === 'function') save(); if (typeof updUI === 'function') updUI();
+    }
+    localStorage.setItem('psygame_worn_outfit', String(oid));
+    if (typeof renderBoard === 'function') renderBoard();
+    switchTabletTab('wardrobe');
+    if (typeof toast === 'function') toast('👔 Образ надет!');
+  };
+  const prevTabFn = window.switchTabletTab;
+  window.switchTabletTab = function(tab, filterArg) {
+    if (filterArg) curFilter = filterArg;
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+
+    const actBed = localStorage.getItem('psygame_active_bed') || 'default';
+    const actFrm = localStorage.getItem('psygame_active_dec_frame') || 'none';
+    const actOut = Number(localStorage.getItem('psygame_worn_outfit') || '0');
+    const frmCls = actFrm !== 'none' ? ('col-frm-' + actFrm) : '';
+
+    if (tab === 'wardrobe') {
+      document.getElementById('tabPadWardrobe')?.classList.add('act');
+      document.getElementById('tabPadAlbum')?.classList.remove('act');
+      document.getElementById('tabPadTree')?.classList.remove('act');
+      document.getElementById('tabPadPara')?.classList.remove('act');
+
+      const topLvl = typeof st !== 'undefined' ? st.maxLvl : 1;
+      const bedObj = PILLOW_STYLES.find(function(x) { return x.id === actBed; }) || PILLOW_STYLES.at(0);
+
+      const bedsHtml = PILLOW_STYLES.map(function(b) {
+        const has = ownedBeds.includes(b.id), act = actBed === b.id;
+        return '<div class="item-card" style="' + (act ? 'border-color:#0284c7;background:#e0f2fe' : '') + '"><b style="font-size:11px">' + b.name + '</b><button class="btn-buy" style="padding:4px 9px;' + (act ? 'background:#0284c7' : '') + '" onclick="buyOrApplyBed(\'' + b.id + '\',' + b.price + ')">' + (act ? 'Постелено ✅' : (has ? 'Выбрать' : b.price + ' 🐟')) + '</button></div>';
+      }).join('');
+
+      const frmsHtml = FRAMES_SHOP.map(function(fr) {
+        const has = ownedFrames.includes(fr.id), act = actFrm === fr.id;
+        return '<div class="item-card" style="' + (act ? 'border-color:#eab308;background:#fef9c3' : '') + '"><b style="font-size:11px">' + fr.name + '</b><button class="btn-buy" style="padding:4px 9px;' + (act ? 'background:#ca8a04' : '') + '" onclick="buyOrApplyFrame(\'' + fr.id + '\',' + fr.price + ')">' + (act ? 'В коллекции ✅' : (has ? 'Вставить' : fr.price + ' 🐟')) + '</button></div>';
+      }).join('');
+
+      const outHtml = OUTFITS_SHOP.map(function(o) {
+        const has = ownedOut.includes(o.id), act = actOut === o.id;
+        return '<div class="item-card" style="' + (act ? 'border-color:#0284c7;background:#e0f2fe' : '') + '"><b style="font-size:11px">' + o.name + '</b><button class="btn-buy" style="padding:4px 9px;' + (act ? 'background:#0284c7' : '') + '" onclick="buyOrApplyOutfit(' + o.id + ',' + o.price + ')">' + (act ? 'Надето ✅' : (has ? 'Надеть' : o.price + ' 🐟')) + '</button></div>';
+      }).join('');
+
+      body.innerHTML =
+        '<div class="' + frmCls + '" style="background:#fff;border:2.5px solid #38bdf8;border-radius:16px;padding:10px;text-align:center;margin-bottom:8px">' +
+          '<div style="font-size:10px;font-weight:900;color:#0284c7">Осмотр твоего лучшего пета • Ур. ' + topLvl + '</div>' +
+          '<div style="margin:6px auto 2px">' + window.getCatSvg(topLvl, 88) + '</div>' +
+          '<div style="width:120px;height:22px;margin:-8px auto 6px;border-radius:12px;background:' + bedObj.bg + ';border:2.5px solid ' + bedObj.brd + '"></div>' +
+          '<b style="font-size:12px;color:#0c4a6e">' + window.getCatName(topLvl) + '</b>' +
+        '</div>' +
+        '<b style="font-size:11px;color:#0369a1;display:block;margin:6px 0 4px">🛏️ Подушечки на доску (за 🐟):</b>' + bedsHtml +
+        '<b style="font-size:11px;color:#0369a1;display:block;margin:8px 0 4px">🖼️ Рамки для коллекции в Альбоме (за 🐟):</b>' + frmsHtml +
+        '<b style="font-size:11px;color:#0369a1;display:block;margin:8px 0 4px">👔 Костюмы и украшения (за 🐟):</b>' + outHtml;
+      return;
+    }
+
+    if (tab === 'album') {
+      document.getElementById('tabPadAlbum')?.classList.add('act');
+      document.getElementById('tabPadTree')?.classList.remove('act');
+      document.getElementById('tabPadPara')?.classList.remove('act');
+      document.getElementById('tabPadWardrobe')?.classList.remove('act');
+
+      const maxOp = typeof st !== 'undefined' ? Math.min(750, st.maxLvl) : 1;
+      const f = typeof fmt === 'function' ? fmt : function(n) { return n; };
+      let start = 1, end = 36, rBar = '';
+      if (curFilter !== 'all') {
+        const g = CAT_GROUPS.find(function(x) { return x.id === curFilter; });
+        if (g) {
+          start = g.min; end = Math.min(g.max, start + 35);
+          const done = maxOp >= g.max, got = claimedG.includes(g.id);
+          const rTxt = f(g.reward) + (g.kind === 'fish' ? ' 🐟' : ' 🐾');
+          rBar = '<div style="background:#fff;border:2px solid #0284c7;border-radius:12px;padding:6px 8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px;font-weight:900;color:#0c4a6e">' + g.title + '</span><button class="btn-buy" style="padding:4px 8px;font-size:10px" ' + ((!done || got) ? 'disabled' : '') + ' onclick="claimCatGroupReward(\'' + g.id + '\',\'' + g.kind + '\',' + g.reward + ')">' + (got ? 'Получено ✅' : (done ? 'Забрать +' + rTxt : 'Награда: ' + rTxt)) + '</button></div>';
+        }
+      }
+
+      let cards = '';
+      for (let l = start; l <= end; l++) {
+        const unl = maxOp >= l, meta = getPetClassMeta(l);
+        cards += '<div class="' + (unl ? (meta.css + ' ' + frmCls) : '') + '" style="position:relative;' + (unl ? '' : 'background:#f1f5f9;border:2px solid #cbd5e1') + ';border-radius:14px;padding:6px 4px;text-align:center">' +
+          (unl ? '' : '<div style="position:absolute;top:4px;left:5px;font-size:11px">🔒</div>') +
+          '<div style="font-size:9px;font-weight:900">Ур. ' + l + '</div>' +
+          '<div style="' + (unl ? '' : 'filter:brightness(0) opacity(0.22)') + ';margin:2px 0">' + window.getCatSvg(l, 42) + '</div>' +
+          '<div style="font-size:8px;font-weight:900;line-height:1.1;min-height:20px">' + (unl ? window.getCatName(l) : '???') + '</div></div>';
+      }
+
+      const fBtns = '<button class="sub-tab ' + (curFilter === 'all' ? 'act' : '') + '" style="padding:3px 6px;font-size:9px" onclick="switchTabletTab(\'album\',\'all\')">Все</button>' +
+        CAT_GROUPS.map(function(c) { return '<button class="sub-tab ' + (curFilter === c.id ? 'act' : '') + '" style="padding:3px 6px;font-size:9px" onclick="switchTabletTab(\'album\',\'' + c.id + '\')">' + c.title.split(' (').at(0) + '</button>'; }).join('');
+
+      body.innerHTML =
+        '<div style="background:#0c4a6e;color:#fff;border-radius:12px;padding:6px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900"><span>📖 Открыто: ' + maxOp + ' / 750</span><span>8 классов петов</span></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px">' + fBtns + '</div>' + rBar +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + cards + '</div>';
+      return;
+    }
+
+    if (typeof prevTabFn === 'function') prevTabFn(tab);
+  };
+
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
 </body>
 </html>
+
