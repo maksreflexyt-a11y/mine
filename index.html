@@ -324,7 +324,8 @@ const FURS = FUR_RAW.split(';').map(x => x.split('|'));
 
 function getCatSvg(lvl, baseSize = 56) {
   if (CAT_PHOTOS[lvl]) {
-    return `<img src="${CAT_PHOTOS[lvl]}" style="width:${baseSize}px;height:${baseSize}px;object-fit:contain;pointer-events:none">`;
+   return `<img src="${CAT_PHOTOS[lvl]}" style="width:${bigSz}px;height:${bigSz}px;object-fit:contain;transform:scale(1.65);pointer-events:none;margin-bottom:2px">`;
+
   }
   const f = FURS.at((lvl - 1) % FURS.length);
   const acc = lvl % 11;
@@ -1131,6 +1132,102 @@ setInterval(() => {
   };
   const trackBtn = document.getElementById('trackNameLbl')?.closest('.top-icon');
   if (trackBtn) trackBtn.style.display = 'none';
+})();
+</script>
+  <script>
+(function upgradeSplitAudioAndPhotos() {
+  window.musicEnabled = true;
+  window.sfxEnabled = true;
+
+  // 1. Делаем две отдельные кнопки наверху: Музыка и Звуки
+  const muteBtn = document.getElementById('muteIco')?.closest('.top-icon');
+  if (muteBtn) {
+    muteBtn.style.left = '144px';
+    muteBtn.innerHTML = '<span style="font-size:19px" id="musIco">🎵</span><span id="musLbl">Музыка</span>';
+    muteBtn.onclick = function() {
+      window.musicEnabled = !window.musicEnabled;
+      document.getElementById('musIco').innerText = window.musicEnabled ? '🎵' : '🔇';
+      document.getElementById('musLbl').innerText = window.musicEnabled ? 'Музыка' : 'Без муз.';
+      const mb = document.getElementById('menuMuteBtn');
+      if (mb) mb.innerText = window.musicEnabled ? '🎵 Музыка вкл' : '🔇 Музыка выкл';
+      if (window.musicEnabled) {
+        if (typeof customAudio !== 'undefined') customAudio.play().catch(() => {});
+      } else {
+        if (typeof customAudio !== 'undefined') customAudio.pause();
+      }
+      if (typeof toast === 'function') toast(window.musicEnabled ? '🎵 Песня включена' : '🔇 Песня выключена (звуки остались)');
+    };
+
+    const sfxBtn = document.createElement('div');
+    sfxBtn.className = 'top-icon';
+    sfxBtn.style.cssText = 'top:12px;left:202px';
+    sfxBtn.innerHTML = '<span style="font-size:19px" id="sfxIco">🔊</span><span id="sfxLbl">Звуки</span>';
+    sfxBtn.onclick = function() {
+      window.sfxEnabled = !window.sfxEnabled;
+      window.bgmOn = window.sfxEnabled;
+      document.getElementById('sfxIco').innerText = window.sfxEnabled ? '🔊' : '🔕';
+      document.getElementById('sfxLbl').innerText = window.sfxEnabled ? 'Звуки' : 'Тихо';
+      if (typeof toast === 'function') toast(window.sfxEnabled ? '🔊 Звуки нажатий включены' : '🔕 Все звуки выключены');
+    };
+    muteBtn.parentNode.appendChild(sfxBtn);
+  }
+
+  // Кнопка на стартовом экране управляет музыкой
+  window.toggleMute = function() {
+    const mBtn = document.getElementById('musIco')?.closest('.top-icon');
+    if (mBtn) mBtn.click();
+  };
+
+  // Запускаем только твою песню music.mp3 (без встроенных пиликаний)
+  window.startMusicLoop = function() {
+    if (window.musicEnabled && typeof customAudio !== 'undefined') {
+      customAudio.play().catch(() => {});
+    }
+  };
+
+  // 2. Увеличиваем размер твоих фото-котиков до 74px, чтобы сидели крупно и красиво
+  const origGetCatSvg = window.getCatSvg;
+  if (typeof origGetCatSvg === 'function') {
+    window.getCatSvg = function(lvl, baseSize = 56) {
+      if (typeof CAT_PHOTOS !== 'undefined' && CAT_PHOTOS[lvl]) {
+        const bigSz = baseSize >= 50 ? 74 : baseSize;
+        return `<img src="${CAT_PHOTOS[lvl]}" style="width:${bigSz}px;height:${bigSz}px;object-fit:contain;pointer-events:none;margin-bottom:-4px">`;
+      }
+      return origGetCatSvg(lvl, baseSize);
+    };
+    if (typeof renderBoard === 'function') renderBoard();
+    if (typeof updUI === 'function') updUI();
+  }
+
+  // 3. Подключаем живой meow.mp3 (если загрузишь на GitHub) при соединении котиков
+  const liveMeow = new Audio('meow.mp3');
+  let hasLiveMeow = false;
+  liveMeow.addEventListener('canplaythrough', () => { hasLiveMeow = true; });
+  const prevMeow = window.playCatMeow;
+  window.playCatMeow = function(pitch = 1) {
+    if (!window.sfxEnabled) return;
+    if (hasLiveMeow) {
+      liveMeow.currentTime = 0;
+      liveMeow.play().catch(() => {});
+      return;
+    }
+    if (typeof prevMeow === 'function') prevMeow(pitch);
+  };
+
+  // 4. Поддержка твоей картинки Ёлочки (tree.png) и стартового котика (logo_cat.png)
+  const testTree = new Image();
+  testTree.onload = () => {
+    const tb = document.getElementById('treeVisualBox');
+    if (tb) tb.innerHTML = '<img src="tree.png" style="width:150px;height:150px;object-fit:contain">';
+  };
+  testTree.src = 'tree.png';
+
+  const testLogo = new Image();
+  testLogo.onload = () => {
+    const svg = document.querySelector('#startScreen svg');
+    if (svg) svg.outerHTML = '<img src="logo_cat.png" style="width:125px;height:125px;object-fit:contain;margin-bottom:4px;z-index:2">';
+  };
+  testLogo.src = 'logo_cat.png';
 })();
 </script>
 </body>
