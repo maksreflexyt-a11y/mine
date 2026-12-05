@@ -1649,108 +1649,205 @@ setInterval(() => {
   }, 90);
 })();
 </script>
-  <script>
-(function buildWinterSplash() {
+ <script>
+(function buildMagicWinterUpdate() {
   const ss = document.getElementById('startScreen');
-  if (!ss) return;
+  if (ss) {
+    function cuteCat(fur, earIn, eye, acc, sz) {
+      let extra = '';
+      if (acc === 'santa') extra = '<path d="M22,26 Q40,2 58,26 Z" fill="#ef4444" stroke="#1e3a8a" stroke-width="2.5"/><rect x="19" y="23" width="42" height="7" rx="3.5" fill="#fff" stroke="#1e3a8a" stroke-width="2"/><circle cx="61" cy="26" r="5" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>';
+      if (acc === 'bow') extra = '<path d="M50,18 L62,11 L60,24 Z M50,18 L42,10 L40,22 Z" fill="#f43f5e" stroke="#1e3a8a" stroke-width="2"/><circle cx="50" cy="18" r="3.5" fill="#fde047"/>';
+      if (acc === 'bell') extra = '<path d="M25,62 Q40,68 55,62" stroke="#ef4444" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="40" cy="66" r="4.5" fill="#fbbf24" stroke="#1e3a8a" stroke-width="1.8"/>';
+      if (acc === 'star') extra = '<polygon points="40,12 43,19 50,19 44,24 46,30 40,26 34,30 36,24 30,19 37,19" fill="#fde047" stroke="#1e3a8a" stroke-width="1.5"/>';
+      if (acc === 'crown') extra = '<polygon points="28,18 32,7 40,15 48,7 52,18" fill="#fde047" stroke="#1e3a8a" stroke-width="2"/>';
 
-  function cuteCat(fur, earIn, eye, acc, sz) {
-    let extra = '';
-    if (acc === 'santa') extra = '<path d="M22,26 Q40,2 58,26 Z" fill="#ef4444" stroke="#3b0764" stroke-width="2.5"/><rect x="19" y="23" width="42" height="7" rx="3.5" fill="#fff" stroke="#3b0764" stroke-width="2"/><circle cx="61" cy="26" r="5" fill="#fff" stroke="#3b0764" stroke-width="2"/>';
-    if (acc === 'bow') extra = '<path d="M50,18 L62,11 L60,24 Z M50,18 L42,10 L40,22 Z" fill="#f43f5e" stroke="#3b0764" stroke-width="2"/><circle cx="50" cy="18" r="3.5" fill="#fde047"/>';
-    if (acc === 'bell') extra = '<path d="M25,62 Q40,68 55,62" stroke="#ef4444" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="40" cy="66" r="4.5" fill="#fbbf24" stroke="#3b0764" stroke-width="1.8"/>';
-    if (acc === 'star') extra = '<polygon points="40,12 43,19 50,19 44,24 46,30 40,26 34,30 36,24 30,19 37,19" fill="#fde047" stroke="#3b0764" stroke-width="1.5"/>';
-    if (acc === 'crown') extra = '<polygon points="28,18 32,7 40,15 48,7 52,18" fill="#fde047" stroke="#3b0764" stroke-width="2"/>';
+      return `<svg viewBox="0 0 80 86" width="${sz}" height="${sz}" style="filter:drop-shadow(0 5px 0 rgba(15,23,42,0.5))">
+        <path d="M56,74 Q74,64 69,46" fill="none" stroke="#1e3a8a" stroke-width="8" stroke-linecap="round"/>
+        <path d="M56,74 Q74,64 69,46" fill="none" stroke="${fur}" stroke-width="4.5" stroke-linecap="round"/>
+        <polygon points="16,36 11,10 34,24" fill="${fur}" stroke="#1e3a8a" stroke-width="2.8" stroke-linejoin="round"/>
+        <polygon points="18,32 15,16 29,25" fill="${earIn}"/>
+        <polygon points="64,36 69,10 46,24" fill="${fur}" stroke="#1e3a8a" stroke-width="2.8" stroke-linejoin="round"/>
+        <polygon points="62,32 65,16 51,25" fill="${earIn}"/>
+        <ellipse cx="40" cy="68" rx="18" ry="14" fill="${fur}" stroke="#1e3a8a" stroke-width="2.8"/>
+        <ellipse cx="29" cy="79" rx="6.5" ry="5.5" fill="#fff" stroke="#1e3a8a" stroke-width="2.4"/>
+        <ellipse cx="51" cy="79" rx="6.5" ry="5.5" fill="#fff" stroke="#1e3a8a" stroke-width="2.4"/>
+        <circle cx="29" cy="80" r="2.2" fill="#fda4af"/><circle cx="51" cy="80" r="2.2" fill="#fda4af"/>
+        <ellipse cx="40" cy="44" rx="26" ry="22" fill="${fur}" stroke="#1e3a8a" stroke-width="2.8"/>
+        <ellipse cx="29" cy="43" rx="5.5" ry="6.8" fill="${eye}"/>
+        <ellipse cx="51" cy="43" rx="5.5" ry="6.8" fill="${eye}"/>
+        <circle cx="27" cy="40.5" r="2.4" fill="#fff"/><circle cx="49" cy="40.5" r="2.4" fill="#fff"/>
+        <ellipse cx="19" cy="49" rx="4.2" ry="2.4" fill="#fda4af" opacity="0.85"/>
+        <ellipse cx="61" cy="49" rx="4.2" ry="2.4" fill="#fda4af" opacity="0.85"/>
+        <polygon points="37.5,49 42.5,49 40,52" fill="#fb7185"/>
+        <path d="M33,54 Q36.5,58 40,54 Q43.5,58 47,54" fill="none" stroke="#1e3a8a" stroke-width="2.4" stroke-linecap="round"/>
+        ${extra}
+      </svg>`;
+    }
 
-    return `<svg viewBox="0 0 80 86" width="${sz}" height="${sz}" style="filter:drop-shadow(0 5px 0 rgba(59,7,100,0.45))">
-      <path d="M56,74 Q74,64 69,46" fill="none" stroke="#3b0764" stroke-width="8" stroke-linecap="round"/>
-      <path d="M56,74 Q74,64 69,46" fill="none" stroke="${fur}" stroke-width="4.5" stroke-linecap="round"/>
-      <polygon points="16,36 11,10 34,24" fill="${fur}" stroke="#3b0764" stroke-width="2.8" stroke-linejoin="round"/>
-      <polygon points="18,32 15,16 29,25" fill="${earIn}"/>
-      <polygon points="64,36 69,10 46,24" fill="${fur}" stroke="#3b0764" stroke-width="2.8" stroke-linejoin="round"/>
-      <polygon points="62,32 65,16 51,25" fill="${earIn}"/>
-      <ellipse cx="40" cy="68" rx="18" ry="14" fill="${fur}" stroke="#3b0764" stroke-width="2.8"/>
-      <ellipse cx="29" cy="79" rx="6.5" ry="5.5" fill="#fff" stroke="#3b0764" stroke-width="2.4"/>
-      <ellipse cx="51" cy="79" rx="6.5" ry="5.5" fill="#fff" stroke="#3b0764" stroke-width="2.4"/>
-      <circle cx="29" cy="80" r="2.2" fill="#fda4af"/><circle cx="51" cy="80" r="2.2" fill="#fda4af"/>
-      <ellipse cx="40" cy="44" rx="26" ry="22" fill="${fur}" stroke="#3b0764" stroke-width="2.8"/>
-      <ellipse cx="29" cy="43" rx="5.5" ry="6.8" fill="${eye}"/>
-      <ellipse cx="51" cy="43" rx="5.5" ry="6.8" fill="${eye}"/>
-      <circle cx="27" cy="40.5" r="2.4" fill="#fff"/><circle cx="49" cy="40.5" r="2.4" fill="#fff"/>
-      <circle cx="31" cy="45.5" r="1.2" fill="#fff"/><circle cx="53" cy="45.5" r="1.2" fill="#fff"/>
-      <ellipse cx="19" cy="49" rx="4.2" ry="2.4" fill="#fda4af" opacity="0.85"/>
-      <ellipse cx="61" cy="49" rx="4.2" ry="2.4" fill="#fda4af" opacity="0.85"/>
-      <polygon points="37.5,49 42.5,49 40,52" fill="#fb7185"/>
-      <path d="M33,54 Q36.5,58 40,54 Q43.5,58 47,54" fill="none" stroke="#3b0764" stroke-width="2.4" stroke-linecap="round"/>
-      ${extra}
-    </svg>`;
+    ss.style.background = 'linear-gradient(-45deg, #0284c7, #0369a1, #1e3a8a, #0ea5e9, #1d4ed8)';
+    ss.style.backgroundSize = '300% 300%';
+    ss.style.animation = 'iceShimmer 7s ease infinite';
+
+    ss.innerHTML = `
+      <style>
+        @keyframes iceShimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes catBob { from { transform: translateY(0px) rotate(-2deg); } to { transform: translateY(-7px) rotate(2deg); } }
+        @keyframes snowDrop { 0% { transform: translateY(-20px); opacity: 0.9; } 100% { transform: translateY(105vh); opacity: 0.2; } }
+        @keyframes deerRun { 0% { transform: translateX(-80px); } 100% { transform: translateX(460px); } }
+        @keyframes popBtn { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .w-cat { animation: catBob 1.3s ease-in-out infinite alternate; }
+      </style>
+      <button class="menu-mute" id="menuMuteBtn" onclick="toggleMute()">🎵 Музыка вкл</button>
+      <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden">
+        <div style="position:absolute;top:8%;left:8%;font-size:28px;opacity:0.45">🎄</div>
+        <div style="position:absolute;top:14%;right:10%;font-size:32px;opacity:0.45">🎄</div>
+        <div style="position:absolute;bottom:14%;left:6%;font-size:34px;opacity:0.4">🎄</div>
+        <div style="position:absolute;bottom:12%;right:7%;font-size:30px;opacity:0.4">🎄</div>
+        <div style="position:absolute;top:24%;left:0;font-size:26px;animation:deerRun 9s linear infinite">🦌🛷🎅</div>
+        <div style="position:absolute;top:0;left:15%;font-size:18px;animation:snowDrop 5s linear infinite">❄️</div>
+        <div style="position:absolute;top:0;left:45%;font-size:14px;animation:snowDrop 4s linear infinite 1s">❄️</div>
+        <div style="position:absolute;top:0;left:78%;font-size:20px;animation:snowDrop 6s linear infinite 0.5s">❄️</div>
+        <div style="position:absolute;top:0;left:88%;font-size:15px;animation:snowDrop 4.5s linear infinite 2s">❄️</div>
+      </div>
+      <div style="background:#e0f2fe;color:#0c4a6e;border:2.5px solid #38bdf8;padding:4px 14px;border-radius:16px;font-size:11px;font-weight:900;margin-bottom:8px;z-index:2">❄️ PSYGAME • ЗИМНЕЕ КАФЕ КОТИКОВ</div>
+      <div style="position:relative;width:100%;max-width:360px;height:135px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:4px;z-index:2">
+        <div class="w-cat" style="margin-right:-14px;animation-delay:0.4s">${cuteCat('#bbf7d0','#f472b6','#059669','crown',58)}</div>
+        <div class="w-cat" style="margin-right:-10px;animation-delay:0.2s">${cuteCat('#ffffff','#fda4af','#0284c7','bow',74)}</div>
+        <div class="w-cat" style="z-index:3">${cuteCat('#fed7aa','#fb7185','#2563eb','santa',104)}</div>
+        <div class="w-cat" style="margin-left:-10px;animation-delay:0.3s">${cuteCat('#334155','#f472b6','#facc15','bell',74)}</div>
+        <div class="w-cat" style="margin-left:-14px;animation-delay:0.5s">${cuteCat('#e9d5ff','#f472b6','#7c3aed','star',58)}</div>
+      </div>
+      <h1 style="font-size:28px;font-weight:900;text-shadow:0 3px 0 #0f172a;letter-spacing:1px;z-index:2">PSYGAME</h1>
+      <div style="font-size:13px;color:#bae6fd;font-weight:900;margin-bottom:10px;z-index:2">Season 2: Winter Paws ❄️</div>
+      <div style="width:100%;max-width:330px;margin-bottom:14px;z-index:2">
+        <div id="winterLoadTxt" style="font-size:12px;font-weight:900;color:#f0f9ff;margin-bottom:5px">Будим котиков в Кафе... 0%</div>
+        <div style="height:15px;background:rgba(15,23,42,0.55);border:2.5px solid #bae6fd;border-radius:15px;overflow:hidden;box-shadow:0 3px 0 #0f172a">
+          <div id="winterLoadFill" style="height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#fde047);transition:width 0.12s"></div>
+        </div>
+      </div>
+      <div style="width:100%;max-width:340px;background:rgba(240,249,255,0.95);color:#0f172a;border:3px solid #38bdf8;border-radius:18px;padding:10px 12px;text-align:left;box-shadow:0 4px 0 #0c4a6e;margin-bottom:14px;z-index:2">
+        <div style="font-size:10px;font-weight:900;color:#0284c7">СЕЗОН 2 • WINTER PAWS ❄️</div>
+        <b style="font-size:13px;display:block;margin-bottom:2px">🐾 Сливай котиков и поднимай Лигу!</b>
+        <div style="font-size:11px;color:#334155">Открывай 20 Лиг с кубками, наряжай Ёлочку и забирай награды Airdrop!</div>
+      </div>
+      <button id="playStartBtn" onclick="launchCafe()" style="display:none;width:100%;max-width:340px;padding:14px;border-radius:18px;border:3px solid #0c4a6e;background:linear-gradient(180deg,#84cc16,#4d7c0f);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #365314;animation:popBtn 0.35s ease-out;z-index:2">▶️ Играть • Сезон 2</button>
+    `;
+    let p = 0;
+    const phrases = ['Будим котиков в Кафе...', 'Запрягаем северных оленей...', 'Зажигаем гирлянды...', 'Открываем двери Кафе!'];
+    const timer = setInterval(() => {
+      p += 5;
+      const fill = document.getElementById('winterLoadFill');
+      const txt = document.getElementById('winterLoadTxt');
+      const btn = document.getElementById('playStartBtn');
+      if (fill) fill.style.width = p + '%';
+      if (txt) {
+        if (p < 100) txt.innerText = `${phrases[Math.min(3, Math.floor(p / 26))]} ${p}%`;
+        else txt.innerText = '❄️ Все котики готовы! Нажми «Играть»';
+      }
+      if (p >= 100) { clearInterval(timer); if (btn) btn.style.display = 'block'; }
+    }, 90);
   }
 
-  ss.style.background = 'linear-gradient(-45deg, #f97316, #ea580c, #d97706, #b45309, #c2410c)';
-  ss.style.backgroundSize = '300% 300%';
-  ss.style.animation = 'bgShimmer 7s ease infinite';
+  const c = document.getElementById('cafeCvs');
+  if (c) {
+    const cx = c.getContext('2d');
+    let santaFlight = null;
 
-  ss.innerHTML = `
-    <style>
-      @keyframes bgShimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-      @keyframes catBob { from { transform: translateY(0px) rotate(-2deg); } to { transform: translateY(-7px) rotate(2deg); } }
-      @keyframes auraSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-      @keyframes popBtn { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-      .w-cat { animation: catBob 1.3s ease-in-out infinite alternate; }
-    </style>
-    <button class="menu-mute" id="menuMuteBtn" onclick="toggleMute()">🎵 Музыка вкл</button>
+    setInterval(() => {
+      if (document.getElementById('startScreen')?.style.display !== 'none') return;
+      santaFlight = { x: -60, y: 125 + Math.random() * 45, dropped: false };
+    }, 26000);
 
-    <div style="background:#fef3c7;color:#78350f;border:2.5px solid #451a03;padding:4px 14px;border-radius:16px;font-size:11px;font-weight:900;margin-bottom:8px;z-index:2">
-      🎄 PSYGAME • ЗИМНЕЕ КАФЕ КОТИКОВ
-    </div>
+    function drawFlyingSanta(t) {
+      if (santaFlight) {
+        santaFlight.x += 2.1;
+        const sy = santaFlight.y + Math.sin(t / 150) * 6;
+        cx.fillStyle = 'rgba(253, 224, 71, 0.55)';
+        for (let i = 1; i <= 5; i++) {
+          cx.beginPath();
+          cx.arc(santaFlight.x - i * 11, sy + Math.sin(i) * 4, 4 - i * 0.5, 0, Math.PI * 2);
+          cx.fill();
+        }
+        cx.font = '24px sans-serif';
+        cx.fillText('🎅🛷🦌', santaFlight.x, sy);
 
-    <div style="position:relative;width:100%;max-width:360px;height:135px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:4px;z-index:2">
-      <div style="position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,0.45),transparent 70%);animation:auraSpin 10s linear infinite;pointer-events:none"></div>
-      <div class="w-cat" style="margin-right:-14px;animation-delay:0.4s">${cuteCat('#bbf7d0','#f472b6','#059669','crown',58)}</div>
-      <div class="w-cat" style="margin-right:-10px;animation-delay:0.2s">${cuteCat('#ffffff','#fda4af','#0284c7','bow',74)}</div>
-      <div class="w-cat" style="z-index:3">${cuteCat('#fed7aa','#fb7185','#2563eb','santa',104)}</div>
-      <div class="w-cat" style="margin-left:-10px;animation-delay:0.3s">${cuteCat('#334155','#f472b6','#facc15','bell',74)}</div>
-      <div class="w-cat" style="margin-left:-14px;animation-delay:0.5s">${cuteCat('#e9d5ff','#f472b6','#7c3aed','star',58)}</div>
-    </div>
+        if (!santaFlight.dropped && santaFlight.x > 190 && typeof st !== 'undefined' && typeof getTotalInc === 'function') {
+          santaFlight.dropped = t  const TREE_STYLES = [
+    { c1:'#16a34a', c2:'#15803d', glow:'#4ade80', name:'Лесная малышка' },
+    { c1:'#22c55e', c2:'#166534', glow:'#86efac', name:'Пушистая ель' },
+    { c1:'#10b981', c2:'#065f46', glow:'#34d399', name:'Изумрудная красавица' },
+    { c1:'#0ea5e9', c2:'#0369a1', glow:'#7dd3fc', name:'Морозная лазурь' },
+    { c1:'#38bdf8', c2:'#1d4ed8', glow:'#bae6fd', name:'Ледяная королева' },
+    { c1:'#8b5cf6', c2:'#5b21b6', glow:'#c4b5fd', name:'Волшебная аметистовая' },
+    { c1:'#ec4899', c2:'#9d174d', glow:'#f9a8d4', name:'Розовый зефир' },
+    { c1:'#f59e0b', c2:'#b45309', glow:'#fde047', name:'Золотая императрица' },
+    { c1:'#ef4444', c2:'#991b1b', glow:'#fca5a5', name:'Рубиновая сказка' },
+    { c1:'#fde047', c2:'#ca8a04', glow:'#fef08a', name:'Бриллиантовая Легенда' }
+  ];
 
-    <h1 style="font-size:28px;font-weight:900;text-shadow:0 3px 0 #451a03;letter-spacing:1px;z-index:2">PSYGAME</h1>
-    <div style="font-size:13px;color:#fef08a;font-weight:900;margin-bottom:10px;z-index:2">Season 2: Winter Paws 🎄</div>
+  function buildFancyTreeSvg(lvl) {
+    const stObj = TREE_STYLES[Math.min(9, lvl - 1)];
+    const scale = 0.78 + lvl * 0.045;
+    const w = Math.round(170 * scale), h = Math.round(195 * scale);
 
-    <div style="width:100%;max-width:330px;margin-bottom:14px;z-index:2">
-      <div id="winterLoadTxt" style="font-size:12px;font-weight:900;color:#fffbeb;margin-bottom:5px">Будим котиков в Кафе... 0%</div>
-      <div style="height:15px;background:rgba(45,15,5,0.55);border:2.5px solid #fef3c7;border-radius:15px;overflow:hidden;box-shadow:0 3px 0 #451a03">
-        <div id="winterLoadFill" style="height:100%;width:0%;background:linear-gradient(90deg,#fde047,#84cc16);transition:width 0.12s"></div>
-      </div>
-    </div>
+    const branchGifts = [
+      { x: 76, y: 74, col: '#ef4444', rib: '#fde047' },
+      { x: 102, y: 84, col: '#38bdf8', rib: '#fff' },
+      { x: 64, y: 112, col: '#f59e0b', rib: '#ef4444' },
+      { x: 114, y: 115, col: '#ec4899', rib: '#fde047' },
+      { x: 88, y: 124, col: '#8b5cf6', rib: '#fff' },
+      { x: 54, y: 146, col: '#10b981', rib: '#fde047' },
+      { x: 124, y: 146, col: '#ef4444', rib: '#fff' },
+      { x: 78, y: 152, col: '#0284c7', rib: '#fde047' },
+      { x: 102, y: 154, col: '#f43f5e', rib: '#fff' }
+    ];
 
-    <div style="width:100%;max-width:340px;background:rgba(255,251,235,0.95);color:#451a03;border:3px solid #fbbf24;border-radius:18px;padding:10px 12px;text-align:left;box-shadow:0 4px 0 #451a03;margin-bottom:14px;z-index:2">
-      <div style="font-size:10px;font-weight:900;color:#d97706">СЕЗОН 2 • WINTER PAWS 🔥</div>
-      <b style="font-size:13px;display:block;margin-bottom:2px">🐾 Сливай котиков и поднимай Лигу!</b>
-      <div style="font-size:11px;color:#78350f">Открывай 20 Лиг с кубками, наряжай Ёлочку и забирай награды Airdrop!</div>
-    </div>
-
-    <button id="playStartBtn" onclick="launchCafe()" style="display:none;width:100%;max-width:340px;padding:14px;border-radius:18px;border:3px solid #451a03;background:linear-gradient(180deg,#84cc16,#4d7c0f);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #365314;animation:popBtn 0.35s ease-out;z-index:2">
-      ▶️ Играть • Сезон 2
-    </button>
-  `;
-
-  let p = 0;
-  const phrases = ['Будим котиков в Кафе...', 'Насыпаем золотой корм...', 'Зажигаем гирлянды...', 'Открываем двери Кафе!'];
-  const timer = setInterval(() => {
-    p += 5;
-    const fill = document.getElementById('winterLoadFill');
-    const txt = document.getElementById('winterLoadTxt');
-    const btn = document.getElementById('playStartBtn');
-    if (fill) fill.style.width = p + '%';
-    if (txt) {
-      if (p < 100) txt.innerText = `${phrases[Math.min(3, Math.floor(p / 26))]} ${p}%`;
-      else txt.innerText = '✨ Все котики готовы! Нажми «Играть»';
+    let giftsHtml = '';
+    for (let i = 0; i < Math.min(branchGifts.length, lvl - 1); i++) {
+      const g = branchGifts[i];
+      giftsHtml += `
+        <g>
+          <line x1="${g.x + 6}" y1="${g.y - 5}" x2="${g.x + 6}" y2="${g.y}" stroke="#fde047" stroke-width="1.5"/>
+          <rect x="${g.x}" y="${g.y}" width="12" height="11" rx="2" fill="${g.col}" stroke="#451a03" stroke-width="1.3"/>
+          <rect x="${g.x + 5}" y="${g.y}" width="2" height="11" fill="${g.rib}"/>
+          <rect x="${g.x}" y="${g.y + 4.5}" width="12" height="2" fill="${g.rib}"/>
+        </g>`;
     }
-    if (p >= 100) {
-      clearInterval(timer);
-      if (btn) btn.style.display = 'block';
+
+    const lights = [[88,58,'#fde047'],[72,88,'#f43f5e'],[106,92,'#38bdf8'],[60,126,'#fde047'],[92,110,'#4ade80'],[118,128,'#f472b6'],[50,158,'#38bdf8'],[88,144,'#fde047'],[128,158,'#ef4444']];
+    let lightsHtml = '';
+    lights.slice(0, 2 + lvl).forEach((pt, idx) => {
+      lightsHtml += `<circle cx="${pt[0]}" cy="${pt[1]}" r="${3.2 + (lvl >= 7 ? 1 : 0)}" fill="${pt[2]}" stroke="#fff" stroke-width="1">
+        <animate attributeName="opacity" values="1;0.35;1" dur="${0.9 + (idx % 3) * 0.4}s" repeatCount="indefinite"/>
+      </circle>`;
+    });
+
+    return `<div style="display:inline-block;animation:catBob 1.6s ease-in-out infinite alternate">
+      <div style="font-size:11px;font-weight:900;color:#fef08a;margin-bottom:2px">✨ ${stObj.name} ✨</div>
+      <svg viewBox="0 0 180 200" width="${w}" height="${h}" style="filter:drop-shadow(0 0 ${10 + lvl * 2.5}px ${stObj.glow})">
+        <rect x="78" y="166" width="24" height="24" rx="4" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+        <polygon points="90,94 26,168 154,168" fill="${stObj.c2}" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="90,62 38,132 142,132" fill="${stObj.c1}" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="90,32 52,92 128,92" fill="${stObj.c1}" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M58,86 Q90,98 122,86 M44,124 Q90,140 136,124 M32,160 Q90,176 148,160" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <polygon points="90,8 95,21 109,21 98,29 102,42 90,34 78,42 82,29 71,21 85,21" fill="#fde047" stroke="#92400e" stroke-width="2"/>
+        ${lightsHtml}
+        ${giftsHtml}
+      </svg>
+    </div>`;
+  }
+
+  const origUpdTree = window.updTreeUI;
+  window.updTreeUI = function() {
+    if (typeof origUpdTree === 'function') origUpdTree();
+    const box = document.getElementById('treeVisualBox');
+    const row = document.getElementById('treeToysRow');
+    if (row) row.style.display = 'none';
+    if (box && typeof st !== 'undefined') {
+      box.style.fontSize = '14px';
+      box.innerHTML = buildFancyTreeSvg(st.treeLvl);
     }
-  }, 90);
+  };
 })();
 </script>
 </body>
