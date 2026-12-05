@@ -270,7 +270,8 @@
   <div class="win-overlay" id="seasonsWin"><div class="win-box"><div class="win-head"><b>🏆 Статистика Сезонов</b><button class="btn-x" onclick="closeWin('seasonsWin')">✖</button></div><div id="seasonsBody"></div></div></div>
 <script>
 const SAVE_KEY = 'psygame_cz_master_v6';
-const CAT_PHOTOS = { 1: 'cat1 (1).png' };
+const CAT_PHOTOS = {};
+
 
 
 
@@ -1228,6 +1229,12 @@ setInterval(() => {
     if (svg) svg.outerHTML = '<img src="logo_cat.png" style="width:125px;height:125px;object-fit:contain;margin-bottom:4px;z-index:2">';
   };
   testLogo.src = 'logo_cat.png';
+    if (typeof customAudio !== 'undefined') customAudio.volume = 0.25;
+})();
+</script>
+</body>
+</html>
+
 })();
 </script>
 </body>
