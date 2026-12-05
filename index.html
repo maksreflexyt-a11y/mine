@@ -270,7 +270,8 @@
   <div class="win-overlay" id="seasonsWin"><div class="win-box"><div class="win-head"><b>🏆 Статистика Сезонов</b><button class="btn-x" onclick="closeWin('seasonsWin')">✖</button></div><div id="seasonsBody"></div></div></div>
 <script>
 const SAVE_KEY = 'psygame_cz_master_v6';
-const CAT_PHOTOS = {};
+const CAT_PHOTOS = { 1: 'cat1.png' };
+
 
 let st = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || {
   bal: 250, totalEarned: 250, fish: 50, freeSpins: 1,
