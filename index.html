@@ -2067,5 +2067,164 @@ setInterval(() => {
   if (typeof renderBoard === 'function') renderBoard();
 })();
 </script>
+  <script>
+(function finalCafePatch() {
+  const BACKUP_KEY = 'psygame_backup_v6';
+  try {
+    const mainRaw = localStorage.getItem('psygame_cz_master_v6');
+    const bakRaw = localStorage.getItem(BACKUP_KEY);
+    if (!mainRaw && bakRaw) {
+      localStorage.setItem('psygame_cz_master_v6', bakRaw);
+      Object.assign(st, JSON.parse(bakRaw));
+      if (typeof renderBoard === 'function') renderBoard();
+      if (typeof updUI === 'function') updUI();
+    } else if (mainRaw) {
+      localStorage.setItem(BACKUP_KEY, mainRaw);
+    }
+  } catch (e) {}
+
+  const origSave = window.save;
+  window.save = function() {
+    if (typeof origSave === 'function') origSave();
+    try {
+      if (typeof st !== 'undefined') localStorage.setItem(BACKUP_KEY, JSON.stringify(st));
+    } catch (e) {}
+  };
+  window.addEventListener('beforeunload', () => { if (typeof window.save === 'function') window.save(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && typeof window.save === 'function') window.save(); });
+
+  const oldTab1 = document.getElementById('tabletNavBtn');
+  if (oldTab1) oldTab1.remove();
+  const oldTab2 = document.getElementById('tabletSideBtn');
+  if (oldTab2) oldTab2.remove();
+
+  const cafeWrap = document.querySelector('.cafe-wrap');
+  if (cafeWrap && !document.getElementById('tabletCornerBtn')) {
+    const tBtn = document.createElement('div');
+    tBtn.id = 'tabletCornerBtn';
+    tBtn.className = 'top-icon';
+    tBtn.style.cssText = 'top:10px;left:10px;background:rgba(15,23,42,0.85);border:2px solid #38bdf8;border-radius:12px;padding:4px 8px;box-shadow:0 2px 0 #0c4a6e';
+    tBtn.innerHTML = '<span style="font-size:18px;line-height:1.1">📱</span><span style="font-size:9px;color:#bae6fd">Планшет</span>';
+    tBtn.onclick = () => { if (typeof openTabletWin === 'function') openTabletWin('album'); };
+    cafeWrap.appendChild(tBtn);
+  }
+
+  const OFFLINE_KEY = 'psygame_last_seen_ts';
+  function checkOfflineMining() {
+    if (typeof st === 'undefined' || typeof getTotalInc !== 'function') return;
+    const prevTs = Number(localStorage.getItem(OFFLINE_KEY) || '0');
+    const now = Date.now();
+    localStorage.setItem(OFFLINE_KEY, String(now));
+
+    if (prevTs > 0 && now - prevTs >= 60000) {
+      const elapsedSec = Math.min(2 * 3600, Math.floor((now - prevTs) / 1000));
+      const mined = Math.floor(getTotalInc() * elapsedSec * 0.15);
+      if (mined > 0) {
+        st.bal += mined;
+        st.totalEarned += mined;
+        window.save();
+        if (typeof updUI === 'function') updUI();
+
+        const mins = Math.floor(elapsedSec / 60);
+        const h = Math.floor(mins / 60), m = mins % 60;
+        const timeStr = h > 0 ? `${h} ч. ${m} мин.` : `${m} мин.`;
+        const f = typeof fmt === 'function' ? fmt : (n => n);
+
+        const pop = document.createElement('div');
+        pop.className = 'win-overlay open';
+        pop.innerHTML = `
+          <div class="win-box" style="background:linear-gradient(180deg,#fffbeb,#fef3c7)">
+            <div class="win-head"><b>💤 Оффлайн-доход Кафе</b><button class="btn-x" onclick="this.closest('.win-overlay').remove()">✖</button></div>
+            <div style="font-size:44px;margin:4px 0">🐱🐾</div>
+            <div style="font-size:12px;color:#78350f;margin-bottom:6px">Пока тебя не было (<b>${timeStr}</b>), котики намайнили:</div>
+            <div style="font-size:22px;font-weight:900;color:#15803d;margin-bottom:10px">+${f(mined)} 🐾</div>
+            <button class="btn-buy" style="width:100%;padding:12px;font-size:14px" onclick="this.closest('.win-overlay').remove()">Забрать лапки! 🐾</button>
+          </div>
+        `;
+        document.body.appendChild(pop);
+      }
+    }
+  }
+  setInterval(() => localStorage.setItem(OFFLINE_KEY, String(Date.now())), 5000);
+  setTimeout(checkOfflineMining, 900);
+  window.trashMode = false;
+  const boardCard = document.querySelector('.board-card');
+  if (boardCard && !document.getElementById('trashBarBtn')) {
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding:0 4px';
+    bar.innerHTML = `
+      <span id="trashHintTxt" style="font-size:10px;font-weight:800;color:#78350f">Соединяй одинаковых котиков</span>
+      <button id="trashBarBtn" onclick="toggleTrashMode()" style="background:#fff;border:2px solid #dc2626;color:#dc2626;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:900;cursor:pointer">🗑️ Убрать кота</button>
+    `;
+    boardCard.insertBefore(bar, boardCard.firstChild);
+  }
+
+  window.toggleTrashMode = function() {
+    window.trashMode = !window.trashMode;
+    const btn = document.getElementById('trashBarBtn');
+    const hint = document.getElementById('trashHintTxt');
+    if (btn) {
+      btn.style.background = window.trashMode ? '#dc2626' : '#fff';
+      btn.style.color = window.trashMode ? '#fff' : '#dc2626';
+      btn.innerText = window.trashMode ? '✖ Отмена' : '🗑️ Убрать кота';
+    }
+    if (hint) {
+      hint.innerText = window.trashMode ? '⚠️ Нажми на котика, чтобы убрать его!' : 'Соединяй одинаковых котиков';
+      hint.style.color = window.trashMode ? '#dc2626' : '#78350f';
+    }
+    if (typeof renderBoard === 'function') renderBoard();
+  };
+
+  const prevRender = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof prevRender === 'function') prevRender();
+    if (!window.trashMode) return;
+    document.querySelectorAll('.bed-slot').forEach((slot, idx) => {
+      const v = st.grid.at(idx);
+      if (v > 0) {
+        slot.style.outline = '2px dashed #dc2626';
+        slot.style.borderRadius = '14px';
+        slot.onpointerdown = e => {
+          e.preventDefault();
+          e.stopPropagation();
+          const refund = Math.floor(25 * Math.pow(1.4, v - 1));
+          st.grid[idx] = 0;
+          st.bal += refund;
+          st.totalEarned += refund;
+          window.trashMode = false;
+          const btn = document.getElementById('trashBarBtn');
+          const hint = document.getElementById('trashHintTxt');
+          if (btn) { btn.style.background = '#fff'; btn.style.color = '#dc2626'; btn.innerText = '🗑️ Убрать кота'; }
+          if (hint) { hint.innerText = 'Соединяй одинаковых котиков'; hint.style.color = '#78350f'; }
+          window.save();
+          if (typeof updUI === 'function') updUI();
+          if (typeof renderBoard === 'function') renderBoard();
+          if (typeof toast === 'function') toast(`🗑️ Котик ${v} ур. убран (+${typeof fmt === 'function' ? fmt(refund) : refund} 🐾)`);
+        };
+      }
+    });
+  };
+
+  const origAirdrop = window.renderAirdropWin;
+  window.renderAirdropWin = function() {
+    if (typeof origAirdrop === 'function') origAirdrop();
+    const box = document.getElementById('airdropBody');
+    if (!box) return;
+    const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    const uid = u?.id || 'Локальный профиль';
+    const uname = u?.username ? '@' + u.username : (u?.first_name || 'Игрок');
+    const f = typeof fmt === 'function' ? fmt : (n => n);
+    const idCard = `
+      <div class="item-card" style="background:#e0f2fe;border-color:#0284c7;flex-direction:column;align-items:stretch">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><b style="color:#0369a1">🪪 Паспорт: ${uname}</b><div style="font-size:11px;color:#0c4a6e">ID: <b>${uid}</b> • Макс. кот: <b>${st.maxLvl} ур.</b> • Всего: <b>${f(st.totalEarned)} 🐾</b></div></div>
+          <button class="btn-buy" style="background:#0284c7;padding:6px 10px" onclick="navigator.clipboard?.writeText('ID:${uid}|Lvl:${st.maxLvl}|Paws:${Math.floor(st.totalEarned)}');if(typeof toast==='function')toast('📋 Данные для Airdrop скопированы!')">📋 ID</button>
+        </div>
+      </div>
+    `;
+    box.innerHTML = idCard + box.innerHTML;
+  };
+})();
+</script>
 </body>
 </html>
