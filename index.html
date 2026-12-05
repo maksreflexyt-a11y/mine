@@ -4486,6 +4486,140 @@ html, body { height: 100% !important; margin: 0 !important; overflow: hidden !im
   if (typeof renderBoard === 'function') renderBoard();
 })();
 </script>
+  <style>
+#clashShopView, #clashDecorView, #crShopDrawer, #crDecorDrawer, #crLeftShopPage, #crRightDecorPage, #crSliderBox, #crViewport { display: none !important; }
+html, body { height: auto !important; min-height: 100vh !important; overflow-y: auto !important; overflow-x: hidden !important; }
+#app { display: flex !important; flex-direction: column !important; width: 100% !important; max-width: 430px !important; min-height: 100vh !important; margin: 0 auto !important; transform: none !important; overflow: visible !important; }
+.cafe-wrap, .board-card { width: 100% !important; max-width: 100% !important; }
+.bed-slot svg { width: 52px !important; height: 52px !important; max-width: 54px !important; max-height: 54px !important; }
+
+@keyframes catShimmer {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 3px rgba(253,224,71,0.45)); }
+  50% { filter: brightness(1.16) drop-shadow(0 0 10px rgba(253,224,71,0.9)); }
+}
+.cat-shiny-glare { animation: catShimmer 2.2s ease-in-out infinite; }
+</style>
+
+<script>
+(function fullRestoreToPreSwipeState() {
+  const app = document.getElementById('app');
+  if (!app) return;
+
+  // 1. Возвращаем Кафе и лежанки на их родное место и удаляем все свайп-контейнеры
+  const dock = app.querySelector('.bottom-dock');
+  const cafe = document.querySelector('.cafe-wrap');
+  const board = document.querySelector('.board-card');
+  if (cafe && dock) app.insertBefore(cafe, dock);
+  if (board && dock) app.insertBefore(board, dock);
+
+  ['clashShopView', 'clashDecorView', 'crShopDrawer', 'crDecorDrawer', 'crLeftShopPage', 'crRightDecorPage', 'crSliderBox', 'crViewport', 'crShopTabView', 'crCenterTabView', 'crDecorTabView'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  });
+
+  // 2. Восстанавливаем оригинальное модальное окно Магазина с вкладками (Stars, Акции, Бусты, Ваучеры)
+  let shopWin = document.getElementById('shopWin');
+  if (!shopWin) {
+    shopWin = document.createElement('div');
+    shopWin.className = 'win-overlay';
+    shopWin.id = 'shopWin';
+    document.body.appendChild(shopWin);
+  }
+  shopWin.className = 'win-overlay';
+  shopWin.style.cssText = '';
+  shopWin.innerHTML =
+    '<div class="win-box">' +
+      '<div class="win-head"><b>🛒 Магазин</b><button class="btn-x" onclick="closeWin(\'shopWin\')">✖</button></div>' +
+      '<div class="tabs-row">' +
+        '<button class="sub-tab act" id="stTab1" onclick="setShopTab(1)">⭐ Рыбки</button>' +
+        '<button class="sub-tab" id="stTab2" onclick="setShopTab(2)">⚡ Бусты</button>' +
+        '<button class="sub-tab" id="stTab3" onclick="setShopTab(3)">🎟️ Ваучер</button>' +
+      '</div>' +
+      '<div id="shopBody"></div>' +
+    '</div>';
+
+  let curShopTab = 1;
+  window.setShopTab = function(t) {
+    curShopTab = t;
+    document.getElementById('stTab1')?.classList.toggle('act', t === 1);
+    document.getElementById('stTab2')?.classList.toggle('act', t === 2);
+    document.getElementById('stTab3')?.classList.toggle('act', t === 3);
+    renderShopWin();
+  };
+
+  window.renderShopWin = function() {
+    const sb = document.getElementById('shopBody');
+    if (!sb) return;
+    const f = typeof fmt === 'function' ? fmt : function(n) { return n; };
+    const inc = typeof getTotalInc === 'function' ? getTotalInc() : 10;
+
+    if (curShopTab === 1) {
+      sb.innerHTML =
+        '<div class="item-card" style="background:#f0f9ff;border-color:#0284c7"><div><b style="color:#0369a1">🐟 Горсть рыбок (+25 🐟)</b><div style="font-size:11px;color:#0c4a6e">Начальный набор рыбок</div></div><button class="btn-buy" style="background:#0284c7" onclick="if(typeof buyStarsPack===\'function\')buyStarsPack(25,15)">15 ⭐</button></div>' +
+        '<div class="item-card" style="background:#f0f9ff;border-color:#0284c7"><div><b style="color:#0369a1">🐟 Мешок рыбок (+70 🐟)</b><div style="font-size:11px;color:#0c4a6e">Популярный выбор</div></div><button class="btn-buy" style="background:#0284c7" onclick="if(typeof buyStarsPack===\'function\')buyStarsPack(70,35)">35 ⭐</button></div>' +
+        '<div class="item-card" style="background:#fefce8;border-color:#eab308"><div><b style="color:#854d0e">🐟 Сундук рыбок (+180 🐟)</b><div style="font-size:11px;color:#713f12">Выгодно! +30 🐟 бонусом</div></div><button class="btn-buy" style="background:#ca8a04" onclick="if(typeof buyStarsPack===\'function\')buyStarsPack(180,75)">75 ⭐</button></div>' +
+        '<div class="item-card" style="background:#faf5ff;border-color:#9333ea"><div><b style="color:#6b21a8">👑 Сокровищница Кафе (+450 🐟)</b><div style="font-size:11px;color:#581c87">Максимальный запас для лиг!</div></div><button class="btn-buy" style="background:#9333ea" onclick="if(typeof buyStarsPack===\'function\')buyStarsPack(450,150)">150 ⭐</button></div>';
+    } else if (curShopTab === 2) {
+      sb.innerHTML =
+        '<div class="item-card"><div><b>⚡ Ускорение x2 (на 10 мин)</b><div style="font-size:11px;color:#475569">Удваивает доход всех котиков</div></div><button class="btn-buy" onclick="if(typeof st!==\'undefined\'&&st.fish>=10){st.fish-=10;st.feedEnd=Math.max(st.feedEnd||0,Date.now())+600000;if(typeof save===\'function\')save();if(typeof updUI===\'function\')updUI();if(typeof toast===\'function\')toast(\'⚡ Ускорение x2 на 10 мин!\');}else if(typeof toast===\'function\')toast(\'❌ Нужно 10 🐟!\')">10 🐟</button></div>' +
+        '<div class="item-card"><div><b>🐾 Мешок золотых лапок</b><div style="font-size:11px;color:#475569">Мгновенный доход за 3 минуты (+' + f(Math.max(300, inc * 180)) + ' 🐾)</div></div><button class="btn-buy" onclick="if(typeof st!==\'undefined\'&&st.fish>=12){st.fish-=12;const p=Math.max(300,inc*180);st.bal+=p;st.totalEarned+=p;if(typeof save===\'function\')save();if(typeof updUI===\'function\')updUI();if(typeof toast===\'function\')toast(\'🐾 Получено +\'+f(p)+\' 🐾!\');}else if(typeof toast===\'function\')toast(\'❌ Нужно 12 🐟!\')">12 🐟</button></div>' +
+        '<div class="item-card" style="background:#faf5ff;border-color:#9333ea"><div><b style="color:#6b21a8">🎁 Таинственный Кейс</b><div style="font-size:11px;color:#581c87">Шанс выиграть до +40 🐟 или +5 мин. 🐾!</div></div><button class="btn-buy" style="background:#9333ea" onclick="if(typeof st!==\'undefined\'&&st.fish>=15){st.fish-=15;if(Math.random()<0.45){st.fish+=30;if(typeof toast===\'function\')toast(\'🎉 Из кейса выпало +30 🐟!\');}else{const p=Math.max(800,inc*300);st.bal+=p;st.totalEarned+=p;if(typeof toast===\'function\')toast(\'🎉 Из кейса выпало +\'+f(p)+\' 🐾!\');}if(typeof save===\'function\')save();if(typeof updUI===\'function\')updUI();}else if(typeof toast===\'function\')toast(\'❌ Нужно 15 🐟!\')">15 🐟</button></div>';
+    } else {
+      sb.innerHTML =
+        '<div class="item-card" style="flex-direction:column;align-items:stretch">' +
+          '<b style="font-size:12px;color:#78350f;margin-bottom:6px">🎟️ Введи промокод или ваучер:</b>' +
+          '<div style="display:flex;gap:6px">' +
+            '<input id="promoCodeInp" type="text" placeholder="Код (например, PSY-...)" style="flex:1;padding:8px 10px;border:2px solid #f59e0b;border-radius:12px;font-weight:800;font-size:12px">' +
+            '<button class="btn-buy" onclick="if(typeof redeemPromoCode===\'function\')redeemPromoCode()">Активировать</button>' +
+          '</div>' +
+        '</div>';
+    }
+  };
+
+  // 3. Возвращаем все 5 кнопок нижней панели в классический режим без свайпов
+  if (dock) {
+    const oldBtns = dock.querySelectorAll('.dock-btn');
+    oldBtns.forEach(function(b) {
+      const clone = b.cloneNode(true);
+      clone.style.filter = 'none';
+      clone.style.transform = 'none';
+      b.parentNode.replaceChild(clone, b);
+    });
+    const btns = dock.querySelectorAll('.dock-btn');
+    if (btns.length >= 5) {
+      btns.item(0).innerHTML = '<div class="dock-ico">🛒</div>Магазин';
+      btns.item(0).onclick = function() { renderShopWin(); if (typeof openWin === 'function') openWin('shopWin'); else shopWin.classList.add('open'); };
+      btns.item(1).innerHTML = '<div class="dock-ico">💰</div>Заработать';
+      btns.item(1).onclick = function() { if (typeof openWin === 'function') openWin('earnWin'); };
+      btns.item(2).innerHTML = '<div class="dock-ico">🐱</div>Создать';
+      btns.item(2).onclick = function() { if (typeof buyCat === 'function') buyCat(); };
+      btns.item(3).innerHTML = '<div class="dock-ico">🏆</div>Лиги';
+      btns.item(3).onclick = function() { if (typeof openWin === 'function') openWin('leaguesWin'); };
+      btns.item(4).innerHTML = '<div class="dock-ico">🍖</div>Кормить';
+      btns.item(4).onclick = function() { if (typeof openWin === 'function') openWin('feedWin'); };
+    }
+  }
+
+  // 4. Аккуратный размер котиков 52px + блики на редких котиках
+  const prevRender = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof prevRender === 'function') prevRender();
+    if (typeof st === 'undefined') return;
+    const slots = document.querySelectorAll('.bed-slot');
+    st.grid.forEach(function(lvl, i) {
+      const slot = slots.item(i);
+      if (!slot || lvl <= 0) return;
+      const svg = slot.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('width', '52');
+        svg.setAttribute('height', '52');
+        if (lvl >= 10) svg.classList.add('cat-shiny-glare');
+      }
+    });
+  };
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
 </body>
 </html>
 
