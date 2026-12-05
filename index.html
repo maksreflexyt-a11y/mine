@@ -1116,5 +1116,20 @@ setInterval(() => {
   }
 })();
 </script>
+  <script>
+(function disableBgTracks() {
+  if (typeof bgmTimer !== 'undefined' && bgmTimer) {
+    clearInterval(bgmTimer);
+    bgmTimer = null;
+  }
+  window.startMusicLoop = function() {
+    if (typeof hasCustomMp3 !== 'undefined' && hasCustomMp3 && typeof bgmOn !== 'undefined' && bgmOn) {
+      customAudio.play().catch(() => {});
+    }
+  };
+  const trackBtn = document.getElementById('trackNameLbl')?.closest('.top-icon');
+  if (trackBtn) trackBtn.style.display = 'none';
+})();
+</script>
 </body>
 </html>
