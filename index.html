@@ -4407,6 +4407,85 @@ html, body { height: 100% !important; margin: 0 !important; overflow: hidden !im
   setClashScreen(1);
 })();
 </script>
+  <style>
+#clashShopView, #clashDecorView, #crShopDrawer, #crDecorDrawer, #crLeftShopPage, #crRightDecorPage { display: none !important; }
+#app { display: flex !important; flex-direction: column !important; max-width: 430px !important; margin: 0 auto !important; transform: none !important; }
+.bed-slot svg { width: 52px !important; height: 52px !important; max-width: 54px !important; max-height: 54px !important; }
+
+@keyframes catShimmer {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 3px rgba(253,224,71,0.5)); }
+  50% { filter: brightness(1.18) drop-shadow(0 0 11px rgba(253,224,71,0.95)); }
+}
+.cat-shiny-glare {
+  animation: catShimmer 2.2s ease-in-out infinite;
+}
+</style>
+
+<script>
+(function restoreCleanBoardGlareAndWorkingShop() {
+  ['clashShopView', 'clashDecorView', 'crShopDrawer', 'crDecorDrawer', 'crLeftShopPage', 'crRightDecorPage', 'crSliderBox', 'crViewport'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  });
+
+  let shopModal = document.getElementById('shopWin');
+  if (!shopModal) {
+    shopModal = document.createElement('div');
+    shopModal.className = 'win-overlay';
+    shopModal.id = 'shopWin';
+    shopModal.innerHTML =
+      '<div class="win-box">' +
+        '<div class="win-head"><b>🛒 Магазин Кафе</b><button class="btn-x" onclick="closeWin(\'shopWin\')">✖</button></div>' +
+        '<div id="shopBody"></div>' +
+      '</div>';
+    document.body.appendChild(shopModal);
+  }
+
+  const dock = document.querySelector('.bottom-dock');
+  if (dock) {
+    const btns = dock.querySelectorAll('.dock-btn');
+    if (btns.length >= 5) {
+      btns.item(0).innerHTML = '<div class="dock-ico">🛒</div>Магазин';
+      btns.item(0).onclick = function() { if (typeof renderShopWin === 'function') renderShopWin(); if (typeof openWin === 'function') openWin('shopWin'); else shopModal.classList.add('open'); };
+      btns.item(1).innerHTML = '<div class="dock-ico">💰</div>Заработать';
+      btns.item(1).onclick = function() { if (typeof openWin === 'function') openWin('earnWin'); };
+      btns.item(2).innerHTML = '<div class="dock-ico">🐱</div>Создать';
+      btns.item(2).onclick = function() { if (typeof buyCat === 'function') buyCat(); };
+      btns.item(3).innerHTML = '<div class="dock-ico">🏆</div>Лиги';
+      btns.item(3).onclick = function() { if (typeof openWin === 'function') openWin('leaguesWin'); };
+      btns.item(4).innerHTML = '<div class="dock-ico">🍖</div>Кормить';
+      btns.item(4).onclick = function() { if (typeof openWin === 'function') openWin('feedWin'); };
+      btns.forEach(function(b) { b.style.filter = 'none'; b.style.transform = 'none'; });
+    }
+  }
+  const baseRender = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof baseRender === 'function') baseRender();
+    if (typeof st === 'undefined') return;
+    const slots = document.querySelectorAll('.bed-slot');
+    st.grid.forEach(function(lvl, i) {
+      const slot = slots.item(i);
+      if (!slot || lvl <= 0) return;
+      const svg = slot.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('width', '52');
+        svg.setAttribute('height', '52');
+        if (lvl >= 10) svg.classList.add('cat-shiny-glare');
+      }
+      const oval = slot.querySelector('.bed-oval');
+      if (oval && lvl >= 10) {
+        if (lvl >= 500) oval.style.boxShadow = '0 0 14px #ec4899';
+        else if (lvl >= 100) oval.style.boxShadow = '0 0 12px #eab308';
+        else if (lvl >= 50) oval.style.boxShadow = '0 0 10px #a855f7';
+        else if (lvl >= 25) oval.style.boxShadow = '0 0 8px #3b82f6';
+        else oval.style.boxShadow = '0 0 7px #22c55e';
+      }
+    });
+  };
+
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
 </body>
 </html>
 
