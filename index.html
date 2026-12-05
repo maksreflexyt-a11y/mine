@@ -1774,9 +1774,11 @@ setInterval(() => {
   };
 })();
 </script>
- <script>
-(function fixParachutesFinal() {
+<script>
+(function buildCafeTabletSystem() {
+  // 1. Полностью убираем Санту и его бонусы
   window.drawFlyingSanta = function() {};
+  window.triggerSleighFlyby = function() {};
   const oldSantaIcon = document.getElementById('santaMiniTimer')?.closest('.top-icon');
   if (oldSantaIcon) oldSantaIcon.remove();
   const ss = document.getElementById('startScreen');
@@ -1788,54 +1790,137 @@ setInterval(() => {
     });
   }
 
+  // 2. Убираем Ёлочку, Альбом и Посылки из сцены Кафе и ставим кнопку «📱 Планшет»
   const cafeWrap = document.querySelector('.cafe-wrap');
-  if (cafeWrap && !document.getElementById('paraInfoIcon')) {
-    const pIcon = document.createElement('div');
-    pIcon.id = 'paraInfoIcon';
-    pIcon.className = 'top-icon';
-    pIcon.style.cssText = 'top:50px;left:144px';
-    pIcon.innerHTML = '<span style="font-size:22px">🪂</span><span>Посылки</span>';
-    pIcon.onclick = () => document.getElementById('paraInfoWin')?.classList.add('open');
-    cafeWrap.appendChild(pIcon);
+  if (cafeWrap) {
+    cafeWrap.querySelectorAll('.top-icon').forEach(el => {
+      const txt = el.innerText || '';
+      if (txt.includes('Ёлочка') || txt.includes('Альбом') || txt.includes('Посылки')) {
+        el.style.display = 'none';
+      }
+    });
+
+    if (!document.getElementById('tabletNavBtn')) {
+      const tabBtn = document.createElement('div');
+      tabBtn.id = 'tabletNavBtn';
+      tabBtn.className = 'top-icon';
+      tabBtn.style.cssText = 'top:48px;left:38px;background:rgba(15,23,42,0.82);border:2.5px solid #38bdf8;border-radius:14px;padding:5px 10px;box-shadow:0 3px 0 #0c4a6e';
+      tabBtn.innerHTML = '<span style="font-size:22px">📱</span><span style="color:#bae6fd">Планшет</span>';
+      tabBtn.onclick = () => openTabletWin('album');
+      cafeWrap.appendChild(tabBtn);
+    }
   }
 
-  if (!document.getElementById('paraInfoWin')) {
+  // 3. Генератор уникальных имён для всех 750 уровней котиков
+  const BASE_NAMES = 'Барсик,Снежок,Персик,Рыжик,Мурзик,Зефир,Кекс,Лучик,Пончик,Тишка,Пушок,Симба,Оскар,Марсель,Барон,Граф,Принц,Король,Султан,Феникс,Дракон,Титан,Орион,Космос,Аполлон'.split(',');
+  const RANK_TITLES = 'Малыш,Домашний,Пушистый,Снежный,Зимний,Праздничный,Серебряный,Золотой,Платиновый,Изумрудный,Рубиновый,Сапфировый,Аметистовый,Звёздный,Лунный,Солнечный,Королевский,Императорский,Элитный,Мифический,Небесный,Космический,Легендарный,Божественный,Абсолютный,Вечный,Бессмертный,Великий,Вселенский,Хранитель'.split(',');
+
+  window.getCatName = function(lvl) {
+    const base = BASE_NAMES.at((lvl - 1) % BASE_NAMES.length);
+    const tierIdx = Math.min(RANK_TITLES.length - 1, Math.floor((lvl - 1) / BASE_NAMES.length));
+    return `${RANK_TITLES.at(tierIdx)} ${base}`;
+  };
+  // 4. Создаём окно Планшета (Альбом 1-750, Ёлочка, Посылки)
+  if (!document.getElementById('tabletWin')) {
     const modal = document.createElement('div');
     modal.className = 'win-overlay';
-    modal.id = 'paraInfoWin';
+    modal.id = 'tabletWin';
     modal.innerHTML = `
-      <div class="win-box" style="background:linear-gradient(180deg,#fffbeb,#fef3c7)">
-        <div class="win-head">
-          <b>🪂 Воздушные посылки Кафе</b>
-          <button class="btn-x" onclick="closeWin('paraInfoWin')">✖</button>
+      <div class="win-box" style="background:linear-gradient(180deg,#f0f9ff,#e0f2fe);border:3.5px solid #0284c7;box-shadow:0 8px 0 #0c4a6e">
+        <div class="win-head" style="border-bottom-color:#0284c7">
+          <b style="color:#0c4a6e">📱 Планшет Кафе • 750 Уровней</b>
+          <button class="btn-x" onclick="closeWin('tabletWin')">✖</button>
         </div>
-        <div style="font-size:11px;color:#78350f;margin-bottom:8px">
-          Каждые <b>35 секунд</b> на свободную лежанку с неба спускается парашют с бонусом!
+        <div class="tabs-row">
+          <button class="sub-tab act" id="tabPadAlbum" onclick="switchTabletTab('album')">📖 Альбом</button>
+          <button class="sub-tab" id="tabPadTree" onclick="switchTabletTab('tree')">🎄 Ёлочка</button>
+          <button class="sub-tab" id="tabPadPara" onclick="switchTabletTab('para')">🪂 Посылки</button>
         </div>
-        <div class="item-card" style="border-color:#94a3b8">
-          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:24px">🍖</span><div><b>Обычный • Посылка с мясом</b><div style="font-size:11px;color:#475569">Приносит нового котика на лежанку</div></div></div>
-          <span style="font-size:11px;font-weight:900;color:#64748b">45%</span>
-        </div>
-        <div class="item-card" style="border-color:#22c55e;background:#f0fdf4">
-          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:24px">🎁</span><div><b style="color:#15803d">Необычный • Подарочная коробка</b><div style="font-size:11px;color:#166534">+15 сек. твоего дохода в лапках 🐾</div></div></div>
-          <span style="font-size:11px;font-weight:900;color:#16a34a">30%</span>
-        </div>
-        <div class="item-card" style="border-color:#0284c7;background:#f0f9ff">
-          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:24px">🐟</span><div><b style="color:#0369a1">Редкий • Рыбный контейнер</b><div style="font-size:11px;color:#075985">Даёт сразу +2 серебряные рыбки 🐟</div></div></div>
-          <span style="font-size:11px;font-weight:900;color:#0284c7">15%</span>
-        </div>
-        <div class="item-card" style="border-color:#9333ea;background:#faf5ff">
-          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:24px">⚡</span><div><b style="color:#7e22ce">Сверхредкий • Энерго-капсула</b><div style="font-size:11px;color:#6b21a8">Ускорение котиков x2 на 2 мин + 25 сек. 🐾</div></div></div>
-          <span style="font-size:11px;font-weight:900;color:#9333ea">7%</span>
-        </div>
-        <div class="item-card" style="border-color:#f59e0b;background:linear-gradient(90deg,#fef3c7,#fde68a)">
-          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:24px">👑</span><div><b style="color:#b45309">Мифический • Королевский груз</b><div style="font-size:11px;color:#78350f">Котик +1 ур. выше, +5 🐟 и +1 мин. 🐾!</div></div></div>
-          <span style="font-size:11px;font-weight:900;color:#d97706">3%</span>
-        </div>
+        <div id="tabletBody"></div>
       </div>
     `;
     document.body.appendChild(modal);
   }
+
+  let albumPage = 0;
+  window.openTabletWin = function(tab = 'album') {
+    document.getElementById('tabletWin').classList.add('open');
+    if (tab === 'album' && typeof st !== 'undefined') {
+      albumPage = Math.floor((st.maxLvl - 1) / 30);
+    }
+    switchTabletTab(tab);
+  };
+
+  window.switchTabletTab = function(tab) {
+    document.getElementById('tabPadAlbum')?.classList.toggle('act', tab === 'album');
+    document.getElementById('tabPadTree')?.classList.toggle('act', tab === 'tree');
+    document.getElementById('tabPadPara')?.classList.toggle('act', tab === 'para');
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+
+    if (tab === 'album') {
+      const start = albumPage * 30 + 1;
+      const end = Math.min(750, start + 29);
+      let cards = '';
+      for (let l = start; l <= end; l++) {
+        const unlocked = typeof st !== 'undefined' && st.maxLvl >= l;
+        const cName = getCatName(l);
+        cards += `<div style="position:relative;background:${unlocked ? '#fff' : '#f1f5f9'};border:2px solid ${unlocked ? '#0284c7' : '#cbd5e1'};border-radius:14px;padding:6px 4px;text-align:center">
+          ${unlocked ? '' : '<div style="position:absolute;top:4px;left:5px;font-size:13px">🔒</div>'}
+          <div style="font-size:9px;font-weight:900;color:#0c4a6e">Ур. ${l} ${l >= 10 && l % 5 === 0 ? '👑' : ''}</div>
+          <div style="${unlocked ? '' : 'filter:brightness(0) opacity(0.22)'};margin:2px 0">${typeof getCatSvg === 'function' ? getCatSvg(l, 44) : ''}</div>
+          <div style="font-size:9px;font-weight:900;color:${unlocked ? '#0369a1' : '#64748b'};line-height:1.15;min-height:22px">${unlocked ? cName : '???'}</div>
+        </div>`;
+      }
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;background:#fff;padding:6px 10px;border-radius:12px;border:2px solid #38bdf8">
+          <button class="btn-buy" style="padding:4px 10px" ${albumPage <= 0 ? 'disabled' : ''} onclick="albumPage--;switchTabletTab('album')">◀</button>
+          <b style="font-size:12px;color:#0c4a6e">Породы ${start}–${end} из 750</b>
+          <button class="btn-buy" style="padding:4px 10px" ${albumPage >= 24 ? 'disabled' : ''} onclick="albumPage++;switchTabletTab('album')">▶</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${cards}</div>
+      `;
+    } else if (tab === 'tree') {
+      const tLvl = typeof st !== 'undefined' ? st.treeLvl : 1;
+      const bonus = (tLvl - 1) * 3;
+      body.innerHTML = `
+        <div class="item-card" style="flex-direction:column;text-align:center;border-color:#16a34a;background:#f0fdf4">
+          <div style="font-size:48px;margin:4px 0">🎄</div>
+          <b style="font-size:15px;color:#15803d">Новогодняя Ёлочка • Ур. ${tLvl}/10</b>
+          <div style="font-size:12px;color:#166534;margin:4px 0 8px">Текущий бонус ко всем котикам: <b>+${bonus}% к доходу 🐾</b></div>
+          <button class="btn-buy" style="width:100%;padding:11px;background:#16a34a;border-color:#14532d" onclick="closeWin('tabletWin');if(typeof openTreeGame==='function')openTreeGame()">✨ Нарядить Ёлочку и забрать 🎁</button>
+        </div>
+      `;
+    } else {
+      body.innerHTML = `
+        <div style="font-size:11px;color:#0c4a6e;font-weight:800;margin-bottom:8px">
+          Каждые <b>15 минут</b> с неба на свободную лежанку спускается воздушная посылка!
+        </div>
+        <div class="item-card" style="border-color:#94a3b8">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:22px">🍖</span><div><b>Обычный • Посылка с мясом</b><div style="font-size:11px;color:#475569">Новый котик текущего уровня</div></div></div>
+          <span style="font-size:11px;font-weight:900;color:#64748b">45%</span>
+        </div>
+        <div class="item-card" style="border-color:#22c55e;background:#f0fdf4">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:22px">🎁</span><div><b style="color:#15803d">Необычный • Коробка лапок</b><div style="font-size:11px;color:#166534">+8 сек. твоего дохода 🐾</div></div></div>
+          <span style="font-size:11px;font-weight:900;color:#16a34a">30%</span>
+        </div>
+        <div class="item-card" style="border-color:#0284c7;background:#f0f9ff">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:22px">🐟</span><div><b style="color:#0369a1">Редкий • Рыбный ящик</b><div style="font-size:11px;color:#075985">+1 серебряная рыбка 🐟</div></div></div>
+          <span style="font-size:11px;font-weight:900;color:#0284c7">15%</span>
+        </div>
+        <div class="item-card" style="border-color:#9333ea;background:#faf5ff">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:22px">⚡</span><div><b style="color:#7e22ce">Сверхредкий • Энерго-капсула</b><div style="font-size:11px;color:#6b21a8">Ускорение x2 на 1 мин + 12 сек. 🐾</div></div></div>
+          <span style="font-size:11px;font-weight:900;color:#9333ea">7%</span>
+        </div>
+        <div class="item-card" style="border-color:#f59e0b;background:linear-gradient(90deg,#fef3c7,#fde68a)">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:22px">👑</span><div><b style="color:#b45309">Мифический • Королевский груз</b><div style="font-size:11px;color:#78350f">Котик +1 ур., +3 🐟 и +30 сек. 🐾</div></div></div>
+          <span style="font-size:11px;font-weight:900;color:#d97706">3%</span>
+        </div>
+      `;
+    }
+  };
+
+  // 5. Звуки, плавный полёт и сбалансированные призы парашютов (раз в 15 минут)
   function playParaOpenSound(lvlCount) {
     if (typeof sfxEnabled !== 'undefined' && !sfxEnabled) return;
     if (typeof bgmOn !== 'undefined' && !bgmOn) return;
@@ -1904,6 +1989,7 @@ setInterval(() => {
       }
     }, 2150);
   }
+
   const origRenderBoard = window.renderBoard;
   window.renderBoard = function() {
     if (typeof origRenderBoard === 'function') origRenderBoard();
@@ -1930,34 +2016,34 @@ setInterval(() => {
       playParaOpenSound(3);
       const lvl = typeof getGenLvl === 'function' ? getGenLvl() : 1;
       st.grid[i] = lvl;
-      if (typeof toast === 'function') toast(`🪂🍖 Обычный груз: котик ${lvl} ур.!`);
+      if (typeof toast === 'function') toast(`🪂🍖 Обычный груз: ${getCatName(lvl)} (${lvl} ур.)!`);
     } else if (code === -2) {
       playParaOpenSound(3);
       st.grid[i] = 0;
-      const paws = Math.max(150, inc * 15);
+      const paws = Math.max(80, inc * 8);
       st.bal += paws; st.totalEarned += paws;
       if (typeof toast === 'function') toast(`🪂🎁 Необычный груз: +${f(paws)} 🐾!`);
     } else if (code === -3) {
       playParaOpenSound(4);
       st.grid[i] = 0;
-      st.fish += 2;
-      if (typeof toast === 'function') toast('🪂🐟 Редкий груз: +2 серебряные рыбки!');
+      st.fish += 1;
+      if (typeof toast === 'function') toast('🪂🐟 Редкий груз: +1 серебряная рыбка!');
     } else if (code === -4) {
       playParaOpenSound(5);
       st.grid[i] = 0;
-      const paws = Math.max(300, inc * 25);
+      const paws = Math.max(150, inc * 12);
       st.bal += paws; st.totalEarned += paws;
-      st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 120000;
-      if (typeof toast === 'function') toast(`🪂⚡ Сверхредкий груз: x2 скорость на 2 мин + ${f(paws)} 🐾!`);
+      st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 60000;
+      if (typeof toast === 'function') toast(`🪂⚡ Сверхредкий груз: x2 на 1 мин + ${f(paws)} 🐾!`);
     } else if (code === -5) {
       playParaOpenSound(6);
       const topLvl = Math.min(750, (typeof getGenLvl === 'function' ? getGenLvl() : 1) + 1);
       st.grid[i] = topLvl;
       if (topLvl > st.maxLvl) st.maxLvl = topLvl;
-      const paws = Math.max(800, inc * 60);
+      const paws = Math.max(400, inc * 30);
       st.bal += paws; st.totalEarned += paws;
-      st.fish += 5;
-      if (typeof toast === 'function') toast(`🪂👑 МИФИЧЕСКИЙ ГРУЗ: котик ${topLvl} ур., +5 🐟 и +${f(paws)} 🐾!`);
+      st.fish += 3;
+      if (typeof toast === 'function') toast(`🪂👑 МИФИЧЕСКИЙ: ${getCatName(topLvl)} (${topLvl} ур.), +3 🐟 и +${f(paws)} 🐾!`);
     }
 
     if (typeof save === 'function') save();
@@ -1965,19 +2051,21 @@ setInterval(() => {
     if (typeof updUI === 'function') updUI();
   };
 
+  window._lastPara15m = Date.now();
   setInterval(() => {
     if (document.getElementById('startScreen')?.style.display !== 'none') return;
     if (typeof st === 'undefined') return;
+    if (Date.now() - window._lastPara15m < 895000) return;
     const free = st.grid.findIndex(x => x === 0);
     if (free === -1) return;
+    window._lastPara15m = Date.now();
     const r = Math.random();
     const cargoCode = r < 0.45 ? -1 : (r < 0.75 ? -2 : (r < 0.90 ? -3 : (r < 0.97 ? -4 : -5)));
     dropAnimatedParachute(free, cargoCode);
-  }, 35000);
+  }, 15000);
 
   if (typeof renderBoard === 'function') renderBoard();
 })();
 </script>
 </body>
 </html>
-
