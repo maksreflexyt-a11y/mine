@@ -1019,5 +1019,102 @@ setInterval(() => {
   updUI();
 })();
 </script>
+  <script>
+(function upgradeAllSounds() {
+  const canSound = () => (typeof bgmOn === 'undefined' ? true : bgmOn);
+  const getCtx = () => {
+    if (!window.aCtx) window.aCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (window.aCtx.state === 'suspended') window.aCtx.resume();
+    return window.aCtx;
+  };
+
+  function tone(freq, type, dur, vol, delay = 0, slideTo = null) {
+    if (!canSound()) return;
+    try {
+      const ctx = getCtx(), t = ctx.currentTime + delay;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+
+  // Звук нового уровня (мягкий волшебный аккорд)
+  window.playCatMeow = function(pitch = 1) {
+    const k = pitch > 1 ? 1.08 : 1;
+    [440, 554.37, 659.25, 880].forEach((f, i) => tone(f * k, 'triangle', 0.4, 0.08, i * 0.055));
+  };
+
+  // Звон награды (для Заданий, Дня 1-7, Достижений, Магазина и приза Спина)
+  function playRewardSound() {
+    tone(987.77, 'sine', 0.14, 0.08, 0);
+    tone(1318.51, 'sine', 0.28, 0.09, 0.08);
+  }
+
+  // Звук всплеска воды в Рыбалке
+  function playSplashSound() {
+    tone(320, 'sine', 0.18, 0.08, 0, 120);
+    tone(540, 'triangle', 0.12, 0.05, 0.09, 820);
+  }
+
+  // Клики по зданиям, иконкам и кнопкам
+  document.addEventListener('pointerdown', e => {
+    const btn = e.target.closest('.top-icon,.club-sign,.side-badge,.dock-btn,.gen-circle,.lg-pill,.cur-bar,.btn-buy,.sub-tab,.arrow-btn');
+    if (!btn) return;
+    if (btn.classList.contains('btn-buy') && !btn.disabled) playRewardSound();
+    else if (btn.classList.contains('gen-circle')) tone(420, 'sine', 0.08, 0.06, 0, 620);
+    else if (btn.classList.contains('club-sign') || btn.classList.contains('top-icon')) tone(580, 'sine', 0.08, 0.06, 0, 840);
+    else tone(500, 'sine', 0.07, 0.05, 0, 720);
+  });
+
+  // Трещотка барабана + фанфары приза в Спине
+  const origSpin = window.runWheelSpin;
+  if (typeof origSpin === 'function') {
+    window.runWheelSpin = function() {
+      const wasSpinning = typeof spinning !== 'undefined' && spinning;
+      origSpin.apply(this, arguments);
+      if (!wasSpinning && typeof spinning !== 'undefined' && spinning) {
+        let step = 0;
+        const tick = () => {
+          if (!spinning || step > 28) return;
+          tone(760 - step * 8, 'triangle', 0.045, 0.06, 0, 380);
+          step++;
+          setTimeout(tick, 45 + step * 6);
+        };
+        tick();
+        setTimeout(() => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 'sine', 0.35, 0.08, i * 0.06));
+        }, 2660);
+      }
+    };
+  }
+
+  // Звуки в Рыбалке (заброс и улов)
+  const origFish = window.handleFishingAction;
+  if (typeof origFish === 'function') {
+    window.handleFishingAction = function() {
+      const wasActive = typeof fishActive !== 'undefined' && fishActive;
+      origFish.apply(this, arguments);
+      if (!wasActive && typeof fishActive !== 'undefined' && fishActive) playSplashSound();
+      else if (wasActive) playRewardSound();
+    };
+  }
+
+  // Звон в Новогодней Ёлочке
+  const origTreeUp = window.upgradeTree;
+  if (typeof origTreeUp === 'function') {
+    window.upgradeTree = function() {
+      const prev = st.treeLvl;
+      origTreeUp.apply(this, arguments);
+      if (st.treeLvl > prev) window.playCatMeow(1.2);
+    };
+  }
+})();
+</script>
 </body>
 </html>
