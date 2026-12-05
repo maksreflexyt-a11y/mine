@@ -1774,8 +1774,8 @@ setInterval(() => {
   };
 })();
 </script>
-  <script>
-(function upgradeParachutesRarityAndWindow() {
+ <script>
+(function fixParachutesFinal() {
   window.drawFlyingSanta = function() {};
   const oldSantaIcon = document.getElementById('santaMiniTimer')?.closest('.top-icon');
   if (oldSantaIcon) oldSantaIcon.remove();
@@ -1836,56 +1836,39 @@ setInterval(() => {
     `;
     document.body.appendChild(modal);
   }
-  function playParaOpenSound(rarity) {
+  function playParaOpenSound(lvlCount) {
     if (typeof sfxEnabled !== 'undefined' && !sfxEnabled) return;
     if (typeof bgmOn !== 'undefined' && !bgmOn) return;
     try {
       if (!window.aCtx) window.aCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (window.aCtx.state === 'suspended') window.aCtx.resume();
       const ctx = window.aCtx, now = ctx.currentTime;
-
-      const o1 = ctx.createOscillator(), g1 = ctx.createGain();
-      o1.type = 'sine';
-      o1.frequency.setValueAtTime(280, now);
-      o1.frequency.exponentialRampToValueAtTime(540, now + 0.09);
-      g1.gain.setValueAtTime(0.08, now);
-      g1.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-      o1.connect(g1); g1.connect(ctx.destination);
-      o1.start(now); o1.stop(now + 0.12);
-
-      const chordMap = {
-        meat:,
-        box:,
-        fish:,
-        ultra:,
-        mythic: [523, 659, 784, 1046, 1318, 1568]
-      };
-      const notes = chordMap[rarity] || chordMap.meat;
-      notes.forEach((f, idx) => {
-        const t = now + 0.06 + idx * 0.05;
+      const baseNotes = '523,659,784,1046,1318,1568'.split(',').map(Number);
+      for (let i = 0; i < lvlCount; i++) {
+        const t = now + i * 0.055;
         const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = rarity === 'mythic' ? 'sine' : 'triangle';
-        o.frequency.setValueAtTime(f, t);
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(baseNotes.at(i % baseNotes.length), t);
         g.gain.setValueAtTime(0.001, t);
         g.gain.linearRampToValueAtTime(0.085, t + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.34);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.32);
         o.connect(g); g.connect(ctx.destination);
-        o.start(t); o.stop(t + 0.36);
-      });
+        o.start(t); o.stop(t + 0.34);
+      }
     } catch (e) {}
   }
 
-  const CARGO_META = {
-    '-1': { badge: '🍖', bg: '#64748b', glow: '' },
-    '-2': { badge: '🎁', bg: '#16a34a', glow: '' },
-    '-3': { badge: '🐟', bg: '#0284c7', glow: 'drop-shadow(0 0 6px #38bdf8)' },
-    '-4': { badge: '⚡', bg: '#9333ea', glow: 'drop-shadow(0 0 8px #c084fc)' },
-    '-5': { badge: '👑', bg: '#f59e0b', glow: 'drop-shadow(0 0 11px #fde047)' }
-  };
+  function getCargoStyle(code) {
+    if (code === -2) return { badge: '🎁', bg: '#16a34a', glow: '' };
+    if (code === -3) return { badge: '🐟', bg: '#0284c7', glow: 'drop-shadow(0 0 6px #38bdf8)' };
+    if (code === -4) return { badge: '⚡', bg: '#9333ea', glow: 'drop-shadow(0 0 8px #c084fc)' };
+    if (code === -5) return { badge: '👑', bg: '#f59e0b', glow: 'drop-shadow(0 0 11px #fde047)' };
+    return { badge: '🍖', bg: '#64748b', glow: '' };
+  }
 
   function dropAnimatedParachute(slotIdx, cargoCode) {
     const slots = document.querySelectorAll('.bed-slot');
-    const targetSlot = slots[slotIdx];
+    const targetSlot = slots.item(slotIdx);
     const cafe = document.querySelector('.cafe-wrap');
     if (!targetSlot || !cafe) {
       st.grid[slotIdx] = cargoCode;
@@ -1900,7 +1883,7 @@ setInterval(() => {
     const endX = slotRect.left + slotRect.width / 2 - 20;
     const endY = slotRect.top + slotRect.height / 2 - 22;
 
-    const meta = CARGO_META[String(cargoCode)] || CARGO_META['-1'];
+    const meta = getCargoStyle(cargoCode);
     const flyer = document.createElement('div');
     flyer.style.cssText = `position:fixed;left:${startX}px;top:${startY}px;z-index:2500;pointer-events:none;text-align:center;filter:${meta.glow};transition:transform 2.1s cubic-bezier(0.22,0.85,0.36,1)`;
     flyer.innerHTML = `<div style="font-size:32px;line-height:1">🪂</div><div style="font-size:16px;margin-top:-8px">${meta.badge}</div>`;
@@ -1914,7 +1897,7 @@ setInterval(() => {
 
     setTimeout(() => {
       flyer.remove();
-      if (st.grid[slotIdx] === 0) {
+      if (st.grid.at(slotIdx) === 0) {
         st.grid[slotIdx] = cargoCode;
         if (typeof save === 'function') save();
         if (typeof renderBoard === 'function') renderBoard();
@@ -1926,9 +1909,9 @@ setInterval(() => {
     if (typeof origRenderBoard === 'function') origRenderBoard();
     const slots = document.querySelectorAll('.bed-slot');
     st.grid.forEach((v, i) => {
-      if (v <= -1 && slots[i]) {
-        const meta = CARGO_META[String(v)] || CARGO_META['-1'];
-        slots[i].innerHTML = `
+      if (v <= -1 && slots.item(i)) {
+        const meta = getCargoStyle(v);
+        slots.item(i).innerHTML = `
           <div class="bed-oval"></div>
           <div class="star-lvl" style="background:${meta.bg};color:#fff">${meta.badge}</div>
           <div class="para-drop" style="filter:${meta.glow}" onclick="openParachute(${i})">🪂</div>
@@ -1938,36 +1921,36 @@ setInterval(() => {
   };
 
   window.openParachute = function(i) {
-    const code = st.grid[i];
+    const code = st.grid.at(i);
     if (code > -1) return;
     const inc = typeof getTotalInc === 'function' ? getTotalInc() : 10;
     const f = typeof fmt === 'function' ? fmt : (n => n);
 
     if (code === -1) {
-      playParaOpenSound('meat');
+      playParaOpenSound(3);
       const lvl = typeof getGenLvl === 'function' ? getGenLvl() : 1;
       st.grid[i] = lvl;
       if (typeof toast === 'function') toast(`🪂🍖 Обычный груз: котик ${lvl} ур.!`);
     } else if (code === -2) {
-      playParaOpenSound('box');
+      playParaOpenSound(3);
       st.grid[i] = 0;
       const paws = Math.max(150, inc * 15);
       st.bal += paws; st.totalEarned += paws;
       if (typeof toast === 'function') toast(`🪂🎁 Необычный груз: +${f(paws)} 🐾!`);
     } else if (code === -3) {
-      playParaOpenSound('fish');
+      playParaOpenSound(4);
       st.grid[i] = 0;
       st.fish += 2;
       if (typeof toast === 'function') toast('🪂🐟 Редкий груз: +2 серебряные рыбки!');
     } else if (code === -4) {
-      playParaOpenSound('ultra');
+      playParaOpenSound(5);
       st.grid[i] = 0;
       const paws = Math.max(300, inc * 25);
       st.bal += paws; st.totalEarned += paws;
       st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 120000;
       if (typeof toast === 'function') toast(`🪂⚡ Сверхредкий груз: x2 скорость на 2 мин + ${f(paws)} 🐾!`);
     } else if (code === -5) {
-      playParaOpenSound('mythic');
+      playParaOpenSound(6);
       const topLvl = Math.min(750, (typeof getGenLvl === 'function' ? getGenLvl() : 1) + 1);
       st.grid[i] = topLvl;
       if (topLvl > st.maxLvl) st.maxLvl = topLvl;
