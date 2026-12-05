@@ -2226,5 +2226,54 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function expandLeaguesTo30Safe() {
+  if (typeof LEAGUES === 'undefined' || !Array.isArray(LEAGUES)) return;
+
+  const EXTRA_LG = 'Небесная I|1.5e12|#0ea5e9,#0369a1|#7dd3fc|6|Airdrop x30;Небесная II|5e12|#38bdf8,#1e3a8a|#bae6fd|6|Airdrop x38;Звёздная I|1.8e13|#6366f1,#312e81|#a5b4fc|6|Airdrop x48;Звёздная II|6e13|#8b5cf6,#4c1d95|#ddd6fe|6|Airdrop x60;Галактическая|2e14|#a855f7,#581c87|#f3e8ff|7|Airdrop x75;Космическая|8e14|#ec4899,#831843|#fbcfe8|7|Airdrop x95;Императорская|3e15|#f43f5e,#881337|#fda4af|7|Airdrop x120;Абсолютная|1.2e16|#f97316,#7c2d12|#fed7aa|7|Airdrop x150;Властитель Кафе|5e16|#eab308,#713f12|#fef08a|7|Airdrop x200;Легенда Кафе|2.5e17|#fbbf24,#451a03|#fde047|7|Мега-Джекпот + Stars x500';
+
+  if (LEAGUES.length <= 20) {
+    EXTRA_LG.split(';').forEach(r => {
+      const p = r.split('|');
+      LEAGUES.push({
+        name: p.at(0),
+        min: Number(p.at(1)),
+        bg: p.at(2),
+        cupCol: p.at(3),
+        tier: +p.at(4),
+        drop: p.at(5)
+      });
+    });
+  }
+
+  const origTrophy = window.getTrophySvg;
+  window.getTrophySvg = function(col, sz = 92, tier = 3) {
+    if (tier < 6 && typeof origTrophy === 'function') {
+      return origTrophy(col, sz, tier);
+    }
+    const doubleWings = '<path d="M16,24 Q1,10 8,32 Q14,35 20,31 Z M64,24 Q79,10 72,32 Q66,35 60,31 Z M15,38 Q2,32 9,48 Q15,49 22,44 Z M65,38 Q78,32 71,48 Q65,49 58,44 Z" fill="#fef08a" stroke="#451a03" stroke-width="1.4"/>';
+    const royalCrown = '<polygon points="24,13 29,3 35,10 40,2 45,10 51,3 56,13" fill="#fde047" stroke="#451a03" stroke-width="1.6"/>';
+    const topStar = tier >= 7 ? '<circle cx="40" cy="4" r="3.5" fill="#38bdf8" stroke="#fff" stroke-width="1"/>' : '';
+    const gems = '<circle cx="31" cy="72" r="3" fill="#f43f5e"/><circle cx="40" cy="72" r="3.8" fill="#38bdf8" stroke="#fff" stroke-width="1"/><circle cx="49" cy="72" r="3" fill="#4ade80"/>';
+
+    return `<svg viewBox="0 0 80 86" width="${sz}" height="${sz}" style="filter:drop-shadow(0 0 16px rgba(253,224,71,0.95))">
+      ${doubleWings}${royalCrown}${topStar}
+      <path d="M22,22 C6,22 6,46 24,46" fill="none" stroke="${col}" stroke-width="5.5"/>
+      <path d="M58,22 C74,22 74,46 56,46" fill="none" stroke="${col}" stroke-width="5.5"/>
+      <path d="M19,14 H61 L54,49 C52,59 28,59 26,49 Z" fill="${col}" stroke="#451a03" stroke-width="2.5"/>
+      <rect x="34" y="56" width="12" height="11" fill="${col}" stroke="#451a03" stroke-width="2"/>
+      <rect x="20" y="67" width="40" height="10" rx="4" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+      ${gems}
+      <circle cx="40" cy="35" r="5.5" fill="#451a03"/>
+      <circle cx="33" cy="28" r="2.4" fill="#451a03"/><circle cx="38" cy="26" r="2.4" fill="#451a03"/>
+      <circle cx="43" cy="26" r="2.4" fill="#451a03"/><circle cx="47" cy="28" r="2.4" fill="#451a03"/>
+    </svg>`;
+  };
+
+  const titleEl = document.querySelector('#leaguesWin .win-head b');
+  if (titleEl) titleEl.innerText = '🏆 Лиги (1–30)';
+  if (typeof updUI === 'function') updUI();
+})();
+</script>
 </body>
 </html>
