@@ -8692,6 +8692,50 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function restoreExactOriginalParachuteChances() {
+  document.addEventListener('click', function(e) {
+    const box = e.target && e.target.closest ? e.target.closest('[data-clean-para-slot]') : null;
+    if (!box || typeof st === 'undefined') return;
+
+    const r = Math.random() * 100;
+    const inc = typeof getTotalInc === 'function' ? getTotalInc() : 25;
+
+    if (r < 60) {
+      // 60% — Сырое мясо
+      if (typeof toast === 'function') toast('Посылка (60%): 🥩 Сырое мясо! Котята появляются быстрее!');
+    } else if (r < 90) {
+      // 30% — Жареное мясо (+5 мин дохода)
+      st.bal += inc * 300;
+      st.totalEarned += inc * 300;
+      if (typeof toast === 'function') toast('Посылка (30%): 🍖 Жареное мясо! +5 мин дохода!');
+    } else if (r < 99) {
+      // 9% — Золотые лапки (+15 мин дохода)
+      st.bal += inc * 900;
+      st.totalEarned += inc * 900;
+      if (typeof toast === 'function') toast('Посылка (9%): 🐾 Золотые лапки (+15 мин дохода)!');
+    } else if (r < 99.9) {
+      // 0.9% — Редкий улов (+5 рыбок)
+      st.fish = (st.fish || 0) + 5;
+      if (typeof toast === 'function') toast('РЕДКОСТЬ (0.9%): 🐟 Целых +5 рыбок из посылки!');
+    } else {
+      // 0.1% — Легендарный Джекпот: питомец текущего максимального уровня
+      const slotIdx = Number(box.dataset.cleanParaSlot);
+      if (!isNaN(slotIdx) && Array.isArray(st.grid)) {
+        setTimeout(function() {
+          st.grid[slotIdx] = Math.max(1, st.maxLvl || 1);
+          if (typeof renderBoard === 'function') renderBoard();
+          if (typeof save === 'function') save();
+        }, 50);
+      }
+      if (typeof toast === 'function') toast('ДЖЕКПОТ 0.1%: 👑 Выпал питомец максимального уровня!');
+    }
+
+    if (typeof save === 'function') save();
+    if (typeof updUI === 'function') updUI();
+  }, true);
+})();
+</script>
 </body>
 </html>
 
