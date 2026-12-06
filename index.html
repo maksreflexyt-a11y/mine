@@ -6631,6 +6631,37 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function stopTimerTextBlink() {
+  const DEADLINE_KEY = 'psygame_sky_para_deadline_v3';
+
+  setInterval(function() {
+    const target = Number(localStorage.getItem(DEADLINE_KEY) || '0');
+    if (target <= 0) return;
+
+    const diff = Math.max(0, target - Date.now());
+    const hasPara = Boolean(document.getElementById('skyLandedParaBadge'));
+    const m = String(Math.floor(diff / 60000)).padStart(2, '0');
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
+    const tileEl = document.getElementById('padTileParaStat');
+    if (tileEl) {
+      const nextTileText = hasPara ? 'На лежанке' : ('Через ' + m + ':' + s);
+      if (tileEl.textContent !== nextTileText) {
+        tileEl.textContent = nextTileText;
+      }
+    }
+
+    const boxEl = document.getElementById('tabletParaCountdownBox');
+    if (boxEl) {
+      const nextBoxText = hasPara ? 'Посылка уже ждёт на лежанке' : ('Следующая посылка через: ' + m + ':' + s);
+      if (boxEl.textContent !== nextBoxText) {
+        boxEl.textContent = nextBoxText;
+      }
+    }
+  }, 100);
+})();
+</script>
 </body>
 </html>
 
