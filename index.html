@@ -6468,11 +6468,27 @@ setInterval(() => {
   gap: 2px;
   animation: rewardPopUpFloat 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+<style>
+@keyframes rewardPopUpFloat {
+  0%   { transform: translate(-50%, 10px) scale(0.5); opacity: 0; }
+  25%  { transform: translate(-50%, -18px) scale(1.15); opacity: 1; }
+  80%  { transform: translate(-50%, -45px) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -65px) scale(0.9); opacity: 0; }
+}
+.sky-reward-popup {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: rewardPopUpFloat 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
 </style>
 
 <script>
-(function upgradeSafeParachuteWithDrawingsAndPopups() {
-  // Рисованные значки наград при открытии посылки
+(function restoreNonFlickeringEmojiParachuteWithPopups() {
   function getRewardGraphicSvg(kind) {
     if (kind === 'meat') {
       return typeof window.getCartoonMeatSvg === 'function'
@@ -6502,14 +6518,6 @@ setInterval(() => {
     setTimeout(function() { pop.remove(); }, 1650);
   }
 
-  function getParaDrawingByTier(tier, sz) {
-    if (typeof window.getColoredCartoonParaSvg === 'function') {
-      return window.getColoredCartoonParaSvg(tier, sz);
-    }
-    return '<div style="font-size:' + (sz - 6) + 'px;line-height:1">🪂</div>';
-  }
-
-  // Переопределяем плавный полёт с цветным рисованным куполом и всплывающим значком награды при открытии
   window.dropParachuteFromSky = function(idx) {
     const slot = document.querySelectorAll('.bed-slot').item(idx);
     if (!slot) return;
@@ -6522,10 +6530,10 @@ setInterval(() => {
     const targetY = rect.top + rect.height / 2;
 
     const flyer = document.createElement('div');
-    flyer.innerHTML = getParaDrawingByTier(tier, 52);
+    flyer.innerText = '🪂';
     flyer.style.cssText =
-      'position:fixed;left:' + targetX + 'px;top:-65px;z-index:9999;pointer-events:none;' +
-      'animation:realGentleParaSway 2.8s ease-in-out forwards;';
+      'position:fixed;left:' + targetX + 'px;top:-65px;font-size:44px;line-height:1;' +
+      'z-index:9999;pointer-events:none;animation:realGentleParaSway 2.8s ease-in-out forwards;';
     document.body.appendChild(flyer);
 
     if (flyer.animate) {
@@ -6554,10 +6562,10 @@ setInterval(() => {
       if (!badge) {
         badge = document.createElement('div');
         badge.id = 'skyLandedParaBadge';
-        badge.innerHTML = getParaDrawingByTier(tier, 48);
+        badge.innerText = '🪂';
         badge.style.cssText =
           'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
-          'z-index:60;cursor:pointer;user-select:none;touch-action:manipulation;';
+          'font-size:40px;line-height:1;z-index:60;cursor:pointer;user-select:none;touch-action:manipulation;';
         badge.onclick = function(e) {
           e.stopPropagation();
           badge.remove();
@@ -6572,28 +6580,28 @@ setInterval(() => {
             st.grid[idx] = nextLvl;
             if (nextLvl > st.maxLvl) st.maxLvl = nextLvl;
             const pName = typeof window.getCatName === 'function' ? window.getCatName(nextLvl) : ('Ур.' + nextLvl);
-            msg = 'Радужный парашют (0.1%): выпал новый зверь ' + pName + '!';
+            msg = 'Редчайший шанс 0.1%: выпал новый зверь ' + pName + '!';
             showRewardPopupAtSlot(slot, 'legend', pName);
           } else if (tier === 3) {
             if (Math.random() < 0.5) {
               st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 600000;
-              msg = 'Эпический парашют: Сочное мясо (Турбо x2 на 10 мин).';
+              msg = 'Из посылки выпало: Сочное мясо (Турбо x2 на 10 мин).';
               showRewardPopupAtSlot(slot, 'meat', 'Турбо x2 • 10 мин');
             } else {
               st.fish += 5;
-              msg = 'Эпический парашют: +5 рыбок.';
+              msg = 'Из посылки выпало: +5 рыбок.';
               showRewardPopupAtSlot(slot, 'fish', '+5 рыбок');
             }
           } else if (tier === 2) {
             if (Math.random() < 0.5 || st.maxLvl < 4 || st.grid[idx] !== 0) {
               st.fish += 2;
-              msg = 'Сапфировый парашют: +2 рыбки.';
+              msg = 'Из посылки выпало: +2 рыбки.';
               showRewardPopupAtSlot(slot, 'fish', '+2 рыбки');
             } else {
               const d = Math.max(1, st.maxLvl - 2);
               st.grid[idx] = d;
               const dName = typeof window.getCatName === 'function' ? window.getCatName(d) : ('Ур.' + d);
-              msg = 'Сапфировый парашют: выпрыгнул ' + dName + '.';
+              msg = 'Из посылки выпрыгнул ' + dName + '.';
               showRewardPopupAtSlot(slot, 'paws', dName);
             }
           } else {
@@ -6601,7 +6609,7 @@ setInterval(() => {
               const p = Math.max(300, inc * 180);
               st.bal += p;
               st.totalEarned += p;
-              msg = 'Обычный парашют: +' + f(p) + ' лапок.';
+              msg = 'Из посылки получено: +' + f(p) + ' лапок.';
               showRewardPopupAtSlot(slot, 'paws', '+' + f(p) + ' лапок');
             } else {
               st.grid[idx] = 1;
@@ -6625,11 +6633,4 @@ setInterval(() => {
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
 
