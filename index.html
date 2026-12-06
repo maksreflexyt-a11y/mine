@@ -10455,8 +10455,151 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function restoreNativeAlbumAndCinemaSpecials() {
+  // 1. Возвращаем родную раскладку Альбома и рабочую кнопку "Назад" в Планшете
+  const nativeAlbumSwitcher = window.openTabletSection;
+  window.switchTabletTab = function(tab, filterArg) {
+    if (tab === 'album') {
+      if (typeof nativeAlbumSwitcher === 'function') {
+        nativeAlbumSwitcher('album');
+      }
+      setTimeout(function() {
+        const body = document.getElementById('tabletBody');
+        if (!body) return;
+        const filterRow = body.querySelector('div[style*="overflow-x"]') || body.children.item(1);
+        if (filterRow && !filterRow.querySelector('.album-heroes-tab-btn')) {
+          const hBtn = document.createElement('button');
+          hBtn.type = 'button';
+          hBtn.className = 'album-heroes-tab-btn';
+          hBtn.style.cssText = 'background:linear-gradient(180deg,#fde047,#f59e0b);color:#451a03;border:2px solid #78350f;border-radius:10px;padding:4px 9px;font-size:10px;font-weight:900;cursor:pointer;flex-shrink:0;box-shadow:0 0 8px #fbbf24';
+          hBtn.innerText = 'Герои';
+          hBtn.onclick = function() { if (typeof window.renderHeroesInAlbum === 'function') window.renderHeroesInAlbum(); };
+          filterRow.appendChild(hBtn);
+        }
+      }, 40);
+      return;
+    }
+    if (typeof nativeAlbumSwitcher === 'function') nativeAlbumSwitcher(tab, filterArg);
+  };
+
+  // 2. Кинематографичные 3D-Тигры разных цветов (500-740 ур.) и 10 уникальных Особых (741-750 ур.)
+  const prevPetBuilder = window.buildHeroGradePetSvg;
+  window.buildHeroGradePetSvg = function(lvl, size) {
+    const n = Number(lvl) || 1;
+    const s = size || 50;
+
+    // 500-740: Разноцветные 3D-Тигры в стиле Героев (Огненный, Белый Ледяной, Золотой, Аметистовый, Изумрудный, Рубиновый)
+    if (n >= 500 && n <= 740) {
+      const tigerPal = [
+        { c1: '#fb923c', c2: '#c2410c', stripe: '#1e1b4b', belly: '#fff7ed', eye: '#fef08a', dark: '#431407' },
+        { c1: '#ffffff', c2: '#bae6fd', stripe: '#0284c7', belly: '#f0f9ff', eye: '#22d3ee', dark: '#0c4a6e' },
+        { c1: '#fde047', c2: '#b45309', stripe: '#451a03', belly: '#fefce8', eye: '#38bdf8', dark: '#451a03' },
+        { c1: '#c084fc', c2: '#581c87', stripe: '#fde047', belly: '#f3e8ff', eye: '#f472b6', dark: '#2e1065' },
+        { c1: '#34d399', c2: '#065f46', stripe: '#fef08a', belly: '#ecfdf5', eye: '#fde047', dark: '#022c22' },
+        { c1: '#f43f5e', c2: '#881337', stripe: '#fde047', belly: '#fff1f2', eye: '#38bdf8', dark: '#4c0519' }
+      ];
+      const t = tigerPal[n % tigerPal.length];
+      const gidT = 'hg_tg_' + (n % 6);
+      return '<svg data-final-beast-locked="1" viewBox="0 0 134 104" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<defs><linearGradient id="' + gidT + '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="' + t.c1 + '"/><stop offset="100%" stop-color="' + t.c2 + '"/></linearGradient></defs>' +
+        '<ellipse cx="62" cy="94" rx="45" ry="7" fill="rgba(0,0,0,0.28)"/>' +
+        '<path d="M22,56 Q-4,60 -2,32 Q2,20 12,28 Q9,47 26,50 Z" fill="url(#' + gidT + ')" stroke="' + t.dark + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M1,45 L9,44 M2,35 L10,34 M12,51 L17,46" stroke="' + t.stripe + '" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<path d="M20,54 Q26,37 56,39 L85,37 Q96,47 89,67 Q58,76 22,65 Z" fill="url(#' + gidT + ')" stroke="' + t.dark + '" stroke-width="2.6"/>' +
+        '<path d="M66,38 Q84,40 91,56 Q79,68 62,64 Z" fill="' + t.belly + '"/>' +
+        '<path d="M35,39 L33,53 M46,39 L44,55 M57,39 L56,54 M68,39 L67,52" stroke="' + t.stripe + '" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<path d="M34,62 L30,90 L43,90 L46,64 Z M78,60 L81,90 L94,90 L90,60 Z" fill="url(#' + gidT + ')" stroke="' + t.dark + '" stroke-width="2.4"/>' +
+        '<circle cx="75" cy="21" r="6.8" fill="' + t.c1 + '" stroke="' + t.dark + '" stroke-width="2.1"/>' +
+        '<circle cx="97" cy="20" r="6.8" fill="' + t.c1 + '" stroke="' + t.dark + '" stroke-width="2.1"/>' +
+        '<path d="M68,33 Q70,16 88,16 Q102,17 104,28 L116,33 Q116,43 103,45 L84,45 Q69,44 68,33 Z" fill="url(#' + gidT + ')" stroke="' + t.dark + '" stroke-width="2.5"/>' +
+        '<path d="M66,35 L59,38 L67,41 L61,44 L71,44" fill="' + t.belly + '" stroke="' + t.dark + '" stroke-width="1.7"/>' +
+        '<path d="M84,18 L84,24 M89,18 L89,24 M72,32 L78,33 M72,37 L78,37" stroke="' + t.stripe + '" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<polygon points="86,24 97,26 94,31 86,30" fill="' + t.eye + '" stroke="' + t.dark + '" stroke-width="1.4"/>' +
+        '<ellipse cx="114" cy="34" rx="3.6" ry="2.6" fill="' + t.dark + '"/>' +
+      '</svg>';
+    }
+    // 741-750: ОСОБЫЕ — 10 уникальных кинематографичных 3D-титанов океана и космоса (секретное свечение сохраняется!)
+    if (n >= 741 && n <= 750) {
+      const idx = n - 741;
+
+      // 741 и 746: Сияющая Неоновая Медуза с кристальным куполом и светящимися щупальцами
+      if (idx === 0 || idx === 5) {
+        const isGold = idx === 5;
+        const c1 = isGold ? '#fde047' : '#f472b6';
+        const c2 = isGold ? '#d97706' : '#7e22ce';
+        return '<svg data-final-beast-locked="1" viewBox="0 0 120 112" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<defs><radialGradient id="sp_jel_' + idx + '" cx="50%" cy="35%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></radialGradient></defs>' +
+          '<ellipse cx="60" cy="102" rx="34" ry="6" fill="rgba(236,72,153,0.35)"/>' +
+          '<path d="M36,52 Q26,74 34,96 M46,54 Q40,78 46,100 M60,55 Q56,80 62,102 M74,54 Q78,78 72,98 M84,52 Q94,74 86,94" fill="none" stroke="' + c1 + '" stroke-width="3.6" stroke-linecap="round"/>' +
+          '<path d="M26,50 Q26,12 60,12 Q94,12 94,50 Q76,58 60,52 Q44,58 26,50 Z" fill="url(#sp_jel_' + idx + ')" stroke="#3b0764" stroke-width="2.3"/>' +
+          '<circle cx="48" cy="36" r="3.4" fill="#fef08a"/><circle cx="72" cy="36" r="3.4" fill="#fef08a"/>' +
+          '<circle cx="60" cy="24" r="4" fill="#38bdf8" opacity="0.85"/>' +
+        '</svg>';
+      }
+
+      // 742 и 747: Императорский Кит-Нарвал с золотым витым бивнем и звёздным фонтаном
+      if (idx === 1 || idx === 6) {
+        const isRuby = idx === 6;
+        const w1 = isRuby ? '#fb7185' : '#7dd3fc';
+        const w2 = isRuby ? '#9f1239' : '#0369a1';
+        return '<svg data-final-beast-locked="1" viewBox="0 0 136 106" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<defs><linearGradient id="sp_wh_' + idx + '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="' + w1 + '"/><stop offset="100%" stop-color="' + w2 + '"/></linearGradient></defs>' +
+          '<ellipse cx="64" cy="96" rx="46" ry="7" fill="rgba(56,189,248,0.4)"/>' +
+          '<path d="M22,58 Q2,42 6,28 Q16,38 24,48 Q12,64 6,58 Q14,52 24,54 Z" fill="' + w2 + '" stroke="#0f172a" stroke-width="2.3"/>' +
+          '<path d="M22,54 Q36,26 78,28 Q106,30 110,52 Q106,76 64,76 Q32,76 22,54 Z" fill="url(#sp_wh_' + idx + ')" stroke="#0f172a" stroke-width="2.5"/>' +
+          '<path d="M36,60 Q68,67 104,56 Q92,74 56,74 Q38,72 36,60 Z" fill="#f0f9ff"/>' +
+          '<polygon points="108,45 135,34 109,52" fill="#fde047" stroke="#92400e" stroke-width="1.9"/>' +
+          '<circle cx="91" cy="45" r="3.8" fill="#fef08a"/><circle cx="92" cy="44.5" r="1.6" fill="#0f172a"/>' +
+        '</svg>';
+      }
+
+      // 743 и 748: Астральный Дельфин-Звездочёт в прыжке с неоновым гребнем
+      if (idx === 2 || idx === 7) {
+        return '<svg data-final-beast-locked="1" viewBox="0 0 136 106" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<defs><linearGradient id="sp_dol_' + idx + '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#0284c7"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs>' +
+          '<ellipse cx="68" cy="96" rx="42" ry="6.5" fill="rgba(52,211,153,0.38)"/>' +
+          '<path d="M18,74 Q4,64 8,52 Q18,58 24,66 Q14,82 8,78 Q16,72 24,70 Z" fill="#0284c7" stroke="#0f172a" stroke-width="2.2"/>' +
+          '<path d="M22,68 Q46,24 92,34 Q110,40 124,48 Q112,56 98,52 Q76,68 22,68 Z" fill="url(#sp_dol_' + idx + ')" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>' +
+          '<path d="M58,34 Q64,14 76,28 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>' +
+          '<path d="M54,58 Q46,76 62,78 Q68,66 64,58 Z" fill="#34d399" stroke="#0f172a" stroke-width="2"/>' +
+          '<circle cx="96" cy="43" r="3.4" fill="#fef08a"/><circle cx="96.6" cy="42.5" r="1.4" fill="#0f172a"/>' +
+        '</svg>';
+      }
+
+      // 744 и 749: Глубинный Кракен-Осьминог с шестью щупальцами и короной
+      if (idx === 3 || idx === 8) {
+        return '<svg data-final-beast-locked="1" viewBox="0 0 126 108" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<defs><linearGradient id="sp_kr_' + idx + '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#4c0519"/></linearGradient></defs>' +
+          '<ellipse cx="62" cy="98" rx="42" ry="7" fill="rgba(244,63,94,0.4)"/>' +
+          '<path d="M38,58 Q14,66 12,84 Q24,88 30,72 M47,62 Q32,82 34,94 Q45,94 49,74 M62,64 Q58,86 62,96 Q70,94 68,74 M77,62 Q88,82 92,92 Q100,88 90,70 M86,58 Q110,66 112,82 Q100,88 94,70" fill="none" stroke="#f43f5e" stroke-width="7" stroke-linecap="round"/>' +
+          '<path d="M34,48 Q34,15 62,15 Q90,15 90,48 Q90,65 62,65 Q34,65 34,48 Z" fill="url(#sp_kr_' + idx + ')" stroke="#4c0519" stroke-width="2.5"/>' +
+          '<polygon points="48,16 53,6 62,13 71,6 76,16" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
+          '<circle cx="51" cy="44" r="4.8" fill="#fef08a"/><circle cx="73" cy="44" r="4.8" fill="#fef08a"/>' +
+        '</svg>';
+      }
+
+      // 745 и 750: Владыка Бездны — Космический Левиафан-Скат с крыльями-плавниками
+      return '<svg data-final-beast-locked="1" viewBox="0 0 136 106" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<defs><linearGradient id="sp_lv_' + idx + '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#a855f7"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>' +
+        '<ellipse cx="66" cy="96" rx="45" ry="7" fill="rgba(168,85,247,0.45)"/>' +
+        '<path d="M32,64 Q6,78 0,66 Q16,62 30,56 Z" fill="#7e22ce" stroke="#2e1065" stroke-width="2.2"/>' +
+        '<path d="M22,52 Q58,10 112,36 Q86,55 110,76 Q58,88 22,52 Z" fill="url(#sp_lv_' + idx + ')" stroke="#2e1065" stroke-width="2.6"/>' +
+        '<path d="M44,52 Q68,33 95,46 Q76,57 93,67 Q66,71 44,52 Z" fill="#fef9c3" opacity="0.85"/>' +
+        '<circle cx="90" cy="45" r="3.5" fill="#38bdf8"/><circle cx="90" cy="61" r="3.5" fill="#38bdf8"/>' +
+      '</svg>';
+    }
+
+    if (typeof prevPetBuilder === 'function') return prevPetBuilder(n, s);
+    return '';
+  };
+
+  window.buildFinalClassBeastSvg = window.buildHeroGradePetSvg;
+})();
+</script>
 </body>
 </html>
+
 
 
 
