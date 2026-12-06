@@ -4426,8 +4426,29 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function forceFillShopBodyOnOpen() {
+  const origOpenWin = window.openWin;
+  window.openWin = function(id) {
+    if (typeof origOpenWin === 'function') origOpenWin(id);
+    if (id === 'shopWin' && typeof window.renderShopWin === 'function') {
+      window.renderShopWin();
+    }
+  };
+
+  const shopBtn = document.querySelector('.bottom-dock .dock-btn');
+  if (shopBtn) {
+    shopBtn.addEventListener('click', function() {
+      if (typeof window.renderShopWin === 'function') window.renderShopWin();
+    });
+  }
+
+  if (typeof window.renderShopWin === 'function') window.renderShopWin();
+})();
+</script>
 </body>
 </html>
+
 
 
 
