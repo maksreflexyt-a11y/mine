@@ -6046,72 +6046,8 @@ setInterval(() => {
   }, 500);
 })();
 </script>
-  <script>
-(function addParachuteFlightAndOpenSounds() {
-  function playAirWhoosh() {
-    try {
-      if (typeof st !== 'undefined' && st.sound === false) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(240, ctx.currentTime + 0.55);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.56);
-    } catch (e) {}
-  }
 
-  function playGiftPopOpen() {
-    try {
-      if (typeof st !== 'undefined' && st.sound === false) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const notes = [523.25, 659.25, 783.99, 1046.50];
-      let t = ctx.currentTime;
-      notes.forEach(function(freq) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.14, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.17);
-        t += 0.07;
-      });
-    } catch (e) {}
-  }
-
-  window.playParaOpenSound = playGiftPopOpen;
-
-  // Звук при начале плавного полёта парашюта
-  const origAppend = document.body.appendChild.bind(document.body);
-  document.body.appendChild = function(el) {
-    if (el && el.style && el.style.position === 'fixed' && el.innerHTML && el.innerHTML.includes('🪂')) {
-      playAirWhoosh();
-    }
-    return origAppend(el);
-  };
-
-  // Звук при клике по приземлившейся посылке
-  document.addEventListener('click', function(e) {
-    if (e.target && e.target.closest && e.target.closest('#cleanMeatParaBadge')) {
-      playGiftPopOpen();
-    }
-  }, true);
-})();
-</script>
-  <style>
+<style>
 @keyframes heroThroneAuraPulse {
   0%, 100% { box-shadow: 0 0 12px var(--hero-glow, #fbbf24), inset 0 0 8px rgba(255,255,255,0.5); transform: scale(1); }
   50% { box-shadow: 0 0 22px var(--hero-glow, #f59e0b), inset 0 0 14px rgba(255,255,255,0.85); transform: scale(1.03); }
@@ -6120,9 +6056,9 @@ setInterval(() => {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
 }
-@keyframes heroUltReadyPulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 10px #fde047; }
-  50% { transform: scale(1.08); box-shadow: 0 0 20px #f59e0b; }
+@keyframes imperialLockedGlow {
+  0%, 100% { border-color: #f43f5e; box-shadow: 0 0 12px rgba(244,63,94,0.65), inset 0 0 14px rgba(251,191,36,0.25); }
+  50% { border-color: #fbbf24; box-shadow: 0 0 20px rgba(251,191,36,0.85), inset 0 0 18px rgba(244,63,94,0.45); }
 }
 #royalHeroThroneBar {
   display: none;
@@ -6130,19 +6066,19 @@ setInterval(() => {
   justify-content: center;
   gap: 12px;
   margin: 4px auto 6px;
-  padding: 5px 12px;
-  background: linear-gradient(180deg, rgba(120,53,15,0.88), rgba(69,26,3,0.94));
+  padding: 6px 12px;
+  background: linear-gradient(180deg, rgba(120,53,15,0.9), rgba(69,26,3,0.95));
   border: 2.5px solid #fbbf24;
   border-radius: 18px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.35);
-  max-width: 310px;
+  max-width: 315px;
   position: relative;
   z-index: 40;
 }
 .royal-throne-pedestal {
-  width: 62px;
-  height: 62px;
-  border-radius: 16px;
+  width: 76px;
+  height: 76px;
+  border-radius: 18px;
   background: radial-gradient(circle at 50% 35%, #fef08a, #d97706 75%, #78350f);
   border: 2.5px solid #fde047;
   display: flex;
@@ -6152,7 +6088,7 @@ setInterval(() => {
   position: relative;
   animation: heroThroneAuraPulse 2.6s ease-in-out infinite;
 }
-.royal-throne-pedestal svg {
+.royal-throne-pedestal .native-hero-wrap {
   animation: heroFloatIdle 2.2s ease-in-out infinite;
 }
 .hero-ult-btn {
@@ -6160,20 +6096,15 @@ setInterval(() => {
   height: 44px;
   border-radius: 50%;
   border: 2.5px solid #fde047;
-  background: linear-gradient(180deg, #475569, #1e293b);
+  background: #1e293b;
   color: #fff;
   font-weight: 900;
   font-size: 9px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 3px 0 #0f172a;
-  line-height: 1.1;
-}
-.hero-ult-btn.ult-ready {
-  animation: heroUltReadyPulse 1.3s infinite;
 }
 .hero-album-glow-card {
   border-radius: 14px;
@@ -6184,90 +6115,151 @@ setInterval(() => {
   border: 2.5px solid var(--hero-glow, #fbbf24);
   background: radial-gradient(circle at 50% 25%, #fffbeb, #fef3c7 65%, #fde68a);
   box-shadow: 0 0 12px var(--hero-glow, #fbbf24);
-  transition: transform 0.15s;
 }
-.hero-album-glow-card:active { transform: scale(0.96); }
+.hero-locked-imperial-card {
+  background: radial-gradient(circle at 50% 25%, #3b0764 0%, #1e1b4b 55%, #090d16 100%) !important;
+  border: 2.5px solid #f43f5e !important;
+  animation: imperialLockedGlow 2.4s ease-in-out infinite !important;
+  color: #fde047 !important;
+}
+.hero-locked-silhouette {
+  filter: brightness(0.18) drop-shadow(0 0 6px #f43f5e) !important;
+}
 </style>
 
 <script>
-(function initHeroesThroneAnd50LeaguesSystem() {
-  function fix50LeaguesLabels() {
-    document.querySelectorAll('button, div, span, p, b, h1, h2, h3').forEach(function(el) {
-      if (el.children.length === 0 && el.textContent) {
-        if (el.textContent.includes('20 лиг')) {
-          el.textContent = el.textContent.replace(/20 лиг/g, '50 лиг');
-        }
-        if (el.textContent.includes('1–20') || el.textContent.includes('1-20')) {
-          el.textContent = el.textContent.replace(/1[–-]20/g, '1–50');
-        }
+(function finalMasterHeroesAndLeaguesEngine() {
+  function patch20To50Instant() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const v = node.nodeValue;
+      if (v && (v.includes('20 лиг') || /1\s*[–-]\s*20/.test(v))) {
+        node.nodeValue = v.replace(/20 лиг/g, '50 лиг').replace(/1\s*[–-]\s*20/g, '1–50');
       }
-    });
+    }
   }
-  fix50LeaguesLabels();
-  setInterval(fix50LeaguesLabels, 1500);
+  patch20To50Instant();
+  setInterval(patch20To50Instant, 120);
 
+  window.renderFullBodyArmedHero = function(heroId, size) {
+    const bodies = {
+      alchemist: { fur: '#fb923c', stroke: '#431407', belly: '#fed7aa', cloak: 'rgba(5,150,105,0.82)', cloakStroke: '#064e3b', crown: '#fde047', eye: '#0f172a' },
+      knight:    { fur: '#f1f5f9', stroke: '#1e293b', belly: '#cbd5e1', cloak: 'rgba(29,78,216,0.84)', cloakStroke: '#1e3a8a', crown: '#38bdf8', eye: '#0f172a' },
+      sphinx:    { fur: '#c084fc', stroke: '#3b0764', belly: '#e9d5ff', cloak: 'rgba(126,34,206,0.82)', cloakStroke: '#3b0764', crown: '#fde047', eye: '#fef08a' },
+      kitsune:   { fur: '#fde047', stroke: '#78350f', belly: '#fef9c3', cloak: 'rgba(220,38,38,0.84)', cloakStroke: '#450a0a', crown: '#ef4444', eye: '#7f1d1d' },
+      phoenix:   { fur: '#ef4444', stroke: '#450a0a', belly: '#fca5a5', cloak: 'rgba(185,28,28,0.86)', cloakStroke: '#450a0a', crown: '#fde047', eye: '#fef08a' }
+    };
+    const c = bodies[heroId] || bodies.alchemist;
+
+    let extraBack = '';
+    let weaponSvg = '';
+    if (heroId === 'alchemist') {
+      extraBack = '<path d="M22,76 Q6,68 10,50 Q14,40 22,48 Q18,60 28,68 Z" fill="#f97316" stroke="#431407" stroke-width="2.4"/>';
+      weaponSvg = '<line x1="87" y1="18" x2="83" y2="94" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>' +
+                  '<circle cx="87" cy="16" r="8.5" fill="#10b981" stroke="#064e3b" stroke-width="2.2"/>' +
+                  '<circle cx="87" cy="16" r="3.5" fill="#fef08a"/>';
+    } else if (heroId === 'knight') {
+      weaponSvg = '<polygon points="88,10 94,68 82,68" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>' +
+                  '<line x1="88" y1="16" x2="88" y2="66" stroke="#38bdf8" stroke-width="2"/>' +
+                  '<rect x="77" y="67" width="22" height="5" rx="2" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/>' +
+                  '<rect x="85" y="72" width="6" height="12" rx="2" fill="#78350f"/>';
+    } else if (heroId === 'sphinx') {
+      extraBack = '<ellipse cx="50" cy="68" rx="44" ry="9" fill="none" stroke="#fde047" stroke-width="2.4" stroke-dasharray="9 4"/>';
+      weaponSvg = '<line x1="87" y1="18" x2="85" y2="94" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>' +
+                  '<circle cx="87" cy="16" r="7.5" fill="#a855f7" stroke="#fde047" stroke-width="2"/>' +
+                  '<ellipse cx="87" cy="16" rx="14" ry="4" fill="none" stroke="#fde047" stroke-width="1.8"/>';
+    } else if (heroId === 'kitsune') {
+      extraBack = '<path d="M22,78 Q-4,54 8,30 Q20,46 26,64 Z" fill="#fde047" stroke="#78350f" stroke-width="2.4"/>' +
+                  '<path d="M78,78 Q104,54 92,30 Q80,46 74,64 Z" fill="#fde047" stroke="#78350f" stroke-width="2.4"/>';
+      weaponSvg = '<line x1="88" y1="20" x2="86" y2="94" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>' +
+                  '<polygon points="88,6 81,22 88,22 84,36 97,18 90,18" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/>';
+    } else {
+      extraBack = '<path d="M24,56 Q-6,18 4,74 Q16,78 28,72 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>' +
+                  '<path d="M76,56 Q106,18 96,74 Q84,78 72,72 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>';
+      weaponSvg = '<line x1="88" y1="18" x2="88" y2="94" stroke="#fde047" stroke-width="4.2" stroke-linecap="round"/>' +
+                  '<path d="M81,8 L81,20 Q88,24 95,20 L95,8 M88,4 L88,22" fill="none" stroke="#fde047" stroke-width="2.8" stroke-linecap="round"/>';
+    }
+
+    return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+      '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+        '<ellipse cx="50" cy="91" rx="28" ry="7" fill="rgba(0,0,0,0.22)"/>' +
+        extraBack +
+        '<path d="M16,54 L8,92 L92,92 L84,54 Q50,64 16,54 Z" fill="' + c.cloak + '" stroke="' + c.cloakStroke + '" stroke-width="2.5"/>' +
+        '<rect x="31" y="48" width="38" height="38" rx="16" fill="' + c.fur + '" stroke="' + c.stroke + '" stroke-width="2.6"/>' +
+        '<ellipse cx="50" cy="69" rx="12" ry="13" fill="' + c.belly + '"/>' +
+        '<ellipse cx="38" cy="87" rx="8" ry="5.5" fill="' + c.fur + '" stroke="' + c.stroke + '" stroke-width="2.4"/>' +
+        '<ellipse cx="62" cy="87" rx="8" ry="5.5" fill="' + c.fur + '" stroke="' + c.stroke + '" stroke-width="2.4"/>' +
+        '<circle cx="50" cy="34" r="21" fill="' + c.fur + '" stroke="' + c.stroke + '" stroke-width="2.6"/>' +
+        '<polygon points="31,22 33,6 44,17" fill="' + c.fur + '" stroke="' + c.stroke + '" stroke-width="2.5"/>' +
+        '<polygon points="69,22 67,6 56,17" fill="' + c.fur + '" stroke="' + c.stroke + '" stroke-width="2.5"/>' +
+        '<polygon points="36,15 43,3 50,12 57,3 64,15 60,20 40,20" fill="' + c.crown + '" stroke="#78350f" stroke-width="2"/>' +
+        '<circle cx="43" cy="33" r="3.4" fill="' + c.eye + '"/><circle cx="44" cy="32" r="1.1" fill="#fff"/>' +
+        '<circle cx="57" cy="33" r="3.4" fill="' + c.eye + '"/><circle cx="58" cy="32" r="1.1" fill="#fff"/>' +
+        '<polygon points="48,38 52,38 50,41" fill="#f43f5e"/>' +
+        '<path d="M45,42 Q50,46 55,42" fill="none" stroke="' + c.stroke + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        weaponSvg +
+      '</svg>' +
+    '</div>';
+  };
   window.ROYAL_HEROES_DB = [
     {
       id: 'alchemist',
       name: 'Кот-Алхимик',
       unlockLvl: 100,
-      fishCost: 0,
       glow: '#10b981',
       baseBonus: 15,
       ultName: 'Золотой Эликсир x2.5',
       ultDesc: 'На 60 сек усиливает доход всего Кафе в 2.5 раза и дарит +5 мин лапок.',
       lore: 'Прибыл из Изумрудной Башни. Варит эликсиры удачи, от которых миски сами наполняются золотыми лапками.',
-      svg: '<svg viewBox="0 0 64 64" width="50" height="50"><circle cx="32" cy="37" r="19" fill="#fb923c" stroke="#431407" stroke-width="2.4"/><polygon points="15,25 18,10 28,21" fill="#fb923c" stroke="#431407" stroke-width="2.4"/><polygon points="49,25 46,10 36,21" fill="#fb923c" stroke="#431407" stroke-width="2.4"/><polygon points="21,13 26,4 32,11 38,4 43,13" fill="#fde047" stroke="#92400e" stroke-width="2"/><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/><path d="M28,42 Q32,46 36,42" fill="none" stroke="#431407" stroke-width="2.2" stroke-linecap="round"/><circle cx="49" cy="49" r="8" fill="#10b981" stroke="#064e3b" stroke-width="2"/></svg>'
+      svg: window.renderFullBodyArmedHero('alchemist', 68)
     },
     {
       id: 'knight',
       name: 'Кот-Рыцарь',
       unlockLvl: 250,
-      fishCost: 200,
       glow: '#38bdf8',
       baseBonus: 22,
       ultName: 'Клинок Слияния',
       ultDesc: 'Мгновенно призывает 2 редких питомцев на свободные лежанки.',
       lore: 'Благородный защитник Кафе. Одним взмахом сапфирового меча наполняет лежанки редкими питомцами.',
-      svg: '<svg viewBox="0 0 64 64" width="50" height="50"><circle cx="32" cy="37" r="19" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.4"/><polygon points="15,25 18,10 28,21" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.4"/><polygon points="49,25 46,10 36,21" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.4"/><polygon points="21,13 26,4 32,11 38,4 43,13" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/><path d="M28,42 Q32,46 36,42" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/><rect x="10" y="38" width="5" height="19" rx="2" fill="#fde047" stroke="#78350f" stroke-width="1.8"/></svg>'
+      svg: window.renderFullBodyArmedHero('knight', 68)
     },
     {
       id: 'sphinx',
       name: 'Космический Сфинкс',
       unlockLvl: 400,
-      fishCost: 350,
       glow: '#a855f7',
       baseBonus: 30,
       ultName: 'Звёздный Десант',
       ultDesc: 'Мгновенно вызывает воздушную посылку с неба и дарит +2 рыбки.',
       lore: 'Прилетел из туманности Андромеды. Управляет небесной почтой и притягивает редкие посылки.',
-      svg: '<svg viewBox="0 0 64 64" width="50" height="50"><circle cx="32" cy="37" r="19" fill="#c084fc" stroke="#3b0764" stroke-width="2.4"/><polygon points="14,25 16,8 28,21" fill="#c084fc" stroke="#3b0764" stroke-width="2.4"/><polygon points="50,25 48,8 36,21" fill="#c084fc" stroke="#3b0764" stroke-width="2.4"/><polygon points="21,13 26,4 32,11 38,4 43,13" fill="#fde047" stroke="#581c87" stroke-width="2"/><circle cx="25" cy="35" r="3" fill="#fef08a"/><circle cx="39" cy="35" r="3" fill="#fef08a"/><ellipse cx="32" cy="52" rx="18" ry="4" fill="none" stroke="#fde047" stroke-width="2"/></svg>'
+      svg: window.renderFullBodyArmedHero('sphinx', 68)
     },
     {
       id: 'kitsune',
       name: 'Громовой Кицунэ',
       unlockLvl: 550,
-      fishCost: 500,
       glow: '#f59e0b',
       baseBonus: 38,
       ultName: 'Грозовой Разряд',
       ultDesc: 'Повышает уровень случайного кота на поле на +2 и даёт +10 мин дохода.',
       lore: 'Древний лисокот с девятью золотыми хвостами. Заряжает лежанки энергией молний.',
-      svg: '<svg viewBox="0 0 64 64" width="50" height="50"><circle cx="32" cy="37" r="19" fill="#fde047" stroke="#78350f" stroke-width="2.4"/><polygon points="14,24 16,7 28,20" fill="#f59e0b" stroke="#78350f" stroke-width="2.4"/><polygon points="50,24 48,7 36,20" fill="#f59e0b" stroke="#78350f" stroke-width="2.4"/><polygon points="21,13 26,4 32,11 38,4 43,13" fill="#ef4444" stroke="#78350f" stroke-width="2"/><circle cx="25" cy="35" r="3" fill="#7f1d1d"/><circle cx="39" cy="35" r="3" fill="#7f1d1d"/><polygon points="48,36 43,46 49,46 45,56 55,44 49,44" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.4"/></svg>'
+      svg: window.renderFullBodyArmedHero('kitsune', 68)
     },
     {
       id: 'phoenix',
       name: 'Император Феникс',
       unlockLvl: 700,
-      fishCost: 750,
       glow: '#ef4444',
       baseBonus: 48,
       ultName: 'Императорский Триумф',
       ultDesc: 'Включает x3 доход на 90 сек и дарит +3 рыбки.',
       lore: 'Легендарный огненный правитель всех кошачьих миров. Его корона сияет ярче солнца.',
-      svg: '<svg viewBox="0 0 64 64" width="50" height="50"><path d="M6,38 Q14,22 22,34 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2"/><path d="M58,38 Q50,22 42,34 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2"/><circle cx="32" cy="37" r="19" fill="#ef4444" stroke="#450a0a" stroke-width="2.4"/><polygon points="15,25 18,9 28,21" fill="#ef4444" stroke="#450a0a" stroke-width="2.4"/><polygon points="49,25 46,9 36,21" fill="#ef4444" stroke="#450a0a" stroke-width="2.4"/><polygon points="20,13 26,3 32,11 38,3 44,13" fill="#fde047" stroke="#7c2d12" stroke-width="2"/><circle cx="25" cy="35" r="3" fill="#fef08a"/><circle cx="39" cy="35" r="3" fill="#fef08a"/></svg>'
+      svg: window.renderFullBodyArmedHero('phoenix', 68)
     }
   ];
+
   const HERO_SAVE_KEY = 'psygame_royal_heroes_save_v1';
   let hData = JSON.parse(localStorage.getItem(HERO_SAVE_KEY) || 'null') || {
     activeId: 'alchemist',
@@ -6293,7 +6285,6 @@ setInterval(() => {
     return { pct: activePct + squadPct, mult: mult };
   };
 
-  // Подключаем бонус Героев к пассивному доходу Кафе
   const prevGetTotalInc = window.getTotalInc;
   if (typeof prevGetTotalInc === 'function') {
     window.getTotalInc = function() {
@@ -6311,7 +6302,6 @@ setInterval(() => {
     '</svg>';
   }
 
-  // Создаём панель Королевского Трона прямо над сеткой лежанок
   function ensureRoyalThroneBar() {
     if (typeof st === 'undefined' || st.maxLvl < 100) return;
     if (!hData.unlocked.includes('alchemist')) {
@@ -6341,7 +6331,7 @@ setInterval(() => {
 
     bar.innerHTML =
       '<div class="royal-throne-pedestal" style="--hero-glow:' + active.glow + '" onclick="openHeroInspectModal(\'' + active.id + '\')">' +
-        active.svg +
+        window.renderFullBodyArmedHero(active.id, 68) +
         '<span style="position:absolute;bottom:-6px;background:#78350f;color:#fde047;border:1.5px solid #fbbf24;border-radius:8px;padding:0 5px;font-size:8.5px;font-weight:900">Ур.' + hLvl + '</span>' +
       '</div>' +
       '<div style="flex:1;text-align:left;cursor:pointer" onclick="openHeroInspectModal(\'' + active.id + '\')">' +
@@ -6349,7 +6339,7 @@ setInterval(() => {
         '<div style="font-size:9.5px;font-weight:800;color:#fed7aa;margin-top:2px">Бонус дохода: +' + bInfo.pct + '%' + (bInfo.mult > 1 ? ' (x' + bInfo.mult + ')' : '') + '</div>' +
         '<div style="font-size:9px;color:#fde68a;margin-top:2px">Нажмите для осмотра и смены</div>' +
       '</div>' +
-      '<button class="hero-ult-btn ' + (ultReady ? 'ult-ready' : '') + '" style="background:conic-gradient(#f59e0b ' + pctCharge + '%, #1e293b 0)" onclick="triggerHeroUlt()">' +
+      '<button class="hero-ult-btn" style="background:conic-gradient(#f59e0b ' + pctCharge + '%, #1e293b 0)" onclick="triggerHeroUlt()">' +
         '<div style="width:36px;height:36px;border-radius:50%;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center">' +
           getUltIconSvg() +
           '<span style="font-size:7px;color:#fde047;margin-top:-2px">' + (ultReady ? 'УЛЬТ!' : (hData.mergesCharged + '/35')) + '</span>' +
@@ -6357,7 +6347,6 @@ setInterval(() => {
       '</button>';
   }
 
-  // Отслеживаем слияния на доске для заряда Ульта (0/35)
   let prevPetCount = -1;
   setInterval(function() {
     ensureRoyalThroneBar();
@@ -6371,7 +6360,6 @@ setInterval(() => {
     prevPetCount = curCount;
   }, 400);
 
-  // Активация Ульта выбранного Героя
   window.triggerHeroUlt = function() {
     if (typeof st === 'undefined' || st.maxLvl < 100) return;
     const active = window.ROYAL_HEROES_DB.find(function(h) { return h.id === hData.activeId; }) || window.ROYAL_HEROES_DB[0];
@@ -6381,8 +6369,7 @@ setInterval(() => {
       return;
     }
     if (cdLeft > 0) {
-      const mLeft = Math.ceil(cdLeft / 60000);
-      if (typeof toast === 'function') toast('Перезарядка Ульта: осталось ' + mLeft + ' мин.');
+      if (typeof toast === 'function') toast('Перезарядка Ульта: осталось ' + Math.ceil(cdLeft / 60000) + ' мин.');
       return;
     }
 
@@ -6422,43 +6409,7 @@ setInterval(() => {
     ensureRoyalThroneBar();
     if (typeof toast === 'function') toast('УЛЬТ: ' + active.ultName + ' активирован!');
   };
-  // Звук голоса при нажатии на портрет Героя или питомца в осмотре
-  window.playInspectCreatureVoice = function(lvlOrHeroId) {
-    try {
-      if (typeof st !== 'undefined' && st.sound === false) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const t = ctx.currentTime;
-
-      if (typeof lvlOrHeroId === 'string') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(440, t);
-        osc.frequency.exponentialRampToValueAtTime(880, t + 0.18);
-        osc.frequency.exponentialRampToValueAtTime(660, t + 0.32);
-      } else if (lvlOrHeroId <= 60) {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, t);
-        osc.frequency.exponentialRampToValueAtTime(760, t + 0.12);
-        osc.frequency.exponentialRampToValueAtTime(460, t + 0.28);
-      } else {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(220, t);
-        osc.frequency.exponentialRampToValueAtTime(340, t + 0.25);
-      }
-
-      gain.gain.setValueAtTime(0.14, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.35);
-    } catch (e) {}
-  };
-
-  // Модальное окно осмотра Героя (с озвучкой, историей, прокачкой 1-50 ур. и посадкой на Трон)
+  // Модальное окно осмотра Героя (без звуков, строго открытие по уровню и прокачка 1-50 ур. за рыбки)
   window.openHeroInspectModal = function(heroId) {
     const h = window.ROYAL_HEROES_DB.find(function(item) { return item.id === heroId; });
     if (!h) return;
@@ -6479,16 +6430,14 @@ setInterval(() => {
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'creatureInspectOverlay';
-      modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.82);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px';
       document.body.appendChild(modal);
     }
 
     let actionBtns = '';
     if (!isUnlocked) {
-      const canBuyFish = h.fishCost > 0 && typeof st !== 'undefined' && st.fish >= h.fishCost;
       actionBtns =
-        '<div style="font-size:11px;color:#b45309;font-weight:800;margin-bottom:6px">Откроется на ' + h.unlockLvl + ' ур. питомца' + (h.fishCost ? (' или за ' + h.fishCost + ' 🐟') : '') + '</div>' +
-        (h.fishCost > 0 ? '<button onclick="unlockHeroWithFish(\'' + h.id + '\')" style="width:100%;background:' + (canBuyFish ? '#0284c7' : '#94a3b8') + ';color:#fff;border:2px solid #0c4a6e;border-radius:12px;padding:8px;font-weight:900;font-size:12px;cursor:pointer">Открыть сейчас за ' + h.fishCost + ' 🐟</button>' : '');
+        '<div style="background:#3b0764;color:#fde047;border:1.5px solid #f43f5e;border-radius:12px;padding:8px;font-size:11px;font-weight:900">Откроется при достижении ' + h.unlockLvl + ' ур. питомца</div>';
     } else {
       const isEquipped = hData.activeId === h.id;
       const canUp = hLvl < 50 && typeof st !== 'undefined' && st.fish >= upCost;
@@ -6500,36 +6449,18 @@ setInterval(() => {
     }
 
     modal.innerHTML =
-      '<div style="background:linear-gradient(180deg,#fffbeb,#fef3c7);border:3px solid ' + h.glow + ';box-shadow:0 0 25px ' + h.glow + ';border-radius:22px;padding:16px;max-width:320px;width:100%;text-align:center;position:relative">' +
+      '<div style="background:linear-gradient(180deg,#fffbeb,#fef3c7);border:3px solid ' + (isUnlocked ? h.glow : '#f43f5e') + ';box-shadow:0 0 25px ' + (isUnlocked ? h.glow : '#f43f5e') + ';border-radius:22px;padding:16px;max-width:320px;width:100%;text-align:center;position:relative">' +
         '<button onclick="document.getElementById(\'creatureInspectOverlay\').remove()" style="position:absolute;top:10px;right:10px;background:#ef4444;color:#fff;border:2px solid #7f1d1d;border-radius:9px;padding:2px 8px;font-weight:900;cursor:pointer">X</button>' +
         '<div style="font-size:10px;font-weight:900;color:#b45309;text-transform:uppercase">' + rankTitle + ' • Ур. ' + hLvl + ' / 50</div>' +
-        '<div style="font-size:17px;font-weight:900;color:#78350f;margin:2px 0 8px">' + h.name + '</div>' +
-        '<div onclick="playInspectCreatureVoice(\'' + h.id + '\');this.style.transform=\'scale(1.15)\';setTimeout(()=>this.style.transform=\'scale(1)\',200)" style="width:94px;height:94px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(circle,#fff,#fde68a);border:3px solid ' + h.glow + ';box-shadow:0 0 18px ' + h.glow + ';display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.18s">' +
-          h.svg.replace('width="50" height="50"', 'width="74" height="74"') +
+        '<div style="font-size:17px;font-weight:900;color:#78350f;margin:2px 0 8px">' + (isUnlocked ? h.name : ('??? • ' + h.name)) + '</div>' +
+        '<div style="width:110px;height:110px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle,#fff,#fde68a);border:3px solid ' + (isUnlocked ? h.glow : '#f43f5e') + ';display:flex;align-items:center;justify-content:center">' +
+          '<div class="' + (isUnlocked ? '' : 'hero-locked-silhouette') + '">' + window.renderFullBodyArmedHero(h.id, 92) + '</div>' +
         '</div>' +
-        '<div style="font-size:9.5px;color:#92400e;margin-bottom:8px">Нажмите на Героя, чтобы услышать голос</div>' +
         '<div style="background:#fff;border:1.5px solid #fcd34d;border-radius:12px;padding:8px;font-size:11px;color:#78350f;margin-bottom:8px;line-height:1.3">' + h.lore + '</div>' +
         '<div style="font-size:11px;font-weight:900;color:#15803d;margin-bottom:4px">Пассивный бонус: +' + curBonus + '% дохода</div>' +
         '<div style="font-size:10.5px;font-weight:800;color:#0369a1;margin-bottom:8px">Ульт «' + h.ultName + '»: ' + h.ultDesc + '</div>' +
         actionBtns +
       '</div>';
-    window.playInspectCreatureVoice(h.id);
-  };
-
-  window.unlockHeroWithFish = function(id) {
-    const h = window.ROYAL_HEROES_DB.find(function(item) { return item.id === id; });
-    if (!h || typeof st === 'undefined' || st.fish < h.fishCost) {
-      if (typeof toast === 'function') toast('Недостаточно рыбок 🐟');
-      return;
-    }
-    st.fish -= h.fishCost;
-    if (!hData.unlocked.includes(id)) hData.unlocked.push(id);
-    hData.activeId = id;
-    saveHeroData();
-    if (typeof save === 'function') save();
-    if (typeof updUI === 'function') updUI();
-    ensureRoyalThroneBar();
-    window.openHeroInspectModal(id);
   };
 
   window.equipHeroToThrone = function(id) {
@@ -6556,7 +6487,7 @@ setInterval(() => {
     ensureRoyalThroneBar();
     window.openHeroInspectModal(id);
   };
-  // Добавляем вкладку «Герои» в Альбом Планшета и осмотр открытых питомцев
+  // Добавляем вкладку «Герои» в Альбом и тихий осмотр любых открытых питомцев
   const origSwitchTab = window.switchTabletTab;
   window.switchTabletTab = function(tab, filterArg) {
     if (typeof origSwitchTab === 'function') origSwitchTab(tab, filterArg);
@@ -6591,20 +6522,18 @@ setInterval(() => {
             if (!modal) {
               modal = document.createElement('div');
               modal.id = 'creatureInspectOverlay';
-              modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px';
+              modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.82);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px';
               document.body.appendChild(modal);
             }
             modal.innerHTML =
               '<div style="background:linear-gradient(180deg,#f0f9ff,#e0f2fe);border:3px solid #38bdf8;border-radius:22px;padding:16px;max-width:300px;width:100%;text-align:center;position:relative">' +
                 '<button onclick="document.getElementById(\'creatureInspectOverlay\').remove()" style="position:absolute;top:10px;right:10px;background:#ef4444;color:#fff;border:2px solid #7f1d1d;border-radius:9px;padding:2px 8px;font-weight:900;cursor:pointer">X</button>' +
                 '<div style="font-size:11px;font-weight:900;color:#0284c7">Уровень ' + lvl + ' / 750</div>' +
-                '<div style="font-size:17px;font-weight:900;color:#0c4a6e;margin:2px 0 10px">' + pName + '</div>' +
-                '<div onclick="playInspectCreatureVoice(' + lvl + ');this.style.transform=\'scale(1.15)\';setTimeout(()=>this.style.transform=\'scale(1)\',200)" style="width:92px;height:92px;margin:0 auto 8px;border-radius:50%;background:#fff;border:3px solid #38bdf8;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.18s">' +
-                  svgHtml.replace(/width="[^"]*"/, 'width="70"').replace(/height="[^"]*"/, 'height="70"') +
+                '<div style="font-size:17px;font-weight:900;color:#0c4a6e;margin:2px 0 12px">' + pName + '</div>' +
+                '<div style="width:96px;height:96px;margin:0 auto 6px;border-radius:50%;background:#fff;border:3px solid #38bdf8;display:flex;align-items:center;justify-content:center">' +
+                  svgHtml.replace(/width="[^"]*"/, 'width="74"').replace(/height="[^"]*"/, 'height="74"') +
                 '</div>' +
-                '<div style="font-size:10px;color:#0369a1;font-weight:800">Нажмите на питомца, чтобы услышать его голос</div>' +
               '</div>';
-            window.playInspectCreatureVoice(lvl);
           };
         }
       }
@@ -6620,281 +6549,12 @@ setInterval(() => {
     window.ROYAL_HEROES_DB.forEach(function(h) {
       const unlocked = hData.unlocked.includes(h.id) || curMax >= h.unlockLvl;
       const hLvl = hData.levels[h.id] || 1;
-      cards +=
-        '<div class="hero-album-glow-card" style="--hero-glow:' + h.glow + ';opacity:' + (unlocked ? '1' : '0.72') + '" onclick="openHeroInspectModal(\'' + h.id + '\')">' +
-          '<div style="font-size:9px;font-weight:900;color:#92400e">' + (unlocked ? ('Ур. ' + hLvl + '/50') : ('С ' + h.unlockLvl + ' ур.')) + '</div>' +
-          '<div style="margin:4px 0;filter:' + (unlocked ? 'none' : 'grayscale(0.85)') + '">' + h.svg + '</div>' +
-          '<div style="font-size:11px;font-weight:900;color:#78350f">' + h.name + '</div>' +
-          '<div style="font-size:9px;font-weight:800;color:#15803d">+' + (h.baseBonus + hLvl - 1) + '% дохода</div>' +
-        '</div>';
-    });
-
-    body.innerHTML =
-      '<div class="pad-back-bar" onclick="openTabletSection(\'album\')"><span>← Ко всем питомцам</span><span style="color:#b45309">Зал Героев</span></div>' +
-      '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:4px">' + cards + '</div>';
-  };
-})();
-</script>
-  <script>
-(function upgradeFullBodyHeroesAndCleanInspect() {
-  // 1. Жёстко фиксируем "50 лиг" и "1-50" без мигания
-  function replaceAll20LeaguesText(root) {
-    if (!root) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-    let node;
-    while ((node = walker.nextNode())) {
-      const val = node.nodeValue;
-      if (val && (val.includes('20 лиг') || /1\s*[–-]\s*20/.test(val))) {
-        node.nodeValue = val.replace(/20 лиг/g, '50 лиг').replace(/1\s*[–-]\s*20/g, '1–50');
-      }
-    }
-  }
-  replaceAll20LeaguesText(document.body);
-  new MutationObserver(function(muts) {
-    muts.forEach(function(m) {
-      if (m.type === 'characterData') replaceAll20LeaguesText(m.target.parentNode);
-      else m.addedNodes.forEach(function(n) { replaceAll20LeaguesText(n.nodeType === 3 ? n.parentNode : n); });
-    });
-  }).observe(document.body, { childList: true, subtree: true, characterData: true });
-
-  // 2. Полностью отключаем звук голоса в окне осмотра
-  window.playInspectCreatureVoice = function() {};
-
-  // 3. Полноценные прорисованные облики 5 Героев-Котов в полный рост (в стиле основных питомцев)
-  const FULL_HERO_SKINS = {
-    alchemist:
-      '<svg viewBox="0 0 80 80" width="54" height="54">' +
-        '<ellipse cx="40" cy="70" rx="22" ry="6" fill="rgba(16,185,129,0.28)"/>' +
-        '<path d="M22,66 Q10,62 12,48 Q14,40 20,46 Q18,56 26,60 Z" fill="#f97316" stroke="#431407" stroke-width="2.2"/>' +
-        '<path d="M24,66 L27,42 L53,42 L56,66 Z" fill="#059669" stroke="#064e3b" stroke-width="2.2"/>' +
-        '<path d="M34,42 L40,66 L46,42 Z" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>' +
-        '<ellipse cx="31" cy="66" rx="5" ry="3.5" fill="#fdba74" stroke="#431407" stroke-width="2"/>' +
-        '<ellipse cx="49" cy="66" rx="5" ry="3.5" fill="#fdba74" stroke="#431407" stroke-width="2"/>' +
-        '<circle cx="40" cy="30" r="15" fill="#fb923c" stroke="#431407" stroke-width="2.2"/>' +
-        '<polygon points="26,21 27,8 35,17" fill="#fb923c" stroke="#431407" stroke-width="2.2"/>' +
-        '<polygon points="54,21 53,8 45,17" fill="#fb923c" stroke="#431407" stroke-width="2.2"/>' +
-        '<polygon points="32,12 36,4 40,10 44,4 48,12" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>' +
-        '<circle cx="35" cy="29" r="2.4" fill="#0f172a"/><circle cx="45" cy="29" r="2.4" fill="#0f172a"/>' +
-        '<path d="M37,34 Q40,37 43,34" fill="none" stroke="#431407" stroke-width="1.8" stroke-linecap="round"/>' +
-        '<circle cx="58" cy="52" r="7" fill="#34d399" stroke="#064e3b" stroke-width="2"/>' +
-        '<rect x="56" y="42" width="4" height="4" fill="#fef08a" stroke="#064e3b" stroke-width="1.4"/>' +
-      '</svg>',
-    knight:
-      '<svg viewBox="0 0 80 80" width="54" height="54">' +
-        '<ellipse cx="40" cy="70" rx="22" ry="6" fill="rgba(56,189,248,0.28)"/>' +
-        '<path d="M22,42 L16,66 L64,66 L58,42 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2.2"/>' +
-        '<rect x="27" y="42" width="26" height="23" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2.2"/>' +
-        '<polygon points="35,47 40,56 45,47" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>' +
-        '<ellipse cx="32" cy="66" rx="5" ry="3.5" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>' +
-        '<ellipse cx="48" cy="66" rx="5" ry="3.5" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>' +
-        '<circle cx="40" cy="30" r="15" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.2"/>' +
-        '<polygon points="26,21 27,8 35,17" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.2"/>' +
-        '<polygon points="54,21 53,8 45,17" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.2"/>' +
-        '<polygon points="31,12 35,4 40,10 45,4 49,12" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/>' +
-        '<circle cx="35" cy="29" r="2.4" fill="#0f172a"/><circle cx="45" cy="29" r="2.4" fill="#0f172a"/>' +
-        '<path d="M37,34 Q40,37 43,34" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>' +
-        '<polygon points="62,24 65,54 59,54" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>' +
-        '<rect x="57" y="53" width="10" height="3.5" rx="1.5" fill="#fbbf24" stroke="#78350f" stroke-width="1.4"/>' +
-      '</svg>',
-    sphinx:
-      '<svg viewBox="0 0 80 80" width="54" height="54">' +
-        '<ellipse cx="40" cy="70" rx="22" ry="6" fill="rgba(168,85,247,0.3)"/>' +
-        '<path d="M27,66 L30,42 L50,42 L53,66 Z" fill="#a855f7" stroke="#3b0764" stroke-width="2.2"/>' +
-        '<path d="M28,43 Q40,51 52,43" fill="none" stroke="#fde047" stroke-width="3.5"/>' +
-        '<ellipse cx="32" cy="66" rx="5" ry="3.5" fill="#c084fc" stroke="#3b0764" stroke-width="2"/>' +
-        '<ellipse cx="48" cy="66" rx="5" ry="3.5" fill="#c084fc" stroke="#3b0764" stroke-width="2"/>' +
-        '<circle cx="40" cy="29" r="15" fill="#c084fc" stroke="#3b0764" stroke-width="2.2"/>' +
-        '<polygon points="25,21 26,6 35,17" fill="#c084fc" stroke="#3b0764" stroke-width="2.2"/>' +
-        '<polygon points="55,21 54,6 45,17" fill="#c084fc" stroke="#3b0764" stroke-width="2.2"/>' +
-        '<polygon points="31,12 36,3 40,10 44,3 49,12" fill="#fde047" stroke="#581c87" stroke-width="1.8"/>' +
-        '<circle cx="35" cy="28" r="2.5" fill="#fef08a"/><circle cx="45" cy="28" r="2.5" fill="#fef08a"/>' +
-        '<ellipse cx="40" cy="54" rx="24" ry="5" fill="none" stroke="#fde047" stroke-width="1.8" stroke-dasharray="6 3"/>' +
-      '</svg>',
-    kitsune:
-      '<svg viewBox="0 0 80 80" width="54" height="54">' +
-        '<ellipse cx="40" cy="70" rx="22" ry="6" fill="rgba(245,158,11,0.3)"/>' +
-        '<path d="M24,62 Q8,52 14,38 Q20,46 26,54 Z" fill="#fde047" stroke="#78350f" stroke-width="2"/>' +
-        '<path d="M56,62 Q72,52 66,38 Q60,46 54,54 Z" fill="#fde047" stroke="#78350f" stroke-width="2"/>' +
-        '<path d="M27,66 L29,42 L51,42 L53,66 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2.2"/>' +
-        '<rect x="28" y="51" width="24" height="5" fill="#fde047" stroke="#78350f" stroke-width="1.5"/>' +
-        '<ellipse cx="32" cy="66" rx="5" ry="3.5" fill="#fde047" stroke="#78350f" stroke-width="2"/>' +
-        '<ellipse cx="48" cy="66" rx="5" ry="3.5" fill="#fde047" stroke="#78350f" stroke-width="2"/>' +
-        '<circle cx="40" cy="29" r="15" fill="#fef08a" stroke="#78350f" stroke-width="2.2"/>' +
-        '<polygon points="25,21 26,6 35,17" fill="#f59e0b" stroke="#78350f" stroke-width="2.2"/>' +
-        '<polygon points="55,21 54,6 45,17" fill="#f59e0b" stroke="#78350f" stroke-width="2.2"/>' +
-        '<polygon points="31,12 36,3 40,10 44,3 49,12" fill="#ef4444" stroke="#78350f" stroke-width="1.8"/>' +
-        '<circle cx="35" cy="28" r="2.4" fill="#7f1d1d"/><circle cx="45" cy="28" r="2.4" fill="#7f1d1d"/>' +
-      '</svg>',
-    phoenix:
-      '<svg viewBox="0 0 80 80" width="54" height="54">' +
-        '<ellipse cx="40" cy="70" rx="24" ry="6" fill="rgba(239,68,68,0.32)"/>' +
-        '<path d="M26,46 Q6,26 10,54 Q18,56 27,56 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.2"/>' +
-        '<path d="M54,46 Q74,26 70,54 Q62,56 53,56 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.2"/>' +
-        '<path d="M27,66 L29,42 L51,42 L53,66 Z" fill="#b91c1c" stroke="#450a0a" stroke-width="2.2"/>' +
-        '<polygon points="33,42 40,58 47,42" fill="#fde047" stroke="#92400e" stroke-width="1.6"/>' +
-        '<ellipse cx="32" cy="66" rx="5" ry="3.5" fill="#fb923c" stroke="#450a0a" stroke-width="2"/>' +
-        '<ellipse cx="48" cy="66" rx="5" ry="3.5" fill="#fb923c" stroke="#450a0a" stroke-width="2"/>' +
-        '<circle cx="40" cy="29" r="15" fill="#ef4444" stroke="#450a0a" stroke-width="2.2"/>' +
-        '<polygon points="25,21 27,7 35,17" fill="#ef4444" stroke="#450a0a" stroke-width="2.2"/>' +
-        '<polygon points="55,21 53,7 45,17" fill="#ef4444" stroke="#450a0a" stroke-width="2.2"/>' +
-        '<polygon points="30,12 35,2 40,10 45,2 50,12" fill="#fde047" stroke="#7c2d12" stroke-width="1.8"/>' +
-        '<circle cx="35" cy="28" r="2.5" fill="#fef08a"/><circle cx="45" cy="28" r="2.5" fill="#fef08a"/>' +
-      '</svg>'
-  };
-
-  if (Array.isArray(window.ROYAL_HEROES_DB)) {
-    window.ROYAL_HEROES_DB.forEach(function(h) {
-      if (FULL_HERO_SKINS[h.id]) h.svg = FULL_HERO_SKINS[h.id];
-    });
-  }
-
-  // Убираем текст про звук в модальном окне осмотра, оставляя чистый просмотр и имя
-  const prevInspectHero = window.openHeroInspectModal;
-  if (typeof prevInspectHero === 'function') {
-    window.openHeroInspectModal = function(heroId) {
-      prevInspectHero(heroId);
-      const modal = document.getElementById('creatureInspectOverlay');
-      if (modal) {
-        modal.querySelectorAll('div').forEach(function(d) {
-          if (d.children.length === 0 && d.textContent.includes('услышать голос')) {
-            d.textContent = 'Нажмите на Героя для анимации';
-          }
-        });
-      }
-    };
-  }
-})();
-<style>
-@keyframes imperialLockedGlow {
-  0%, 100% { border-color: #f43f5e; box-shadow: 0 0 12px rgba(244,63,94,0.65), inset 0 0 14px rgba(251,191,36,0.25); }
-  50% { border-color: #fbbf24; box-shadow: 0 0 20px rgba(251,191,36,0.85), inset 0 0 18px rgba(244,63,94,0.45); }
-}
-.hero-locked-imperial-card {
-  background: radial-gradient(circle at 50% 25%, #3b0764 0%, #1e1b4b 55%, #090d16 100%) !important;
-  border: 2.5px solid #f43f5e !important;
-  animation: imperialLockedGlow 2.4s ease-in-out infinite !important;
-  color: #fde047 !important;
-}
-.hero-locked-silhouette {
-  filter: brightness(0.18) drop-shadow(0 0 6px #f43f5e) !important;
-}
-</style>
-
-<script>
-(function safeUnifiedHeroesWithWeaponsAnd50Leagues() {
-  function safeFix50Leagues() {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    let node;
-    while ((node = walker.nextNode())) {
-      const val = node.nodeValue;
-      if (val && (val.includes('20 лиг') || /1\s*[–-]\s*20/.test(val))) {
-        node.nodeValue = val.replace(/20 лиг/g, '50 лиг').replace(/1\s*[–-]\s*20/g, '1–50');
-      }
-    }
-  }
-  setTimeout(safeFix50Leagues, 600);
-  setInterval(safeFix50Leagues, 1200);
-
-  window.playInspectCreatureVoice = function() {};
-  if (Array.isArray(window.ROYAL_HEROES_DB)) {
-    window.ROYAL_HEROES_DB.forEach(function(h) {
-      h.fishCost = 0;
-      h.starsCost = 0;
-    });
-  }
-  window.unlockHeroWithFish = function() {
-    if (typeof toast === 'function') toast('Герой открывается только при достижении нужного уровня!');
-  };
-
-  window.renderUnifiedArmedHero = function(heroId, size) {
-    const refLevels = { alchemist: 45, knight: 140, sphinx: 320, kitsune: 540, phoenix: 748 };
-    const lvl = refLevels[heroId] || 100;
-    const nativeFn = window.getCatSvg || window.getPetSvg || window.renderCatSvg;
-    let baseCat = typeof nativeFn === 'function' ? nativeFn(lvl, size) : '';
-
-    if (!baseCat) {
-      const sampleSvg = document.querySelector('.bed-slot svg, #tabletBody svg');
-      baseCat = sampleSvg
-        ? sampleSvg.outerHTML.replace(/width="[^"]*"/, 'width="' + size + '"').replace(/height="[^"]*"/, 'height="' + size + '"')
-        : '<svg viewBox="0 0 80 80" width="' + size + '" height="' + size + '"><circle cx="40" cy="45" r="22" fill="#fb923c" stroke="#431407" stroke-width="2.5"/></svg>';
-    }
-
-    const gearAndWeapons = {
-      alchemist:
-        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
-          '<path d="M16,54 Q4,82 18,92 L82,92 Q96,82 84,54 Q50,64 16,54 Z" fill="rgba(5,150,105,0.75)" stroke="#064e3b" stroke-width="2.5"/>' +
-          '<polygon points="32,16 39,3 46,13 50,2 54,13 61,3 68,16 64,22 36,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
-          '<line x1="86" y1="16" x2="82" y2="94" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>' +
-          '<circle cx="86" cy="15" r="8" fill="#10b981" stroke="#064e3b" stroke-width="2.2"/>' +
-          '<circle cx="86" cy="15" r="3.5" fill="#fef08a"/>' +
-        '</svg>',
-      knight:
-        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
-          '<path d="M12,50 L4,92 L96,92 L88,50 Q50,62 12,50 Z" fill="rgba(29,78,216,0.8)" stroke="#1e3a8a" stroke-width="2.5"/>' +
-          '<polygon points="31,16 38,3 46,13 50,2 54,13 62,3 69,16 65,22 35,22" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.2"/>' +
-          '<polygon points="88,10 94,68 82,68" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>' +
-          '<rect x="77" y="67" width="22" height="5" rx="2" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/>' +
-          '<rect x="85" y="72" width="6" height="12" rx="2" fill="#78350f"/>' +
-        '</svg>',
-      sphinx:
-        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
-          '<path d="M15,52 L8,92 L92,92 L85,52 Q50,64 15,52 Z" fill="rgba(126,34,206,0.78)" stroke="#3b0764" stroke-width="2.5"/>' +
-          '<polygon points="31,15 39,2 46,12 50,1 54,12 61,2 69,15 64,22 36,22" fill="#fde047" stroke="#581c87" stroke-width="2.2"/>' +
-          '<line x1="87" y1="18" x2="85" y2="94" stroke="#fde047" stroke-width="3.8" stroke-linecap="round"/>' +
-          '<circle cx="87" cy="16" r="7" fill="#a855f7" stroke="#fde047" stroke-width="2"/>' +
-          '<ellipse cx="87" cy="16" rx="13" ry="3.5" fill="none" stroke="#fde047" stroke-width="1.8"/>' +
-        '</svg>',
-      kitsune:
-        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
-          '<path d="M22,78 Q-4,54 8,30 Q20,46 26,64 Z" fill="#fde047" stroke="#78350f" stroke-width="2.4"/>' +
-          '<path d="M78,78 Q104,54 92,30 Q80,46 74,64 Z" fill="#fde047" stroke="#78350f" stroke-width="2.4"/>' +
-          '<path d="M16,54 L10,92 L90,92 L84,54 Q50,65 16,54 Z" fill="rgba(220,38,38,0.8)" stroke="#450a0a" stroke-width="2.5"/>' +
-          '<polygon points="31,15 39,2 46,12 50,1 54,12 61,2 69,15 64,22 36,22" fill="#ef4444" stroke="#78350f" stroke-width="2.2"/>' +
-          '<line x1="88" y1="20" x2="86" y2="94" stroke="#78350f" stroke-width="3.8" stroke-linecap="round"/>' +
-          '<polygon points="88,6 81,22 88,22 84,36 97,18 90,18" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.6"/>' +
-        '</svg>',
-      phoenix:
-        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
-          '<path d="M24,56 Q-6,18 4,74 Q16,78 28,72 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>' +
-          '<path d="M76,56 Q106,18 96,74 Q84,78 72,72 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>' +
-          '<path d="M15,52 L8,92 L92,92 L85,52 Q50,65 15,52 Z" fill="rgba(185,28,28,0.82)" stroke="#450a0a" stroke-width="2.5"/>' +
-          '<polygon points="29,15 38,1 46,12 50,0 54,12 62,1 71,15 66,22 34,22" fill="#fde047" stroke="#7c2d12" stroke-width="2.4"/>' +
-          '<line x1="88" y1="18" x2="88" y2="94" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>' +
-          '<path d="M81,8 L81,20 Q88,24 95,20 L95,8 M88,4 L88,22" fill="none" stroke="#fde047" stroke-width="2.8" stroke-linecap="round"/>' +
-        '</svg>'
-    };
-
-    return '<div class="native-hero-wrap" style="position:relative;width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">' +
-      '<div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:center">' + baseCat + '</div>' +
-      '<div style="position:absolute;inset:0;z-index:3">' + (gearAndWeapons[heroId] || gearAndWeapons.alchemist) + '</div>' +
-    '</div>';
-  };
-  function syncArmedHeroesEverywhere() {
-    if (!Array.isArray(window.ROYAL_HEROES_DB)) return;
-    window.ROYAL_HEROES_DB.forEach(function(h) {
-      h.svg = window.renderUnifiedArmedHero(h.id, 70);
-    });
-  }
-  syncArmedHeroesEverywhere();
-  setInterval(syncArmedHeroesEverywhere, 2000);
-
-  window.renderHeroesInAlbum = function() {
-    syncArmedHeroesEverywhere();
-    const body = document.getElementById('tabletBody');
-    if (!body || !Array.isArray(window.ROYAL_HEROES_DB)) return;
-    const curMax = typeof st !== 'undefined' ? st.maxLvl : 1;
-    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || { unlocked: [], levels: {} };
-
-    let cards = '';
-    window.ROYAL_HEROES_DB.forEach(function(h) {
-      const unlocked = (saved.unlocked && saved.unlocked.includes(h.id)) || curMax >= h.unlockLvl;
-      const hLvl = (saved.levels && saved.levels[h.id]) || 1;
 
       if (unlocked) {
         cards +=
           '<div class="hero-album-glow-card" style="--hero-glow:' + h.glow + '" onclick="openHeroInspectModal(\'' + h.id + '\')">' +
             '<div style="font-size:9px;font-weight:900;color:#92400e">Ур. ' + hLvl + ' / 50</div>' +
-            '<div style="margin:4px 0;display:flex;justify-content:center">' + window.renderUnifiedArmedHero(h.id, 66) + '</div>' +
+            '<div style="margin:4px 0;display:flex;justify-content:center">' + window.renderFullBodyArmedHero(h.id, 66) + '</div>' +
             '<div style="font-size:11px;font-weight:900;color:#78350f">' + h.name + '</div>' +
             '<div style="font-size:9px;font-weight:800;color:#15803d">+' + (h.baseBonus + hLvl - 1) + '% дохода</div>' +
           '</div>';
@@ -6902,7 +6562,7 @@ setInterval(() => {
         cards +=
           '<div class="hero-album-glow-card hero-locked-imperial-card" onclick="openHeroInspectModal(\'' + h.id + '\')">' +
             '<div style="font-size:9px;font-weight:900;color:#fda4af">Откроется на ' + h.unlockLvl + ' ур.</div>' +
-            '<div class="hero-locked-silhouette" style="margin:4px 0;display:flex;justify-content:center">' + window.renderUnifiedArmedHero(h.id, 66) + '</div>' +
+            '<div class="hero-locked-silhouette" style="margin:4px 0;display:flex;justify-content:center">' + window.renderFullBodyArmedHero(h.id, 66) + '</div>' +
             '<div style="font-size:11px;font-weight:900;color:#fde047">??? • Герой</div>' +
             '<div style="font-size:9px;font-weight:800;color:#fecdd3">Императорский ранг</div>' +
           '</div>';
@@ -6913,20 +6573,11 @@ setInterval(() => {
       '<div class="pad-back-bar" onclick="openTabletSection(\'album\')"><span>← Ко всем питомцам</span><span style="color:#b45309">Зал Героев</span></div>' +
       '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:4px">' + cards + '</div>';
   };
-
-  setInterval(function() {
-    const modal = document.getElementById('creatureInspectOverlay');
-    if (!modal) return;
-    modal.querySelectorAll('div').forEach(function(d) {
-      if (d.children.length === 0 && (d.textContent.includes('услышать') || d.textContent.includes('анимации'))) {
-        d.style.display = 'none';
-      }
-    });
-  }, 200);
 })();
 </script>
 </body>
 </html>
+
 
 
 
