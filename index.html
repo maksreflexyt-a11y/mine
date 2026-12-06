@@ -10591,8 +10591,67 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function upgrade745And750SpecialTitans() {
+  const prevBeast = window.buildFinalClassBeastSvg;
+  if (typeof prevBeast !== 'function') return;
+
+  window.buildFinalClassBeastSvg = function(lvl, size) {
+    const n = Number(lvl) || 1;
+    const s = size || 54;
+
+    // 745 УР.: МОРСКОЙ ЕДИНОРОГ-ГИППОКАМП (в золотой броне, с плавниковой гривой и витым золотым рогом)
+    if (n === 745) {
+      return '<svg data-final-beast-locked="1" data-c3d-lvl="745" viewBox="0 0 132 118" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="66" cy="108" rx="40" ry="7" fill="rgba(6,182,212,0.42)"/>' +
+        // Плавниковая грива вдоль спины и шеи
+        '<path d="M54,28 Q32,32 30,52 Q42,48 50,42 Q34,58 38,72 Q50,64 56,54 Z" fill="#34d399" stroke="#064e3b" stroke-width="2.1" stroke-linejoin="round"/>' +
+        // Закрученный чешуйчатый хвост морского конька с веерным плавником
+        '<path d="M56,66 Q44,94 68,104 Q88,104 86,88 Q82,78 72,84 Q76,92 68,94 Q58,92 64,74 Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<path d="M84,84 Q102,76 106,92 Q94,96 86,92 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/>' +
+        // Изогнутый мускулистый корпус и золотой нагрудник
+        '<path d="M52,32 Q68,28 74,48 Q78,66 64,78 Q48,74 52,52 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/>' +
+        '<path d="M62,40 Q76,46 74,64 L62,66 Q64,50 58,42 Z" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
+        // Благородная голова морского коня, ушко-плавник, корона и длинный золотой рог
+        '<path d="M52,32 Q56,16 74,16 L94,25 Q92,36 78,37 L62,36 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<polygon points="72,16 94,-4 79,19" fill="#fde047" stroke="#92400e" stroke-width="1.9" stroke-linejoin="round"/>' +
+        '<polygon points="56,16 61,6 67,13 73,6 77,16" fill="#fde047" stroke="#78350f" stroke-width="1.7"/>' +
+        '<circle cx="74" cy="24" r="4" fill="#fef08a" stroke="#0c4a6e" stroke-width="1.4"/>' +
+        '<circle cx="74.8" cy="23.5" r="1.8" fill="#0f172a"/><circle cx="75.5" cy="22.6" r="0.8" fill="#ffffff"/>' +
+      '</svg>';
+    }
+
+    // 750 УР. (ФИНАЛ): НЕБЕСНЫЙ ЛЕВИАФАН-ДРАКОН БЕЗДНЫ (шестикрылый космический змей в короне с золотыми усами)
+    if (n === 750) {
+      return '<svg data-final-beast-locked="1" data-c3d-lvl="750" viewBox="0 0 146 118" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="72" cy="108" rx="52" ry="8" fill="rgba(250,204,21,0.42)"/>' +
+        // Парящие звёзды вокруг 750-го финального титана
+        '<polygon points="18,22 20,27 25,27 21,30 22,35 18,32 14,35 15,30 11,27 16,27" fill="#fde047"/>' +
+        '<polygon points="128,18 130,23 135,23 131,26 132,31 128,28 124,31 125,26 121,23 126,23" fill="#38bdf8"/>' +
+        // Три пары расправленных небесных крыльев (верхние золотые, средние аметистовые, нижние бирюзовые)
+        '<path d="M66,46 Q42,4 12,18 Q30,28 36,38 Q48,34 58,48 Z" fill="#fde047" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M78,46 Q102,4 132,18 Q114,28 108,38 Q96,34 86,48 Z" fill="#fde047" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M62,56 Q34,34 8,52 Q28,56 36,64 Q48,58 58,62 Z" fill="#a855f7" stroke="#3b0764" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M82,56 Q110,34 136,52 Q116,56 108,64 Q96,58 86,62 Z" fill="#a855f7" stroke="#3b0764" stroke-width="2.2" stroke-linejoin="round"/>' +
+        // Извивающийся змеевидный корпус Левиафана с золотым брюшком и хвостовым пламенем
+        '<path d="M36,88 Q18,92 22,74 Q28,58 54,62 Q74,64 68,42 Q64,26 78,24 Q90,26 86,44 Q82,66 64,78 Q46,88 36,88 Z" fill="#6b21a8" stroke="#2e1065" stroke-width="2.7" stroke-linejoin="round"/>' +
+        '<polygon points="22,76 6,66 14,82 4,92 24,88" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
+        // Величественная драконья голова в короне с золотыми усами и сияющими глазами
+        '<path d="M62,24 Q64,10 80,10 Q96,10 98,24 L106,30 Q96,37 80,37 Q64,37 54,30 Z" fill="#7e22ce" stroke="#2e1065" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<polygon points="66,11 72,0 80,9 88,0 94,11 90,15 70,15" fill="#fde047" stroke="#78350f" stroke-width="1.9"/>' +
+        '<path d="M60,30 Q44,24 38,34 M100,30 Q116,24 122,34" fill="none" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<polygon points="67,21 77,23 75,28 67,27" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3"/>' +
+        '<polygon points="93,21 83,23 85,28 93,27" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3"/>' +
+      '</svg>';
+    }
+
+    return prevBeast(n, s);
+  };
+})();
+</script>
 </body>
 </html>
+
 
 
 
