@@ -5750,8 +5750,113 @@ setInterval(() => {
   };
 })();
 </script>
+  <style>
+.pad-home-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 4px 0; }
+.pad-app-tile { background: linear-gradient(180deg, #ffffff, #f0f9ff); border: 2.5px solid #38bdf8; border-radius: 16px; padding: 12px 8px; text-align: center; cursor: pointer; box-shadow: 0 3px 0 #0284c7; transition: transform 0.1s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.pad-app-tile:active { transform: translateY(2px); box-shadow: 0 1px 0 #0284c7; }
+.pad-back-bar { background: #e0f2fe; border: 2px solid #0284c7; border-radius: 11px; padding: 6px 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 11px; font-weight: 900; color: #0369a1; }
+</style>
+
+<script>
+(function buildTabletHomeLauncherMenu() {
+  // Скрываем старую тесную полосу вкладок сверху, заменяя её главным меню Планшета
+  const oldTabsRow = document.getElementById('tabPadAlbum')?.parentElement;
+  if (oldTabsRow) oldTabsRow.style.display = 'none';
+
+  function getPadAppIconSvg(type) {
+    if (type === 'album') {
+      return '<svg viewBox="0 0 48 48" width="36" height="36"><rect x="8" y="6" width="32" height="36" rx="5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.2"/><rect x="13" y="6" width="4" height="36" fill="#1d4ed8"/><polygon points="27,15 29.5,21 36,21.5 31,26 32.5,32.5 27,29 21.5,32.5 23,26 18,21.5 24.5,21" fill="#fde047" stroke="#b45309" stroke-width="1.2"/></svg>';
+    }
+    if (type === 'para') {
+      return typeof window.getColoredCartoonParaSvg === 'function'
+        ? window.getColoredCartoonParaSvg(2, 38)
+        : '<svg viewBox="0 0 48 48" width="36" height="36"><circle cx="24" cy="24" r="18" fill="#0284c7"/></svg>';
+    }
+    return '<svg viewBox="0 0 48 48" width="36" height="36"><path d="M16,12 L24,18 L32,12 L40,18 L36,26 L32,24 L32,40 L16,40 L16,24 L12,26 L8,18 Z" fill="#a855f7" stroke="#3b0764" stroke-width="2.2"/></svg>';
+  }
+
+  function getLiveParaShortStatus() {
+    const target = Number(localStorage.getItem('psygame_strict_next_para_ts') || window.nextParaTs || '0');
+    const diff = Math.max(0, target - Date.now());
+    const hasBox = typeof st !== 'undefined' && Array.isArray(st.grid) && st.grid.some(function(v) { return v < 0; });
+    if (hasBox) return 'Посылка на доске';
+    if (diff === 0) return 'На подлёте';
+    const m = String(Math.floor(diff / 60000)).padStart(2, '0');
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    return 'Через ' + m + ':' + s;
+  }
+
+  window.renderTabletHomeMenu = function() {
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    const maxOp = typeof st !== 'undefined' ? Math.min(750, st.maxLvl) : 1;
+
+    body.innerHTML =
+      '<div style="font-size:11px;font-weight:900;color:#0369a1;margin-bottom:6px;text-align:center">Выберите раздел Планшета</div>' +
+      '<div class="pad-home-grid">' +
+        '<div class="pad-app-tile" onclick="openTabletSection(\'album\')">' +
+          getPadAppIconSvg('album') +
+          '<b style="font-size:12px;color:#0c4a6e">Альбом</b>' +
+          '<span style="font-size:10px;font-weight:800;color:#0284c7">Открыто: ' + maxOp + ' / 750</span>' +
+        '</div>' +
+        '<div class="pad-app-tile" onclick="openTabletSection(\'para\')">' +
+          getPadAppIconSvg('para') +
+          '<b style="font-size:12px;color:#0c4a6e">Посылки</b>' +
+          '<span id="padTileParaStat" style="font-size:10px;font-weight:800;color:#16a34a">' + getLiveParaShortStatus() + '</span>' +
+        '</div>' +
+        '<div class="pad-app-tile" style="grid-column:span 2" onclick="openTabletSection(\'wardrobe\')">' +
+          getPadAppIconSvg('wardrobe') +
+          '<b style="font-size:12px;color:#0c4a6e">Гардероб и Лежанки</b>' +
+          '<span style="font-size:10px;font-weight:800;color:#7e22ce">Осмотр лучшего зверя, подушки и костюмы</span>' +
+        '</div>' +
+      '</div>';
+  };
+
+  window.openTabletSection = function(secName, filterArg) {
+    if (typeof window.switchTabletTab === 'function') {
+      window.switchTabletTab(secName, filterArg);
+    }
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    const titles = { album: 'Альбом коллекции', para: 'Воздушная почта', wardrobe: 'Гардероб и Лежанки' };
+    const backBar = document.createElement('div');
+    backBar.className = 'pad-back-bar';
+    backBar.onclick = function() { window.renderTabletHomeMenu(); };
+    backBar.innerHTML = '<span>← Назад в меню</span><span style="color:#0c4a6e">' + (titles[secName] || '') + '</span>';
+    body.insertBefore(backBar, body.firstChild);
+  };
+
+  // При переключении фильтров внутри Альбома сохраняем кнопку «Назад в меню»
+  const prevSwitch = window.switchTabletTab;
+  window.switchTabletTab = function(tab, filterArg) {
+    if (typeof prevSwitch === 'function') prevSwitch(tab, filterArg);
+    const body = document.getElementById('tabletBody');
+    if (body && !body.querySelector('.pad-back-bar')) {
+      const titles = { album: 'Альбом коллекции', para: 'Воздушная почта', wardrobe: 'Гардероб и Лежанки' };
+      const backBar = document.createElement('div');
+      backBar.className = 'pad-back-bar';
+      backBar.onclick = function() { window.renderTabletHomeMenu(); };
+      backBar.innerHTML = '<span>← Назад в меню</span><span style="color:#0c4a6e">' + (titles[tab] || '') + '</span>';
+      body.insertBefore(backBar, body.firstChild);
+    }
+  };
+
+  // При каждом открытии Планшета показываем главное меню с плитками
+  const prevOpenWin = window.openWin;
+  window.openWin = function(id) {
+    if (typeof prevOpenWin === 'function') prevOpenWin(id);
+    if (id === 'tabletWin') window.renderTabletHomeMenu();
+  };
+
+  setInterval(function() {
+    const statEl = document.getElementById('padTileParaStat');
+    if (statEl) statEl.innerText = getLiveParaShortStatus();
+  }, 500);
+})();
+</script>
 </body>
 </html>
+
 
 
 
