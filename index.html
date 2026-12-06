@@ -10597,6 +10597,34 @@ setInterval(() => {
   window.buildFinalClassBeastSvg = window.buildHeroGradePetSvg;
 })();
 </script>
+  <script>
+(function emergencyRestoreTabletNavigation() {
+  // Восстанавливаем штатную работу открытия окон и переключения вкладок Планшета
+  window.switchTabletTab = function(tab, filterArg) {
+    const win = document.getElementById('winTablet');
+    if (win) win.style.display = 'flex';
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+
+    // Если есть родной обработчик рендера вкладок — вызываем его напрямую без подмен
+    if (typeof window.renderTabletContent === 'function') {
+      window.renderTabletContent(tab, filterArg);
+    } else if (typeof window.openTabletMenu === 'function' && (!tab || tab === 'menu')) {
+      window.openTabletMenu();
+    }
+  };
+
+  // Гарантируем, что любая кнопка открытия Планшета срабатывает мгновенно
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('[onclick*="openWin"], [onclick*="Tablet"], [onclick*="tablet"]') : null;
+    if (!btn) return;
+    const win = document.getElementById('winTablet');
+    if (win && (btn.getAttribute('onclick') || '').toLowerCase().includes('tablet')) {
+      win.style.display = 'flex';
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
 
