@@ -6107,6 +6107,74 @@ setInterval(() => {
   if (typeof renderBoard === 'function') renderBoard();
 })();
 </script>
+  <script>
+(function addTabletExitBtnAndLockedCatPass() {
+  // 1. Мультяшная иконка «Кото-Пропуска» (золотой билет с лапкой и короной)
+  function getLockedCatPassSvg() {
+    return '<svg viewBox="0 0 56 48" width="40" height="36">' +
+      '<rect x="4" y="8" width="48" height="32" rx="7" fill="#fbbf24" stroke="#78350f" stroke-width="2.2"/>' +
+      '<rect x="8" y="12" width="40" height="24" rx="4" fill="#fef08a" stroke="#b45309" stroke-width="1.2"/>' +
+      '<ellipse cx="28" cy="27" rx="5.5" ry="4.2" fill="#78350f"/>' +
+      '<circle cx="21.5" cy="20.5" r="2.1" fill="#78350f"/>' +
+      '<circle cx="25.8" cy="17.8" r="2.1" fill="#78350f"/>' +
+      '<circle cx="30.2" cy="17.8" r="2.1" fill="#78350f"/>' +
+      '<circle cx="34.5" cy="20.5" r="2.1" fill="#78350f"/>' +
+      '<polygon points="21,11 24,5 28,9 32,5 35,11" fill="#f59e0b" stroke="#78350f" stroke-width="1.3"/>' +
+    '</svg>';
+  }
+
+  // 2. Красный крестик выхода в шапке Планшета
+  function ensureTabletCloseButton() {
+    const tabletWin = document.getElementById('tabletWin');
+    if (!tabletWin) return;
+    const head = tabletWin.querySelector('.win-head');
+    if (head && !head.querySelector('.pad-close-x')) {
+      const btn = document.createElement('button');
+      btn.className = 'btn-x pad-close-x';
+      btn.style.cssText = 'background:#ef4444;color:#fff;border:2px solid #7f1d1d;border-radius:10px;padding:3px 9px;font-weight:900;font-size:13px;cursor:pointer;margin-left:auto';
+      btn.innerText = 'X';
+      btn.onclick = function() {
+        if (typeof closeWin === 'function') closeWin('tabletWin');
+        else tabletWin.style.display = 'none';
+      };
+      head.querySelectorAll('.btn-x:not(.pad-close-x)').forEach(function(old) { old.style.display = 'none'; });
+      head.appendChild(btn);
+    }
+  }
+  // 3. Добавляем плитку заблокированного «Кото-Пропуска» в главное меню Планшета рядом с Гардеробом
+  const prevRenderHome = window.renderTabletHomeMenu;
+  window.renderTabletHomeMenu = function() {
+    if (typeof prevRenderHome === 'function') prevRenderHome();
+    ensureTabletCloseButton();
+    const grid = document.querySelector('#tabletBody .pad-home-grid');
+    if (!grid || grid.querySelector('.pad-locked-pass-tile')) return;
+
+    const wardrobeTile = grid.children.item(2);
+    if (wardrobeTile) wardrobeTile.style.gridColumn = 'span 1';
+
+    const passTile = document.createElement('div');
+    passTile.className = 'pad-app-tile pad-locked-pass-tile';
+    passTile.style.cssText = 'background:linear-gradient(180deg,#f1f5f9,#e2e8f0);border-color:#94a3b8;box-shadow:0 3px 0 #64748b;opacity:0.88;position:relative';
+    passTile.innerHTML =
+      '<div style="position:absolute;top:6px;right:7px;background:#334155;color:#fde047;border-radius:6px;padding:1px 5px;font-size:8px;font-weight:900">ЗАКРЫТО</div>' +
+      '<div style="filter:grayscale(0.35)">' + getLockedCatPassSvg() + '</div>' +
+      '<b style="font-size:12px;color:#334155">Кото-Пропуск</b>' +
+      '<span style="font-size:9.5px;font-weight:800;color:#64748b">Сезон скоро откроется</span>';
+    passTile.onclick = function() {
+      if (typeof toast === 'function') toast('Кото-Пропуск пока закрыт и готовится к запуску.');
+    };
+    grid.appendChild(passTile);
+  };
+
+  const prevSwitch = window.switchTabletTab;
+  window.switchTabletTab = function(tab, arg) {
+    if (typeof prevSwitch === 'function') prevSwitch(tab, arg);
+    ensureTabletCloseButton();
+  };
+
+  ensureTabletCloseButton();
+})();
+</script>
 </body>
 </html>
 
