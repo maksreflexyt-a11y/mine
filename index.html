@@ -10649,6 +10649,148 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function heroVoicesAndPure750Stars() {
+  // 1. Синтезатор голосов и звуков всех 8 Героев
+  window.playRoyalHeroVoice = function(heroId) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!window.__heroAudioCtx) window.__heroAudioCtx = new AudioCtx();
+      const ctx = window.__heroAudioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      if (heroId === 'leviathan') {
+        // ДРЕВНИЙ МАМОНТ: тяжёлый грохот земли + трубный рёв
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = 'triangle';
+        sub.frequency.setValueAtTime(95, now);
+        sub.frequency.exponentialRampToValueAtTime(36, now + 0.55);
+        subGain.gain.setValueAtTime(0.28, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        sub.connect(subGain); subGain.connect(ctx.destination);
+        sub.start(now); sub.stop(now + 0.62);
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.28);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.65);
+        gain.gain.setValueAtTime(0.14, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + 0.08); osc.stop(now + 0.7);
+        return;
+      }
+
+      if (heroId === 'kitsune' || heroId === 'smilodon' || heroId === 'polarbear') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(heroId === 'smilodon' ? 140 : 110, now);
+        osc.frequency.exponentialRampToValueAtTime(62, now + 0.5);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+      } else if (heroId === 'knight') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(510, now + 0.25);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.65);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+      } else if (heroId === 'sphinx') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(390, now);
+        osc.frequency.setValueAtTime(330, now + 0.22);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      } else if (heroId === 'phoenix') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.2);
+        osc.frequency.exponentialRampToValueAtTime(540, now + 0.5);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.22);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      }
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.7);
+    } catch (e) {}
+  };
+
+  setInterval(function() {
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (!bar || bar.style.display === 'none') return;
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+    if (saved && saved.activeId) window.playRoyalHeroVoice(saved.activeId);
+  }, 14000);
+
+  document.addEventListener('click', function(e) {
+    const ped = e.target && e.target.closest ? e.target.closest('.royal-throne-pedestal') : null;
+    if (ped) {
+      const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+      window.playRoyalHeroVoice((saved && saved.activeId) || 'alchemist');
+    }
+  }, true);
+
+  // 2. Чистое слияние 750 + 750 за Звёзды Мастерства (750 ★1, ★2, ★3...)
+  let startBed = -1;
+  function onStart750(e) {
+    const slot = e.target && e.target.closest ? e.target.closest('.bed-slot') : null;
+    startBed = slot ? Array.from(document.querySelectorAll('.bed-slot')).indexOf(slot) : -1;
+  }
+  function onEnd750(e) {
+    if (startBed === -1 || typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const pt = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e;
+    const el = document.elementFromPoint(pt.clientX, pt.clientY);
+    const targetSlot = el && el.closest ? el.closest('.bed-slot') : null;
+    const endBed = targetSlot ? Array.from(document.querySelectorAll('.bed-slot')).indexOf(targetSlot) : -1;
+
+    if (endBed !== -1 && endBed !== startBed && st.grid[startBed] === 750 && st.grid[endBed] === 750) {
+      e.stopImmediatePropagation();
+      st.grid[startBed] = 0;
+      const stars = Number(localStorage.getItem('psygame_750_stars') || '0') + 1;
+      localStorage.setItem('psygame_750_stars', String(stars));
+      window.playRoyalHeroVoice('leviathan');
+      if (typeof save === 'function') save();
+      if (typeof updUI === 'function') updUI();
+      if (typeof renderBoard === 'function') renderBoard();
+      if (typeof toast === 'function') toast('ЗВЕЗДА МАСТЕРСТВА: 750 ★' + stars + ' (+25% к доходу)!');
+    }
+    startBed = -1;
+  }
+
+  document.addEventListener('pointerdown', onStart750, true);
+  document.addEventListener('touchstart', onStart750, true);
+  document.addEventListener('pointerup', onEnd750, true);
+  document.addEventListener('touchend', onEnd750, true);
+
+  // Отображаем золотой бейдж ★ над питомцами 750 ур. на лежанках
+  setInterval(function() {
+    const stars = Number(localStorage.getItem('psygame_750_stars') || '0');
+    if (stars <= 0 || typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    document.querySelectorAll('.bed-slot').forEach(function(slot, idx) {
+      if (st.grid[idx] === 750) {
+        const badge = slot.querySelector('div:last-child, span:last-child');
+        if (badge && badge.textContent && badge.textContent.includes('750') && !badge.textContent.includes('★')) {
+          badge.textContent = '750 ★' + stars;
+          badge.style.color = '#fde047';
+        }
+      }
+    });
+  }, 400);
+})();
+</script>
 </body>
 </html>
 
