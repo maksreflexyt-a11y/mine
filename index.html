@@ -10705,6 +10705,70 @@ setInterval(() => {
   }
 })();
 </script>
+  <script>
+(function restoreCleanNativeTabletAndStablePets() {
+  // 1. Возвращаем прямой вызов родных функций Планшета и вкладок (убираем сломанный перехват switchTabletTab)
+  delete window.switchTabletTab;
+
+  // Если кнопки Планшета вызывают switchTabletTab — восстанавливаем штатное открытие #winTablet и его секций
+  window.switchTabletTab = function(tab, filterArg) {
+    const win = document.getElementById('winTablet');
+    if (win) win.style.display = 'flex';
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+
+    // Вызываем родной рендер через имитацию клика по штатным элементам или прямую отрисовку меню
+    if ((!tab || tab === 'menu') && typeof window.openTabletMenu === 'function') {
+      window.openTabletMenu();
+      return;
+    }
+
+    // Если открываем конкретный раздел Планшета (album, shop, leagues, wheel, promo и т.д.)
+    if (typeof window.openTabletSection === 'function') {
+      window.openTabletSection(tab, filterArg);
+    }
+  };
+
+  // Гарантируем, что кнопка Планшета и все его иконки открывают окна без блокировок
+  document.addEventListener('click', function(e) {
+    const el = e.target && e.target.closest ? e.target.closest('[onclick]') : null;
+    if (!el) return;
+    const code = el.getAttribute('onclick') || '';
+    if (code.includes('winTablet') || code.includes('openTabletMenu')) {
+      const win = document.getElementById('winTablet');
+      if (win) win.style.display = 'flex';
+      if (typeof window.openTabletMenu === 'function') {
+        window.openTabletMenu();
+      }
+    }
+  }, false);
+
+  // 2. Отключаем агрессивную подмену SVG на лежанках (чтобы 750 ур. и остальные питомцы НЕ мерцали при клике)
+  window.buildHeroGradePetSvg = null;
+  window.buildFinalClassBeastSvg = null;
+
+  // Мягко добавляем кнопку "Герои" в Альбом, когда он открыт
+  setInterval(function() {
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    const txt = body.textContent || '';
+    if (txt.includes('Альбом') && !body.querySelector('.album-heroes-tab-btn') && !body.querySelector('.hero-album-glow-card')) {
+      const row = body.querySelector('div[style*="overflow-x"]') || body.children.item(1);
+      if (row && row.tagName === 'DIV') {
+        const hBtn = document.createElement('button');
+        hBtn.type = 'button';
+        hBtn.className = 'album-heroes-tab-btn';
+        hBtn.style.cssText = 'background:linear-gradient(180deg,#fde047,#f59e0b);color:#451a03;border:2px solid #78350f;border-radius:10px;padding:4px 9px;font-size:10px;font-weight:900;cursor:pointer;flex-shrink:0;box-shadow:0 0 8px #fbbf24';
+        hBtn.innerText = 'Герои';
+        hBtn.onclick = function() {
+          if (typeof window.renderHeroesInAlbum === 'function') window.renderHeroesInAlbum();
+        };
+        row.appendChild(hBtn);
+      }
+    }
+  }, 400);
+})();
+</script>
 </body>
 </html>
 
