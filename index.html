@@ -7485,6 +7485,220 @@ setInterval(() => {
   }
 })();
 </script>
+  <style>
+@keyframes dragonFireBreath {
+  0%, 100% { transform: scaleX(0.45) scaleY(0.7); opacity: 0.35; }
+  50% { transform: scaleX(1.18) scaleY(1.12); opacity: 1; }
+}
+@keyframes fourLegWolfTail {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(14deg); }
+}
+@keyframes fourLegTigerTail {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-16deg); }
+}
+@keyframes throneHeroTrickJump {
+  0%   { transform: translateY(0) scale(1); }
+  35%  { transform: translateY(-16px) scale(1.14) rotate(-4deg); }
+  70%  { transform: translateY(-6px) scale(1.06) rotate(3deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+.dragon-fire-jet { transform-origin: 96px 39px; animation: dragonFireBreath 1.1s ease-in-out infinite; }
+.wolf-4leg-tail { transform-origin: 24px 58px; animation: fourLegWolfTail 1.2s ease-in-out infinite; }
+.tiger-4leg-tail { transform-origin: 22px 56px; animation: fourLegTigerTail 1.3s ease-in-out infinite; }
+.throne-trick-active { animation: throneHeroTrickJump 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important; }
+</style>
+
+<script>
+(function upgradeFourLeggedBeastsAndRaccoonFlask() {
+  const prevRenderer = window.renderFullBodyArmedHero;
+  if (typeof prevRenderer === 'function') {
+    window.renderFullBodyArmedHero = function(heroId, size) {
+      // Оставляем 3-го (Филина) и 5-го (Феникса) как есть
+      if (heroId === 'sphinx' || heroId === 'phoenix') {
+        return prevRenderer(heroId, size);
+      }
+
+      if (heroId === 'alchemist') {
+        // ЛЕСНОЙ ЕНОТ: с передними лапками, в которых он держит стеклянную колбу с эликсиром и горлышком
+        const raccoonWithFlaskSvg =
+          '<svg viewBox="0 0 110 105" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+            '<ellipse cx="54" cy="95" rx="32" ry="6.5" fill="rgba(16,185,129,0.28)"/>' +
+            '<g class="raccoon-tail-anim">' +
+              '<path d="M32,76 Q2,76 4,46 Q12,34 22,46 Q20,64 34,68 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>' +
+              '<path d="M8,64 Q15,61 21,64" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>' +
+              '<path d="M6,52 Q13,49 19,52" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>' +
+            '</g>' +
+            '<g class="raccoon-body-anim">' +
+              '<path d="M30,88 Q26,62 38,44 L64,44 Q74,62 68,88 Z" fill="#64748b" stroke="#1e293b" stroke-width="2.4"/>' +
+              '<ellipse cx="52" cy="68" rx="13" ry="16" fill="#cbd5e1"/>' +
+              '<ellipse cx="41" cy="90" rx="7.5" ry="4.5" fill="#1e293b"/>' +
+              '<ellipse cx="63" cy="90" rx="7.5" ry="4.5" fill="#1e293b"/>' +
+              // Левая и правая передние лапки енота, протянутые к колбе
+              '<path d="M35,54 Q46,66 66,64" fill="none" stroke="#475569" stroke-width="7.5" stroke-linecap="round"/>' +
+              '<path d="M35,54 Q46,66 66,64" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>' +
+              '<path d="M68,52 Q76,58 78,63" fill="none" stroke="#475569" stroke-width="7.5" stroke-linecap="round"/>' +
+              // Настоящая стеклянная колба-зелье с горлышком, пробкой и пузырьками
+              '<circle cx="74" cy="67" r="10.5" fill="#d1fae5" stroke="#064e3b" stroke-width="2.2"/>' +
+              '<path d="M64.5,67 A10,10 0 0,0 83.5,67 Z" fill="#10b981"/>' +
+              '<rect x="70.5" y="51" width="7" height="7" rx="1.5" fill="#d1fae5" stroke="#064e3b" stroke-width="2"/>' +
+              '<rect x="69.5" y="47.5" width="9" height="4" rx="1.5" fill="#d97706" stroke="#78350f" stroke-width="1.6"/>' +
+              '<circle cx="72" cy="70" r="1.8" fill="#fef08a"/>' +
+              '<circle cx="76" cy="63" r="1.5" fill="#ffffff"/>' +
+              // Ладошки енота, обхватывающие колбу
+              '<circle cx="64" cy="65" r="4" fill="#1e293b"/>' +
+              '<circle cx="82" cy="64" r="4" fill="#1e293b"/>' +
+              // Голова енота с чёрной маской и короной
+              '<circle cx="52" cy="31" r="19" fill="#94a3b8" stroke="#1e293b" stroke-width="2.4"/>' +
+              '<polygon points="34,20 33,5 45,15" fill="#64748b" stroke="#1e293b" stroke-width="2.2"/>' +
+              '<polygon points="70,20 71,5 59,15" fill="#64748b" stroke="#1e293b" stroke-width="2.2"/>' +
+              '<polygon points="40,14 45,4 52,11 59,4 64,14 60,18 44,18" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>' +
+              '<ellipse cx="44" cy="30" rx="7.5" ry="5.5" fill="#1e293b"/>' +
+              '<ellipse cx="60" cy="30" rx="7.5" ry="5.5" fill="#1e293b"/>' +
+              '<ellipse cx="52" cy="38" rx="9" ry="7" fill="#f8fafc"/>' +
+              '<circle cx="44" cy="30" r="2.8" fill="#fde047"/><circle cx="44.5" cy="29.5" r="1.2" fill="#0f172a"/>' +
+              '<circle cx="60" cy="30" r="2.8" fill="#fde047"/><circle cx="60.5" cy="29.5" r="1.2" fill="#0f172a"/>' +
+              '<ellipse cx="52" cy="35" rx="3.2" ry="2.2" fill="#0f172a"/>' +
+              '<path d="M47,40 Q52,44 57,40" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>' +
+            '</g>' +
+          '</svg>';
+
+        return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+          raccoonWithFlaskSvg +
+        '</div>';
+      }
+
+      if (heroId === 'knight') {
+        // СЕВЕРНЫЙ ВОЛК НА ЧЕТЫРЁХ ЛАПАХ (настоящая звериная стойка в профиль/3/4)
+        const realFourLegWolf =
+          '<svg viewBox="0 0 125 100" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+            '<ellipse cx="60" cy="91" rx="42" ry="6.5" fill="rgba(0,0,0,0.28)"/>' +
+            '<g class="wolf-4leg-tail">' +
+              '<path d="M25,58 Q-2,56 2,34 Q10,26 18,38 Q16,48 28,52 Z" fill="#475569" stroke="#0f172a" stroke-width="2.3" stroke-linejoin="round"/>' +
+              '<path d="M2,34 Q7,28 13,34 Q9,39 3,38 Z" fill="#f8fafc"/>' +
+            '</g>' +
+            '<path d="M30,66 L24,88 L33,88 L38,68 Z" fill="#475569" stroke="#0f172a" stroke-width="2.1"/>' +
+            '<path d="M72,66 L70,88 L79,88 L81,68 Z" fill="#64748b" stroke="#0f172a" stroke-width="2.1"/>' +
+            '<path d="M24,56 Q28,42 52,44 L78,42 Q90,48 84,66 Q58,72 26,66 Z" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>' +
+            '<path d="M64,42 Q78,44 86,58 Q74,68 62,64 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>' +
+            '<path d="M35,64 L32,89 L42,89 L45,65 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="2.3"/>' +
+            '<path d="M76,63 L79,89 L89,89 L86,63 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.3"/>' +
+            '<ellipse cx="37" cy="90" rx="6.5" ry="3.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8"/>' +
+            '<ellipse cx="84" cy="90" rx="6.5" ry="3.5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>' +
+            '<polygon points="68,28 65,9 78,21" fill="#475569" stroke="#0f172a" stroke-width="2.3"/>' +
+            '<polygon points="84,27 90,8 94,23" fill="#64748b" stroke="#0f172a" stroke-width="2.3"/>' +
+            '<path d="M65,35 Q68,19 84,19 Q95,20 97,29 L112,33 Q112,41 100,43 L82,44 Q67,44 65,35 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M84,35 L111,34 Q110,41 99,43 L83,42 Z" fill="#f8fafc"/>' +
+            '<ellipse cx="111" cy="34" rx="3.4" ry="2.4" fill="#0f172a"/>' +
+            '<polygon points="82,25 92,27 89,31 82,30" fill="#38bdf8" stroke="#0f172a" stroke-width="1.4"/>' +
+            '<polygon points="71,19 75,9 81,16 87,9 91,19 88,22 74,22" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/>' +
+          '</svg>';
+
+        return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+          realFourLegWolf +
+        '</div>';
+      }
+      if (heroId === 'kitsune') {
+        // ОГНЕДЫШАЩИЙ ЧЕТВЕРОНОГИЙ ДРАКОН: настоящая анатомия зверя на 4 лапах, длинный хвост, крылья и пламя из пасти
+        const fireBreathingDragon =
+          '<svg viewBox="0 0 130 102" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+            '<ellipse cx="58" cy="92" rx="42" ry="6.5" fill="rgba(220,38,38,0.28)"/>' +
+            // Длинный изогнутый драконий хвост со спинными шипами и пикой
+            '<path d="M26,64 Q-4,76 -2,48 Q0,34 10,40 Q8,56 28,56 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2.3" stroke-linejoin="round"/>' +
+            '<polygon points="10,40 2,28 16,35 14,44" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
+            // Дальнее и ближнее перепончатые крылья дракона
+            '<path d="M48,46 Q28,10 14,26 Q24,30 28,38 Q36,35 42,46 Z" fill="#d97706" stroke="#78350f" stroke-width="2.1"/>' +
+            '<path d="M56,46 Q46,4 22,16 Q34,24 38,34 Q46,32 52,46 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2.3" stroke-linejoin="round"/>' +
+            // Дальние лапы дракона
+            '<path d="M32,66 L26,89 L36,89 L40,68 Z" fill="#b91c1c" stroke="#450a0a" stroke-width="2.1"/>' +
+            '<path d="M68,66 L66,89 L76,89 L77,68 Z" fill="#b91c1c" stroke="#450a0a" stroke-width="2.1"/>' +
+            // Мускулистое горизонтальное тело дракона с золотым брюшком
+            '<path d="M24,58 Q30,42 56,44 L78,40 Q88,48 82,66 Q54,74 26,66 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.5"/>' +
+            '<path d="M40,64 Q60,68 78,61 Q72,70 40,68 Z" fill="#fde047"/>' +
+            // Ближние когтистые лапы дракона
+            '<path d="M38,64 L35,90 L46,90 L48,66 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.3"/>' +
+            '<path d="M74,62 L78,90 L88,90 L84,62 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.3"/>' +
+            '<path d="M33,90 L48,90 L46,93 L34,93 Z" fill="#fef08a" stroke="#78350f" stroke-width="1.4"/>' +
+            '<path d="M76,90 L90,90 L88,93 L77,93 Z" fill="#fef08a" stroke="#78350f" stroke-width="1.4"/>' +
+            // Рога, рельефная голова дракона и зловещий глаз
+            '<path d="M70,22 Q60,7 54,11 Q62,19 67,26 Z" fill="#fde047" stroke="#78350f" stroke-width="2"/>' +
+            '<path d="M80,21 Q76,5 69,7 Q75,16 77,24 Z" fill="#fde047" stroke="#78350f" stroke-width="2"/>' +
+            '<path d="M66,32 Q68,18 83,18 Q94,19 96,28 L108,32 Q107,38 96,39 L105,43 Q96,46 82,44 Q67,43 66,32 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<polygon points="81,24 91,26 88,31 81,30" fill="#fde047" stroke="#450a0a" stroke-width="1.5"/>' +
+            '<line x1="86" y1="25" x2="86" y2="30" stroke="#0f172a" stroke-width="2"/>' +
+            // Корона дракона
+            '<polygon points="71,18 75,8 81,15 87,8 91,18 88,21 74,21" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/>' +
+            // Анимированное пламя, вырывающееся из пасти дракона
+            '<g class="dragon-fire-jet">' +
+              '<path d="M98,37 Q114,29 128,38 Q116,42 124,47 Q110,48 98,41 Z" fill="#f97316" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round"/>' +
+              '<path d="M99,38 Q110,34 119,39 Q110,43 99,40 Z" fill="#fde047"/>' +
+            '</g>' +
+          '</svg>';
+
+        return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+          fireBreathingDragon +
+        '</div>';
+      }
+      // 6-й Герой (750 ур.): АСТРАЛЬНЫЙ БЕЛЫЙ ТИГР НА ЧЕТЫРЁХ ЛАПАХ (как Шер-Хан из «Маугли», но снежно-белый с неоновыми полосами)
+      const mauglisWhiteTiger =
+        '<svg viewBox="0 0 130 102" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="60" cy="92" rx="44" ry="6.5" fill="rgba(6,182,212,0.34)"/>' +
+          '<polygon class="tiger-star-1" points="16,22 18,27 23,27 19,30 20,35 16,32 12,35 13,30 9,27 14,27" fill="#fde047"/>' +
+          '<polygon class="tiger-star-2" points="110,18 112,23 117,23 113,26 114,31 110,28 106,31 107,26 103,23 108,23" fill="#38bdf8"/>' +
+          // Длинный изогнутый полосатый хвост тигра
+          '<g class="tiger-4leg-tail">' +
+            '<path d="M24,56 Q-4,62 -2,36 Q2,24 11,30 Q8,48 26,50 Z" fill="#f8fafc" stroke="#164e63" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M1,46 L8,45 M2,36 L9,35 M12,52 L16,47" stroke="#06b6d4" stroke-width="2.8" stroke-linecap="round"/>' +
+          '</g>' +
+          // Дальние тигриные лапы
+          '<path d="M28,66 L22,89 L32,89 L37,68 Z" fill="#e2e8f0" stroke="#164e63" stroke-width="2.1"/>' +
+          '<path d="M74,66 L72,89 L82,89 L84,68 Z" fill="#e2e8f0" stroke="#164e63" stroke-width="2.1"/>' +
+          // Мощный мускулистый корпус белого тигра в грациозной стойке
+          '<path d="M22,56 Q28,40 56,42 L84,40 Q94,48 88,67 Q58,74 24,66 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.6"/>' +
+          // Светящиеся неоново-бирюзовые полосы по спине, бокам и лапам
+          '<g class="tiger-neon-stripes">' +
+            '<path d="M36,42 L34,54 M46,42 L44,56 M56,42 L55,55 M66,42 L65,54 M34,76 L41,75 M80,75 L88,74" stroke="#06b6d4" stroke-width="3" stroke-linecap="round"/>' +
+          '</g>' +
+          // Ближние мощные тигриные лапы с когтистыми подушечками
+          '<path d="M34,64 L31,90 L42,90 L45,65 Z" fill="#f8fafc" stroke="#164e63" stroke-width="2.4"/>' +
+          '<path d="M78,62 L81,90 L92,90 L88,62 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.4"/>' +
+          '<ellipse cx="36.5" cy="91" rx="7" ry="3.8" fill="#cffafe" stroke="#164e63" stroke-width="1.9"/>' +
+          '<ellipse cx="86.5" cy="91" rx="7" ry="3.8" fill="#cffafe" stroke="#164e63" stroke-width="1.9"/>' +
+          // Широкая хищная голова тигра с пышными бакенбардами, короной и звёздными глазами
+          '<circle cx="75" cy="24" r="6.5" fill="#f8fafc" stroke="#164e63" stroke-width="2.2"/>' +
+          '<circle cx="96" cy="23" r="6.5" fill="#f8fafc" stroke="#164e63" stroke-width="2.2"/>' +
+          '<path d="M68,34 Q70,18 87,18 Q101,19 103,29 L115,34 Q115,43 102,45 L84,45 Q69,44 68,34 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.5" stroke-linejoin="round"/>' +
+          '<path d="M66,36 L60,39 L67,41 L62,44 L71,44" fill="#e0f2fe" stroke="#164e63" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<g class="tiger-neon-stripes">' +
+            '<path d="M84,19 L84,25 M89,19 L89,25 M72,33 L78,34 M72,38 L78,38" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round"/>' +
+          '</g>' +
+          '<polygon points="75,18 80,7 87,15 94,7 99,18 95,21 79,21" fill="#fde047" stroke="#b45309" stroke-width="1.9"/>' +
+          '<circle cx="87" cy="13" r="2.3" fill="#ec4899"/>' +
+          '<polygon points="86,25 97,27 94,32 86,31" fill="#22d3ee" stroke="#164e63" stroke-width="1.4"/>' +
+          '<circle cx="92" cy="28.5" r="1.4" fill="#fff"/>' +
+          '<ellipse cx="113" cy="35" rx="3.5" ry="2.5" fill="#f472b6" stroke="#831843" stroke-width="1.4"/>' +
+          '<path d="M93,40 Q103,44 112,39" fill="none" stroke="#164e63" stroke-width="2.1" stroke-linecap="round"/>' +
+        '</svg>';
+
+      return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+        mauglisWhiteTiger +
+      '</div>';
+    };
+  }
+
+  // Живые трюки Героев на 13-м Троне каждые 14 секунд
+  setInterval(function() {
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (!bar || bar.style.display === 'none') return;
+    const ped = bar.querySelector('.royal-throne-pedestal');
+    if (!ped) return;
+    ped.classList.remove('throne-trick-active');
+    void ped.offsetWidth;
+    ped.classList.add('throne-trick-active');
+  }, 14000);
+})();
+</script>
 </body>
 </html>
 
