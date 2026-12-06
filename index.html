@@ -5418,6 +5418,34 @@ setInterval(() => {
   }, 500);
 })();
 </script>
+  <script>
+(function guaranteeParachuteLandingAndTimerReset() {
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+  const PARA_STEP = 15 * 60 * 1000;
+
+  setInterval(function() {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const now = Date.now();
+    let target = Number(localStorage.getItem(PARA_KEY) || '0');
+
+    // Если таймера ещё нет или он ушёл в прошлое (дошёл до 00:00)
+    if (target <= now) {
+      const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
+      if (emptyIdx !== -1) {
+        // Сажаем мультяшный парашютик на свободную лежанку и запускаем новый отсчёт на 15 мин!
+        st.grid[emptyIdx] = -1;
+        const nextTs = now + PARA_STEP;
+        localStorage.setItem(PARA_KEY, String(nextTs));
+        window.nextParaTs = nextTs;
+
+        if (typeof save === 'function') save();
+        if (typeof renderBoard === 'function') renderBoard();
+        if (typeof toast === 'function') toast('🪂 Воздушная посылка приземлилась на лежанку!');
+      }
+    }
+  }, 1000);
+})();
+</script>
 </body>
 </html>
 
