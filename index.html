@@ -5854,8 +5854,41 @@ setInterval(() => {
   }, 500);
 })();
 </script>
+  <script>
+(function fixTabletDirectMenuAndSingleBackBtn() {
+  // 1. Убираем двойную кнопку «Назад в меню» (оставляем ровно одну при переходе в любой раздел)
+  const cleanSwitch = window.switchTabletTab;
+  window.switchTabletTab = function(tab, filterArg) {
+    if (typeof cleanSwitch === 'function') cleanSwitch(tab, filterArg);
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    const bars = body.querySelectorAll('.pad-back-bar');
+    if (bars.length > 1) {
+      for (let i = 1; i < bars.length; i++) bars[i].remove();
+    }
+  };
+
+  window.openTabletSection = function(secName, filterArg) {
+    if (typeof window.switchTabletTab === 'function') {
+      window.switchTabletTab(secName, filterArg);
+    }
+  };
+
+  // 2. При нажатии на саму иконку Планшета сразу показываем главный экран выбора разделов
+  const tabletTrigger = document.querySelector('[onclick*="tabletWin"]') || document.getElementById('tabletBtn');
+  if (tabletTrigger) {
+    tabletTrigger.addEventListener('click', function() {
+      if (typeof window.renderTabletHomeMenu === 'function') {
+        window.renderTabletHomeMenu();
+        setTimeout(window.renderTabletHomeMenu, 0);
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
 
