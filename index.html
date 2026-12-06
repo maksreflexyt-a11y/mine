@@ -9495,6 +9495,74 @@ setInterval(() => {
   }
 })();
 </script>
+  <script>
+(function enforceRealBeastAnatomyInAllAlbumTabsAndBeds() {
+  if (typeof window.buildFinalClassBeastSvg !== 'function') return;
+
+  function patchAllBeastSpritesIn(root) {
+    if (!root || !root.querySelectorAll) return;
+
+    // 1. Все карточки в Альбоме (включая все вкладки классов и скрытые карточки)
+    const tablet = document.getElementById('tabletBody');
+    if (tablet && (root === tablet || tablet.contains(root) || root.contains(tablet))) {
+      tablet.querySelectorAll('div').forEach(function(card) {
+        if (card.classList.contains('hero-album-glow-card')) return;
+        const m = (card.textContent || '').match(/Ур\.\s*(\d+)/);
+        const svg = card.querySelector('svg');
+        if (m && svg && card.children.length <= 4 && svg.dataset.realBeastDone !== '1') {
+          const lvl = Number(m[1]);
+          if (lvl > 60) {
+            const w = svg.getAttribute('width') || 48;
+            const oldFilter = svg.style.filter || '';
+            const oldClass = svg.getAttribute('class') || '';
+            const wrap = document.createElement('div');
+            wrap.innerHTML = window.buildFinalClassBeastSvg(lvl, Number(w));
+            const newSvg = wrap.firstElementChild;
+            if (newSvg) {
+              newSvg.dataset.realBeastDone = '1';
+              newSvg.dataset.finalBeastLocked = '1';
+              if (oldFilter) newSvg.style.filter = oldFilter;
+              if (oldClass) newSvg.setAttribute('class', oldClass);
+              svg.replaceWith(newSvg);
+            }
+          }
+        }
+      });
+    }
+
+    // 2. Все 12 лежанок на игровом поле
+    if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
+      document.querySelectorAll('.bed-slot').forEach(function(slot, idx) {
+        const lvl = st.grid[idx];
+        if (lvl > 60) {
+          const oldSvg = slot.querySelector('svg');
+          if (oldSvg && oldSvg.dataset.realBeastDone !== '1' && !slot.querySelector('[data-clean-para-slot]')) {
+            const w = oldSvg.getAttribute('width') || 54;
+            const wrap = document.createElement('div');
+            wrap.innerHTML = window.buildFinalClassBeastSvg(lvl, Number(w));
+            const newSvg = wrap.firstElementChild;
+            if (newSvg) {
+              newSvg.dataset.realBeastDone = '1';
+              newSvg.dataset.finalBeastLocked = '1';
+              oldSvg.replaceWith(newSvg);
+            }
+          }
+        }
+      });
+    }
+  }
+
+  // Наблюдаем за любыми изменениями в Альбоме и на лежанках (срабатывает мгновенно в микрозадаче без мерцания)
+  const obs = new MutationObserver(function(mutations) {
+    mutations.forEach(function(m) {
+      if (m.target) patchAllBeastSpritesIn(m.target);
+    });
+  });
+
+  obs.observe(document.body, { childList: true, subtree: true });
+  patchAllBeastSpritesIn(document.body);
+})();
+</script>
 </body>
 </html>
 
