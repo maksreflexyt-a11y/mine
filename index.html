@@ -5886,6 +5886,95 @@ setInterval(() => {
   }
 })();
 </script>
+  <style>
+@keyframes smoothParaFlyIn {
+  0% { transform: translateY(-140px) scale(0.6) rotate(-8deg); opacity: 0; }
+  40% { transform: translateY(-45px) scale(0.95) rotate(6deg); opacity: 1; }
+  75% { transform: translateY(6px) scale(1.04) rotate(-3deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+}
+.para-smooth-landing { animation: smoothParaFlyIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+</style>
+
+<script>
+(function lockParachuteOnBoardUntilClicked() {
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+  const PARA_STEP = 15 * 60 * 1000;
+  window.lockedParaSlots = JSON.parse(localStorage.getItem('psygame_locked_paras') || '{}');
+
+  function saveLockedParas() {
+    localStorage.setItem('psygame_locked_paras', JSON.stringify(window.lockedParaSlots));
+  }
+
+  // 1. Защищаем все приземлившиеся парашюты от стирания старыми скриптами
+  setInterval(function() {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const now = Date.now();
+    const target = Number(localStorage.getItem(PARA_KEY) || '0');
+
+    // Восстанавливаем каждый активный парашют, если старый скрипт попытался его стереть
+    let needRedraw = false;
+    Object.keys(window.lockedParaSlots).forEach(function(idxStr) {
+      const idx = Number(idxStr);
+      const tier = window.lockedParaSlots[idx];
+      if (tier && st.grid[idx] !== -1) {
+        st.grid[idx] = -1;
+        if (!window.paraTiers) window.paraTiers = {};
+        window.paraTiers[idx] = tier;
+        needRedraw = true;
+      }
+    });
+    if (needRedraw && typeof renderBoard === 'function') renderBoard();
+
+    // 2. Когда таймер 15 минут дошёл до нуля — выпускаем новый парашют на свободную лежанку
+    if (target <= now) {
+      const emptyIdx = st.grid.findIndex(function(v, idx) {
+        return v === 0 && !window.lockedParaSlots[idx];
+      });
+      if (emptyIdx !== -1) {
+        const nextTs = now + PARA_STEP;
+        localStorage.setItem(PARA_KEY, String(nextTs));
+        window.nextParaTs = nextTs;
+
+        const r = Math.random();
+        const tier = r < 0.001 ? 4 : (r < 0.10 ? 3 : (r < 0.40 ? 2 : 1));
+        window.lockedParaSlots[emptyIdx] = tier;
+        saveLockedParas();
+
+        if (!window.paraTiers) window.paraTiers = {};
+        window.paraTiers[emptyIdx] = tier;
+        localStorage.setItem('psygame_para_tiers', JSON.stringify(window.paraTiers));
+
+        st.grid[emptyIdx] = -1;
+        if (typeof save === 'function') save();
+        if (typeof renderBoard === 'function') renderBoard();
+
+        // Запускаем плавный спуск купола сверху вниз на 1.4 секунды
+        setTimeout(function() {
+          const slot = document.querySelectorAll('.bed-slot').item(emptyIdx);
+          const svg = slot?.querySelector('svg');
+          if (svg) svg.classList.add('para-smooth-landing');
+        }, 20);
+
+        if (typeof window.playParaLandSoundByTier === 'function') {
+          window.playParaLandSoundByTier(tier);
+        }
+        if (typeof toast === 'function') {
+          toast('Воздушная посылка приземлилась на лежанку!');
+        }
+      }
+    }
+  }, 200);
+
+  // 3. Снимаем блокировку с клетки только когда игрок сам нажал и открыл коробку
+  const origOpenBox = window.openMysteryDropBox;
+  window.openMysteryDropBox = function(slotIdx) {
+    delete window.lockedParaSlots[slotIdx];
+    saveLockedParas();
+    if (typeof origOpenBox === 'function') origOpenBox(slotIdx);
+  };
+})();
+</script>
 </body>
 </html>
 
