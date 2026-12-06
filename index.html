@@ -6194,6 +6194,78 @@ setInterval(() => {
   window.nextParaTs = prodTs;
 })();
 </script>
+  <style>
+@keyframes cleanEmojiParaDrop {
+  0% { transform: translateY(-140px) scale(0.65); opacity: 0; }
+  65% { transform: translateY(6px) scale(1.06); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.clean-para-fall { animation: cleanEmojiParaDrop 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards !important; }
+.clean-para-svg { display: none !important; }
+</style>
+
+<script>
+(function cleanStableEmojiParachute() {
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+  const STEP_15M = 15 * 60 * 1000;
+
+  // Отключаем перехватчики цветных SVG-парашютов, чтобы убрать мерцание
+  window.getColoredCartoonParaSvg = function() { return ''; };
+
+  // Сбрасываем лишние блокировки клеток
+  window.lockedParaSlots = {};
+  window.paraTiers = {};
+  localStorage.removeItem('psygame_locked_paras');
+  localStorage.removeItem('psygame_para_tiers');
+
+  // Убираем второй дублирующий парашют, если он остался на доске
+  if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
+    let foundFirst = false;
+    for (let i = 0; i < st.grid.length; i++) {
+      if (st.grid[i] < 0) {
+        if (!foundFirst) {
+          foundFirst = true;
+        } else {
+          st.grid[i] = 0;
+        }
+      }
+    }
+    if (typeof save === 'function') save();
+  }
+
+  // Плавная анимация падения при появлении нового парашюта и строгий 15-минутный таймер
+  const animatedSlots = {};
+  const origRender = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof origRender === 'function') origRender();
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+
+    const slots = document.querySelectorAll('.bed-slot');
+    st.grid.forEach(function(val, i) {
+      const slot = slots.item(i);
+      if (!slot) return;
+      if (val < 0) {
+        if (!animatedSlots[i]) {
+          animatedSlots[i] = true;
+          slot.classList.remove('clean-para-fall');
+          void slot.offsetWidth;
+          slot.classList.add('clean-para-fall');
+        }
+      } else {
+        delete animatedSlots[i];
+        slot.classList.remove('clean-para-fall');
+      }
+    });
+  };
+
+  // Переводим таймер на ровные 15 минут
+  const nextTs = Date.now() + STEP_15M;
+  localStorage.setItem(PARA_KEY, String(nextTs));
+  window.nextParaTs = nextTs;
+
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
 </body>
 </html>
 
