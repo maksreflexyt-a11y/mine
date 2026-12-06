@@ -10233,8 +10233,212 @@ setInterval(() => {
   }
 })();
 </script>
+  <script>
+(function upgradeMowgliTigersAndFixTransparency() {
+  // 1. Защита 13-го Трона: убираем случайное появление значка рыбки вместо Героя
+  setInterval(function() {
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (!bar || bar.style.display === 'none') return;
+    const ped = bar.querySelector('.royal-throne-pedestal');
+    if (ped && !ped.querySelector('.native-hero-wrap') && typeof window.renderFullBodyArmedHero === 'function') {
+      const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+      const heroId = (saved && saved.activeId) || 'alchemist';
+      ped.innerHTML = window.renderFullBodyArmedHero(heroId, 52);
+    }
+  }, 400);
+
+  // 2. Перерисовываем Императоров-Тигров (500-740) в анатомии как в «Маугли» и Особых (741-750) без конфликта ID градиентов
+  const prevBuilder = window.buildFinalClassBeastSvg;
+  window.buildFinalClassBeastSvg = function(lvl, size) {
+    const n = Number(lvl) || 1;
+    const s = size || 52;
+
+    // 500-740: ИМПЕРАТОРЫ-ТИГРЫ с анатомией хищника как в мультфильме «Маугли»
+    if (n >= 500 && n <= 740) {
+      const mowgliTigers = [
+        { fur: '#f97316', shade: '#c2410c', belly: '#fff7ed', stripe: '#1e1b4b', eye: '#fde047', dark: '#431407' },
+        { fur: '#f8fafc', shade: '#cbd5e1', belly: '#ffffff', stripe: '#0284c7', eye: '#38bdf8', dark: '#0c4a6e' },
+        { fur: '#facc15', shade: '#ca8a04', belly: '#fefce8', stripe: '#451a03', eye: '#38bdf8', dark: '#451a03' },
+        { fur: '#a855f7', shade: '#6b21a8', belly: '#f3e8ff', stripe: '#fde047', eye: '#f472b6', dark: '#2e1065' },
+        { fur: '#10b981', shade: '#047857', belly: '#ecfdf5', stripe: '#fef08a', eye: '#fde047', dark: '#022c22' },
+        { fur: '#e11d48', shade: '#9f1239', belly: '#fff1f2', stripe: '#fde047', eye: '#38bdf8', dark: '#4c0519' }
+      ];
+      const t = mowgliTigers[n % mowgliTigers.length];
+
+      return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 142 106" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="68" cy="96" rx="48" ry="7" fill="rgba(0,0,0,0.28)"/>' +
+        '<path d="M24,54 Q-4,60 -2,28 Q2,16 12,24 Q9,45 27,48 Z" fill="' + t.fur + '" stroke="' + t.dark + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M1,42 L10,41 M2,31 L11,30 M13,49 L19,44" stroke="' + t.stripe + '" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M30,64 L23,91 L35,91 L41,66 Z" fill="' + t.shade + '" stroke="' + t.dark + '" stroke-width="2.1"/>' +
+        '<path d="M78,62 L75,91 L87,91 L89,64 Z" fill="' + t.shade + '" stroke="' + t.dark + '" stroke-width="2.1"/>' +
+        '<path d="M20,52 Q28,34 58,37 L88,34 Q100,45 92,68 Q72,72 56,64 Q38,72 22,63 Z" fill="' + t.fur + '" stroke="' + t.dark + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M68,36 Q86,38 94,55 Q82,68 65,63 Z" fill="' + t.belly + '"/>' +
+        '<path d="M24,55 Q38,65 55,61 Q44,69 25,63 Z" fill="' + t.shade + '"/>' +
+        '<path d="M35,38 L33,52 M46,37 L44,54 M57,37 L56,53 M68,37 L67,51" stroke="' + t.stripe + '" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<path d="M36,61 L31,92 L45,92 L48,63 Z" fill="' + t.fur + '" stroke="' + t.dark + '" stroke-width="2.4"/>' +
+        '<path d="M82,59 L85,92 L99,92 L94,59 Z" fill="' + t.fur + '" stroke="' + t.dark + '" stroke-width="2.4"/>' +
+        '<ellipse cx="38" cy="93" rx="8" ry="4" fill="' + t.belly + '" stroke="' + t.dark + '" stroke-width="1.8"/>' +
+        '<ellipse cx="92" cy="93" rx="8" ry="4" fill="' + t.belly + '" stroke="' + t.dark + '" stroke-width="1.8"/>' +
+        '<path d="M34,76 L42,75 M85,75 L94,74" stroke="' + t.stripe + '" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<circle cx="78" cy="20" r="6.8" fill="' + t.fur + '" stroke="' + t.dark + '" stroke-width="2.2"/>' +
+        '<circle cx="101" cy="19" r="6.8" fill="' + t.fur + '" stroke="' + t.dark + '" stroke-width="2.2"/>' +
+        '<path d="M70,32 Q72,14 91,14 Q106,15 109,26 L122,32 Q122,43 108,45 L87,45 Q71,44 70,32 Z" fill="' + t.fur + '" stroke="' + t.dark + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<path d="M69,34 L61,38 L70,41 L63,45 L74,45" fill="' + t.belly + '" stroke="' + t.dark + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M87,16 L87,22 M93,16 L93,22 M75,31 L82,32 M75,37 L82,37" stroke="' + t.stripe + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<polygon points="89,23 101,25 98,30 89,29" fill="' + t.eye + '" stroke="' + t.dark + '" stroke-width="1.5"/>' +
+        '<circle cx="95.5" cy="26.5" r="1.5" fill="#0f172a"/>' +
+        '<ellipse cx="119" cy="33" rx="3.8" ry="2.6" fill="' + t.dark + '"/>' +
+        '<path d="M98,39 Q109,44 119,38" fill="none" stroke="' + t.dark + '" stroke-width="2.2" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+    // 741-750: 10 офигенных, полностью непрозрачных 3D-Особых (без конфликта ID градиентов!)
+    if (n >= 741 && n <= 750) {
+      const idx = n - 741;
+
+      // 741 и 746: Королевская Неоновая Медуза с куполом-кристаллом и светящимися щупальцами
+      if (idx === 0 || idx === 5) {
+        const dome = idx === 5 ? '#fde047' : '#f472b6';
+        const rim = idx === 5 ? '#d97706' : '#86198f';
+        return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 124 114" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<ellipse cx="62" cy="104" rx="36" ry="6.5" fill="rgba(236,72,153,0.38)"/>' +
+          '<path d="M36,52 Q24,74 33,98 M47,54 Q40,79 47,102 M62,55 Q58,82 64,104 M77,54 Q82,79 75,100 M88,52 Q100,74 91,96" fill="none" stroke="' + dome + '" stroke-width="4" stroke-linecap="round"/>' +
+          '<path d="M24,50 Q24,10 62,10 Q100,10 100,50 Q80,59 62,52 Q44,59 24,50 Z" fill="' + dome + '" stroke="' + rim + '" stroke-width="2.5"/>' +
+          '<path d="M34,42 Q38,18 62,18 Q84,18 88,40 Q72,44 62,38 Q50,44 34,42 Z" fill="#ffffff" opacity="0.45"/>' +
+          '<circle cx="49" cy="36" r="3.6" fill="#fef08a" stroke="#0f172a" stroke-width="1.2"/>' +
+          '<circle cx="75" cy="36" r="3.6" fill="#fef08a" stroke="#0f172a" stroke-width="1.2"/>' +
+        '</svg>';
+      }
+
+      // 742 и 747: Императорский Кит-Нарвал с золотым витым бивнем и фонтаном звёзд
+      if (idx === 1 || idx === 6) {
+        const body = idx === 6 ? '#fb7185' : '#38bdf8';
+        const belly = idx === 6 ? '#ffe4e6' : '#e0f2fe';
+        const dark = idx === 6 ? '#881337' : '#0c4a6e';
+        return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 138 108" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<ellipse cx="64" cy="98" rx="48" ry="7" fill="rgba(56,189,248,0.4)"/>' +
+          '<path d="M22,58 Q0,40 5,26 Q16,37 24,48 Q11,65 5,58 Q14,52 24,54 Z" fill="' + dark + '" stroke="#0f172a" stroke-width="2.3"/>' +
+          '<path d="M22,54 Q36,25 79,27 Q108,29 112,52 Q108,77 64,77 Q32,77 22,54 Z" fill="' + body + '" stroke="' + dark + '" stroke-width="2.6"/>' +
+          '<path d="M36,60 Q69,68 106,56 Q93,75 56,75 Q38,73 36,60 Z" fill="' + belly + '"/>' +
+          '<path d="M58,64 Q48,82 62,86 Q71,75 68,64 Z" fill="' + dark + '" stroke="#0f172a" stroke-width="2"/>' +
+          '<polygon points="110,45 137,33 111,53" fill="#fde047" stroke="#92400e" stroke-width="2"/>' +
+          '<circle cx="92" cy="45" r="4" fill="#fef08a"/><circle cx="93" cy="44.5" r="1.7" fill="#0f172a"/>' +
+        '</svg>';
+      }
+
+      // 743 и 748: Астральный Дельфин-Звездочёт в прыжке
+      if (idx === 2 || idx === 7) {
+        const dCol = idx === 7 ? '#c084fc' : '#0284c7';
+        const dBel = idx === 7 ? '#f3e8ff' : '#bae6fd';
+        return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 138 108" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<ellipse cx="68" cy="98" rx="44" ry="7" fill="rgba(56,189,248,0.4)"/>' +
+          '<path d="M18,75 Q3,64 7,51 Q18,58 24,66 Q14,83 7,79 Q16,72 24,70 Z" fill="' + dCol + '" stroke="#0f172a" stroke-width="2.3"/>' +
+          '<path d="M22,68 Q46,22 94,33 Q112,39 126,48 Q114,57 99,53 Q76,69 22,68 Z" fill="' + dCol + '" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round"/>' +
+          '<path d="M36,64 Q66,65 96,51 Q76,67 36,64 Z" fill="' + dBel + '"/>' +
+          '<path d="M58,33 Q64,12 77,27 Z" fill="' + dBel + '" stroke="#0f172a" stroke-width="2"/>' +
+          '<path d="M54,58 Q45,77 62,79 Q69,66 64,58 Z" fill="' + dBel + '" stroke="#0f172a" stroke-width="2"/>' +
+          '<circle cx="97" cy="43" r="3.6" fill="#fef08a"/><circle cx="97.6" cy="42.5" r="1.5" fill="#0f172a"/>' +
+        '</svg>';
+      }
+
+      // 744 и 749: Глубинный Кракен-Осьминог с 6 щупальцами и золотой короной
+      if (idx === 3 || idx === 8) {
+        const kCol = idx === 8 ? '#9333ea' : '#e11d48';
+        return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 128 110" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<ellipse cx="64" cy="100" rx="44" ry="7" fill="rgba(244,63,94,0.4)"/>' +
+          '<path d="M38,58 Q14,66 12,85 Q24,89 30,72 M48,62 Q32,83 34,96 Q45,96 49,74 M64,64 Q60,88 64,98 Q72,96 70,74 M80,62 Q92,83 96,94 Q104,90 94,70 M90,58 Q114,66 116,83 Q104,89 98,70" fill="none" stroke="' + kCol + '" stroke-width="7.2" stroke-linecap="round"/>' +
+          '<path d="M34,48 Q34,14 64,14 Q94,14 94,48 Q94,66 64,66 Q34,66 34,48 Z" fill="' + kCol + '" stroke="#3b0764" stroke-width="2.6"/>' +
+          '<polygon points="49,15 54,4 64,12 74,4 79,15" fill="#fde047" stroke="#78350f" stroke-width="1.9"/>' +
+          '<circle cx="52" cy="44" r="5" fill="#fef08a"/><circle cx="52" cy="44" r="2.2" fill="#0f172a"/>' +
+          '<circle cx="76" cy="44" r="5" fill="#fef08a"/><circle cx="76" cy="44" r="2.2" fill="#0f172a"/>' +
+        '</svg>';
+      }
+
+      // 745 и 750: Владыка Бездны — Космический Левиафан-Скат
+      const lvCol = idx === 9 ? '#f59e0b' : '#7e22ce';
+      const lvIn = idx === 9 ? '#fef08a' : '#e9d5ff';
+      return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 138 108" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="66" cy="98" rx="46" ry="7" fill="rgba(168,85,247,0.45)"/>' +
+        '<path d="M32,64 Q6,79 0,66 Q16,62 30,56 Z" fill="' + lvCol + '" stroke="#2e1065" stroke-width="2.3"/>' +
+        '<path d="M22,52 Q58,9 114,36 Q87,56 112,77 Q58,90 22,52 Z" fill="' + lvCol + '" stroke="#2e1065" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M44,52 Q68,32 96,46 Q76,58 94,68 Q66,72 44,52 Z" fill="' + lvIn + '"/>' +
+        '<circle cx="91" cy="45" r="3.6" fill="#38bdf8"/><circle cx="91" cy="61" r="3.6" fill="#38bdf8"/>' +
+      '</svg>';
+    }
+
+    if (typeof prevBuilder === 'function') return prevBuilder(n, s);
+    return '';
+  };
+
+  // 3. Скрываем закрытых Героев тёмным силуэтом, пишем точный уровень открытия и чиним кнопку «Посадить на Трон»
+  const prevHeroesAlbum = window.renderHeroesInAlbum;
+  if (typeof prevHeroesAlbum === 'function') {
+    window.renderHeroesInAlbum = function() {
+      prevHeroesAlbum();
+      const body = document.getElementById('tabletBody');
+      const curMax = typeof st !== 'undefined' ? (st.maxLvl || 1) : 1;
+      if (!body || !Array.isArray(window.ROYAL_HEROES_DB)) return;
+
+      const cards = body.querySelectorAll('.hero-album-glow-card');
+      cards.forEach(function(card, i) {
+        const h = window.ROYAL_HEROES_DB[i];
+        if (!h) return;
+        const isUnlocked = curMax >= h.unlockLvl;
+        const svgWrap = card.querySelector('.native-hero-wrap');
+        if (svgWrap) {
+          svgWrap.style.filter = isUnlocked ? '' : 'brightness(0.06) drop-shadow(0 0 2px rgba(255,255,255,0.25))';
+        }
+        const divs = card.querySelectorAll('div');
+        divs.forEach(function(d) {
+          if (d.children.length === 0) {
+            if (!isUnlocked && d.textContent === h.name) {
+              d.textContent = '??? (Скрытый Герой)';
+            }
+            if (d.textContent && d.textContent.includes('Откр.')) {
+              d.textContent = isUnlocked ? ('Открыт • ' + h.unlockLvl + ' ур.') : ('🔒 Нужен ' + h.unlockLvl + ' ур.');
+              d.style.color = isUnlocked ? '#4ade80' : '#f87171';
+            }
+          }
+        });
+      });
+    };
+  }
+
+  // Запрещаем посадку закрытого Героя на Трон, а открытого сажаем мгновенно с появлением Трона
+  const prevSelectHero = window.selectRoyalHero;
+  window.selectRoyalHero = function(heroId) {
+    const h = (window.ROYAL_HEROES_DB || []).find(function(x) { return x.id === heroId; });
+    const curMax = typeof st !== 'undefined' ? (st.maxLvl || 1) : 1;
+    if (!h) return;
+    if (curMax < h.unlockLvl) {
+      if (typeof toast === 'function') toast('Этот Герой откроется только на ' + h.unlockLvl + ' уровне питомца!');
+      return;
+    }
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || {
+      activeId: heroId,
+      unlocked: new Array(),
+      levels: {},
+      mergesCharged: 0,
+      lastUltTs: 0,
+      boostEnd: 0,
+      boostMult: 1
+    };
+    if (!saved.unlocked.includes(heroId)) saved.unlocked.push(heroId);
+    saved.activeId = heroId;
+    localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+
+    if (typeof prevSelectHero === 'function') prevSelectHero(heroId);
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (bar) bar.style.display = 'flex';
+    const ped = bar ? bar.querySelector('.royal-throne-pedestal') : null;
+    if (ped && typeof window.renderFullBodyArmedHero === 'function') {
+      ped.innerHTML = window.renderFullBodyArmedHero(heroId, 52);
+    }
+  };
+})();
+</script>
 </body>
 </html>
+
 
 
 
