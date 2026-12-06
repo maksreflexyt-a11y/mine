@@ -5693,8 +5693,66 @@ setInterval(() => {
   }, 250);
 })();
 </script>
+  <script>
+(function addRarityLandingAndOpeningSounds() {
+  function playCustomChord(freqs, durations, type, vol, slideDown) {
+    try {
+      if (typeof st !== 'undefined' && st.sound === false) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      let t = ctx.currentTime;
+      freqs.forEach(function(f, idx) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        if (slideDown && idx === 0) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(90, f * 0.42), t + durations[idx]);
+        }
+        gain.gain.setValueAtTime(vol || 0.13, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + durations[idx]);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + durations[idx]);
+        t += durations[idx] * 0.82;
+      });
+    } catch (e) {}
+  }
+
+  // Уникальный звук прилёта (приземления) для каждого из 4 куполов
+  window.playParaLandSoundByTier = function(tier) {
+    if (tier === 4) {
+      // Радужный (0.1%): космические фанфары при приземлении
+      playCustomChord([523, 659, 784, 1046, 1318], [0.1, 0.1, 0.1, 0.14, 0.3], 'triangle', 0.16, false);
+    } else if (tier === 3) {
+      // Эпический (9.9%): магический перелив
+      playCustomChord([440, 587, 740, 880], [0.11, 0.11, 0.13, 0.22], 'sine', 0.14, false);
+    } else if (tier === 2) {
+      // Сапфировый (30%): звонкий хрустальный колокольчик
+      playCustomChord([587, 880], [0.1, 0.18], 'sine', 0.13, false);
+    } else {
+      // Обычный (60%): свист ветра + мягкий стук ящика
+      playCustomChord([600, 155], [0.24, 0.12], 'triangle', 0.11, true);
+    }
+  };
+
+  // Переопределяем общий вызов звука приземления с учётом редкости последнего прилетевшего парашюта
+  window.playParaLandSound = function() {
+    let highestTier = 1;
+    if (window.paraTiers) {
+      Object.values(window.paraTiers).forEach(function(t) {
+        if (Number(t) > highestTier) highestTier = Number(t);
+      });
+    }
+    window.playParaLandSoundByTier(highestTier);
+  };
+})();
+</script>
 </body>
 </html>
+
 
 
 
