@@ -9718,6 +9718,49 @@ setInterval(() => {
   }, true);
 })();
 </script>
+  <script>
+(function fixMaks2026TriggerEverywhere() {
+  // Исправляем функцию сброса на 12 пустых лежанок
+  window.adminFullResetToLevel1 = function() {
+    if (typeof st === 'undefined') return;
+    st.maxLvl = 1;
+    st.grid =;
+    localStorage.removeItem('psygame_royal_heroes_save_v1');
+    const throne = document.getElementById('royalHeroThroneBar');
+    if (throne) throne.style.display = 'none';
+    if (typeof save === 'function') save();
+    if (typeof updUI === 'function') updUI();
+    if (typeof renderBoard === 'function') renderBoard();
+    if (typeof toast === 'function') toast('Полный сброс выполнен: снова 1 уровень!');
+  };
+
+  function checkAndLaunchMaks2026() {
+    const inputs = document.querySelectorAll('input');
+    for (let i = 0; i < inputs.length; i++) {
+      const inp = inputs[i];
+      if (inp.value && inp.value.trim().toUpperCase() === 'MAKS2026') {
+        inp.value = '';
+        if (typeof window.openMaks2026Panel === 'function') {
+          window.openMaks2026Panel();
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Срабатывает и при нажатии на любую кнопку рядом/в Магазине, и по клавише Enter, и сразу при вводе
+  document.addEventListener('click', function() {
+    checkAndLaunchMaks2026();
+  }, true);
+
+  document.addEventListener('keyup', function(e) {
+    if (e.key === 'Enter' || checkAndLaunchMaks2026()) {
+      checkAndLaunchMaks2026();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
 
