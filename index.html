@@ -5371,6 +5371,53 @@ setInterval(() => {
   }, 200);
 })();
 </script>
+  <style>
+#miniParaTimerBadge { display: none !important; }
+</style>
+
+<script>
+(function moveParaTimerInsideTabletTabOnly() {
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+
+  // Удаляем плавающую плашку с главного экрана
+  const oldPill = document.getElementById('miniParaTimerBadge');
+  if (oldPill) oldPill.remove();
+
+  function formatParaCountdown() {
+    const target = Number(localStorage.getItem(PARA_KEY) || window.nextParaTs || '0');
+    const diff = Math.max(0, target - Date.now());
+    const hasBox = typeof st !== 'undefined' && Array.isArray(st.grid) && st.grid.some(function(v) { return v < 0; });
+    if (hasBox) return '🪂 Посылка уже ждёт на лежанке!';
+    if (diff === 0) return '🪂 Посылка на подлёте...';
+    const m = String(Math.floor(diff / 60000)).padStart(2, '0');
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    return '⏳ Следующая посылка через: ' + m + ':' + s;
+  }
+
+  // Добавляем живой таймер внутрь вкладки «🪂 Посылки» в Планшете
+  const prevSwitch = window.switchTabletTab;
+  window.switchTabletTab = function(tab, arg) {
+    if (typeof prevSwitch === 'function') prevSwitch(tab, arg);
+    if (tab === 'para') {
+      const body = document.getElementById('tabletBody');
+      if (body && !document.getElementById('tabletParaCountdownBox')) {
+        const box = document.createElement('div');
+        box.id = 'tabletParaCountdownBox';
+        box.style.cssText = 'background:linear-gradient(90deg,#0284c7,#0369a1);color:#fff;border:2px solid #fde047;border-radius:12px;padding:7px 10px;text-align:center;font-size:12px;font-weight:900;margin-bottom:6px;box-shadow:0 2px 0 #1e3a8a';
+        box.innerText = formatParaCountdown();
+        body.insertBefore(box, body.firstChild);
+      }
+    }
+  };
+
+  setInterval(function() {
+    const stray = document.getElementById('miniParaTimerBadge');
+    if (stray) stray.remove();
+    const tBox = document.getElementById('tabletParaCountdownBox');
+    if (tBox) tBox.innerText = formatParaCountdown();
+  }, 500);
+})();
+</script>
 </body>
 </html>
 
