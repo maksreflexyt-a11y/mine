@@ -6401,9 +6401,42 @@ setInterval(() => {
   };
 })();
 </script>
+                           <script>
+(function fixGhostSlotAndKeepPureEmojiPara() {
+  // 1. Полностью блокируем "призрак" из старой базы до перерисовки доски
+  const origRender = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
+      for (let i = 0; i < st.grid.length; i++) {
+        if (st.grid[i] < 0) st.grid[i] = 0;
+      }
+    }
+    if (typeof origRender === 'function') origRender();
+  };
+
+  // 2. Оставляем на летящем и приземлившемся парашюте только чистый смайл 🪂 без дополнительных значков
+  const origAppend = document.body.appendChild.bind(document.body);
+  document.body.appendChild = function(el) {
+    if (el && el.style && el.style.position === 'fixed' && (el.innerText.includes('🪂') || el.innerHTML.includes('🪂'))) {
+      el.innerHTML = '';
+      el.innerText = '🪂';
+      el.style.transition = 'top 4.2s cubic-bezier(0.22, 0.85, 0.35, 1)';
+    }
+    return origAppend(el);
+  };
+
+  setInterval(function() {
+    const badge = document.getElementById('simpleParaBadge');
+    if (badge && badge.querySelector('div')) {
+      badge.innerHTML = '';
+      badge.innerText = '🪂';
+    }
+  }, 250);
+})();
+</script>
 </body>
 </html>
-                           
+         
 
 
 
