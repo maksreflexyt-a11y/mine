@@ -6692,8 +6692,171 @@ setInterval(() => {
   }, 500);
 })();
 </script>
+  <script>
+(function fullResetAndCleanStandaloneParachute() {
+  const DEADLINE_KEY = 'psygame_clean_para_v2_deadline';
+  const READY_KEY = 'psygame_clean_para_v2_ready';
+  const STEP_15M = 15 * 60 * 1000;
+
+  // 1. Полностью глушим старые функции и перехватчики посылок
+  window.openMysteryDropBox = function() {};
+  window.flyEmojiParachuteToSlot = function() {};
+  window.lockedParaSlots = {};
+  window.paraTiers = {};
+  localStorage.removeItem('psygame_locked_paras');
+  localStorage.removeItem('psygame_para_tiers');
+  localStorage.removeItem('psygame_active_para_slot');
+
+  // 2. Очищаем сетку от зависших отрицательных кодов и возвращаем все лежанки на место
+  function restoreAllBedsCleanly() {
+    if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
+      let changed = false;
+      for (let i = 0; i < st.grid.length; i++) {
+        if (st.grid[i] < 0) {
+          st.grid[i] = 0;
+          changed = true;
+        }
+      }
+      if (changed && typeof save === 'function') save();
+    }
+    const oldOv = document.getElementById('safeParaClickOverlay');
+    if (oldOv) oldOv.remove();
+    document.querySelectorAll('.landed-emoji-para, .clean-para-svg').forEach(function(el) { el.remove(); });
+  }
+
+  restoreAllBedsCleanly();
+  if (typeof renderBoard === 'function') renderBoard();
+
+  // Перехватываем renderBoard так, чтобы старый код больше никогда не затирал лежанки
+  const baseRender = window.renderBoard;
+  window.renderBoard = function() {
+    restoreAllBedsCleanly();
+    if (typeof baseRender === 'function') baseRender();
+  };
+
+  // 3. Создаём автономную плавающую посылку поверх экрана (не ломает лежанки и 100% кликабельна)
+  function spawnFloatingClickParachute(animateDrop) {
+    if (document.getElementById('cleanFloatingParaBtn')) return;
+    localStorage.setItem(READY_KEY, '1');
+
+    const btn = document.createElement('div');
+    btn.id = 'cleanFloatingParaBtn';
+    btn.innerHTML =
+      '<div style="font-size:42px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.35))">🪂</div>' +
+      '<div style="background:#16a34a;color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:8px;border:1.5px solid #fef08a;margin-top:2px;box-shadow:0 2px 0 #14532d">ОТКРЫТЬ</div>';
+    btn.style.cssText =
+      'position:fixed;right:16px;top:' + (animateDrop ? '-80px' : '118px') + ';z-index:999;' +
+      'display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;' +
+      'transition:top 1.4s cubic-bezier(0.22, 1, 0.36, 1);';
+
+    btn.onclick = function() {
+      localStorage.removeItem(READY_KEY);
+      btn.remove();
+
+      if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+      const inc = typeof getTotalInc === 'function' ? getTotalInc() : 20;
+      const f = typeof fmt === 'function' ? fmt : function(n) { return n; };
+      const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
+      const r = Math.random();
+      let msg = '';
+
+      if (r < 0.001 && emptyIdx !== -1) {
+        const nextLvl = Math.min(750, st.maxLvl + 1);
+        st.grid[emptyIdx] = nextLvl;
+        if (nextLvl > st.maxLvl) st.maxLvl = nextLvl;
+        const pName = typeof window.getCatName === 'function' ? window.getCatName(nextLvl) : ('Ур.' + nextLvl);
+        msg = 'Редчайший шанс 0.1%: выпал новый зверь ' + pName + '!';
+      } else if (r < 0.10) {
+        if (Math.random() < 0.5) {
+          st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 600000;
+          msg = 'Из посылки выпало ускорение Турбо x2 на 10 мин.';
+        } else {
+          st.fish += 5;
+          msg = 'Из посылки выпало +5 рыбок.';
+        }
+      } else if (r < 0.40) {
+        if (Math.random() < 0.5 || st.maxLvl < 4 || emptyIdx === -1) {
+          st.fish += 2;
+          msg = 'Из посылки выпало +2 рыбки.';
+        } else {
+          const dropLvl = Math.max(1, st.maxLvl - 2);
+          st.grid[emptyIdx] = dropLvl;
+          const dName = typeof window.getCatName === 'function' ? window.getCatName(dropLvl) : ('Ур.' + dropLvl);
+          msg = 'Из посылки выпрыгнул ' + dName + '.';
+        }
+      } else {
+        if (Math.random() < 0.6 || emptyIdx === -1) {
+          const p = Math.max(300, inc * 180);
+          st.bal += p;
+          st.totalEarned += p;
+          msg = 'Из посылки получено +' + f(p) + ' лапок.';
+        } else {
+          st.grid[emptyIdx] = 1;
+          const bName = typeof window.getCatName === 'function' ? window.getCatName(1) : 'Малыш';
+          msg = 'В посылке сидел ' + bName + '.';
+        }
+      }
+
+      if (typeof window.playParaOpenSound === 'function') window.playParaOpenSound(1);
+      if (typeof save === 'function') save();
+      if (typeof updUI === 'function') updUI();
+      if (typeof renderBoard === 'function') renderBoard();
+      if (typeof toast === 'function') toast(msg);
+    };
+
+    document.body.appendChild(btn);
+
+    if (animateDrop) {
+      requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+          btn.style.top = '118px';
+        });
+      });
+      if (typeof window.playParaLandSound === 'function') window.playParaLandSound();
+      if (typeof toast === 'function') toast('Воздушная посылка прилетела.');
+    }
+  }
+
+  // 4. Запускаем чистый 15-минутный отсчёт (не сбрасывается при обновлении страницы)
+  let deadline = Number(localStorage.getItem(DEADLINE_KEY) || '0');
+  if (deadline <= 0) {
+    deadline = Date.now() + STEP_15M;
+    localStorage.setItem(DEADLINE_KEY, String(deadline));
+  }
+
+  if (localStorage.getItem(READY_KEY) === '1') {
+    spawnFloatingClickParachute(false);
+  }
+
+  setInterval(function() {
+    const now = Date.now();
+    const target = Number(localStorage.getItem(DEADLINE_KEY) || '0');
+    const isReady = localStorage.getItem(READY_KEY) === '1';
+
+    // Синхронизируем живой таймер в Планшете во вкладке «Посылки»
+    const tBox = document.getElementById('tabletParaCountdownBox');
+    if (tBox) {
+      if (isReady) {
+        tBox.innerText = 'Посылка прилетела — нажмите «ОТКРЫТЬ» на экране';
+      } else {
+        const diff = Math.max(0, target - now);
+        const m = String(Math.floor(diff / 60000)).padStart(2, '0');
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        tBox.innerText = 'Следующая посылка через: ' + m + ':' + s;
+      }
+    }
+
+    if (!isReady && target > 0 && target <= now) {
+      const nextTarget = now + STEP_15M;
+      localStorage.setItem(DEADLINE_KEY, String(nextTarget));
+      spawnFloatingClickParachute(true);
+    }
+  }, 500);
+})();
+</script>
 </body>
 </html>
+
 
 
 
