@@ -8210,9 +8210,50 @@ setInterval(() => {
   }
 })();
 </script>
+  <style>
+@keyframes aurora750LegendGlow {
+  0%   { border-color: #38bdf8; box-shadow: 0 0 18px #0284c7, 0 0 32px rgba(56,189,248,0.65), inset 0 0 16px rgba(56,189,248,0.45); }
+  33%  { border-color: #34d399; box-shadow: 0 0 22px #10b981, 0 0 36px rgba(52,211,153,0.7), inset 0 0 18px rgba(253,224,71,0.45); }
+  66%  { border-color: #fde047; box-shadow: 0 0 24px #f59e0b, 0 0 38px rgba(253,224,71,0.75), inset 0 0 18px rgba(56,189,248,0.5); }
+  100% { border-color: #38bdf8; box-shadow: 0 0 18px #0284c7, 0 0 32px rgba(56,189,248,0.65), inset 0 0 16px rgba(56,189,248,0.45); }
+}
+.mammoth-750-legend-aura {
+  background: radial-gradient(circle at 50% 25%, #0e7490 0%, #1e1b4b 55%, #050811 100%) !important;
+  border: 3px solid #38bdf8 !important;
+  animation: aurora750LegendGlow 2.8s linear infinite !important;
+  color: #e0f2fe !important;
+}
+.mammoth-750-throne-aura {
+  animation: aurora750LegendGlow 2.8s linear infinite !important;
+}
+</style>
+
+<script>
+(function applySpecialAuroraGlowFor750Mammoth() {
+  setInterval(function() {
+    // 1. Особая подсветка Северного Сияния на карточке 750-го Героя в Альбоме (даже если он ещё закрыт)
+    const body = document.getElementById('tabletBody');
+    if (body) {
+      body.querySelectorAll('.hero-album-glow-card').forEach(function(card) {
+        if (card.textContent && (card.textContent.includes('750') || card.textContent.includes('Мамонт'))) {
+          card.classList.remove('hero-locked-imperial-card', 'hero-cosmic-holo-card');
+          card.classList.add('mammoth-750-legend-aura');
+        }
+      });
+    }
+
+    // 2. Та же особая подсветка на 13-м Троне, когда активен Древний Мамонт
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+    const ped = document.querySelector('#royalHeroThroneBar .royal-throne-pedestal');
+    if (ped && saved) {
+      if (saved.activeId === 'leviathan') ped.classList.add('mammoth-750-throne-aura');
+      else ped.classList.remove('mammoth-750-throne-aura');
+    }
+  }, 350);
+})();
+</script>
 </body>
 </html>
-
 
 
 
