@@ -6394,9 +6394,33 @@ setInterval(() => {
   if (typeof renderBoard === 'function') renderBoard();
 })();
 </script>
+  <script>
+(function preserveParaTimerAcrossReloads() {
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+  const SAVE_KEY = 'psygame_persistent_para_deadline';
+  const STEP_15M = 15 * 60 * 1000;
+
+  // Берём сохранённое время прилёта, если оно ещё не прошло
+  let savedDeadline = Number(localStorage.getItem(SAVE_KEY) || '0');
+  if (savedDeadline <= Date.now()) {
+    savedDeadline = Date.now() + STEP_15M;
+    localStorage.setItem(SAVE_KEY, String(savedDeadline));
+  }
+
+  localStorage.setItem(PARA_KEY, String(savedDeadline));
+  window.nextParaTs = savedDeadline;
+
+  // Синхронизируем постоянный таймер, когда посылка прилетела и поставлен новый срок
+  setInterval(function() {
+    const curTarget = Number(localStorage.getItem(PARA_KEY) || '0');
+    if (curTarget > Number(localStorage.getItem(SAVE_KEY) || '0') + 5000) {
+      localStorage.setItem(SAVE_KEY, String(curTarget));
+    }
+  }, 1000);
+})();
+</script>
 </body>
 </html>
-
 
 
 
