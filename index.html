@@ -6174,45 +6174,25 @@ setInterval(() => {
 
   ensureTabletCloseButton();
 })();
-</script>
-  <style>
-@keyframes paraGlideSmooth {
-  0%   { transform: translate(-50%, -50%) rotate(-10deg) scale(0.8); }
-  50%  { transform: translate(-42%, -50%) rotate(8deg) scale(0.95); }
-  100% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
-}
-@keyframes popRewardFloat {
-  0%   { transform: translate(-50%, 8px) scale(0.5); opacity: 0; }
-  25%  { transform: translate(-50%, -20px) scale(1.15); opacity: 1; }
-  85%  { transform: translate(-50%, -48px) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -65px) scale(0.9); opacity: 0; }
-}
-.pop-reward-badge {
-  position: fixed; z-index: 10000; pointer-events: none;
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  animation: popRewardFloat 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
 <script>
-(function simpleSingleEmojiParachute() {
-  const DEADLINE_KEY = 'psygame_simple_para_ts_v6';
+(function singleCleanMeatParachute() {
+  const DEADLINE_KEY = 'psygame_clean_meat_para_ts';
   const STEP_15M = 15 * 60 * 1000;
   let activeSlot = -1;
   let isFalling = false;
 
-  // 1. Полностью очищаем старые накопленные стеки посылок и отрицательные слоты
-  window.paraStacks = {};
-  localStorage.removeItem('psygame_para_stacks');
-  if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
-    let cleaned = false;
-    for (let i = 0; i < st.grid.length; i++) {
-      if (st.grid[i] < 0) {
-        st.grid[i] = 0;
-        cleaned = true;
+  // 1. Полностью глушим старый спавнер в сетке до перерисовки доски, чтобы убрать мерцание
+  const origRender = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
+      for (let i = 0; i < st.grid.length; i++) {
+        if (st.grid[i] < 0) st.grid[i] = 0;
       }
     }
-    if (cleaned && typeof save === 'function') save();
-    if (typeof renderBoard === 'function') renderBoard();
-  }
+    if (typeof origRender === 'function') origRender();
+  };
+
+  if (typeof renderBoard === 'function') renderBoard();
 
   let deadline = Number(localStorage.getItem(DEADLINE_KEY) || '0');
   if (deadline <= 0 || deadline <= Date.now()) {
@@ -6220,9 +6200,17 @@ setInterval(() => {
     localStorage.setItem(DEADLINE_KEY, String(deadline));
   }
 
-  function openSimplePara(idx) {
+  function getParaHtml(bigSize) {
+    const sub = Math.round(bigSize * 0.45);
+    return '<div style="position:relative;display:inline-flex;align-items:center;justify-content:center;line-height:1">' +
+      '<span style="font-size:' + bigSize + 'px">🪂</span>' +
+      '<span style="position:absolute;bottom:-3px;right:-5px;font-size:' + sub + 'px;background:rgba(15,23,42,0.88);border:1.5px solid #fde047;border-radius:50%;padding:2px;line-height:1">🍖</span>' +
+    '</div>';
+  }
+
+  function openMeatPara(idx) {
     activeSlot = -1;
-    const badge = document.getElementById('simpleParaBadge');
+    const badge = document.getElementById('cleanMeatParaBadge');
     if (badge) badge.remove();
 
     if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
@@ -6240,7 +6228,7 @@ setInterval(() => {
     } else if (r < 0.10) {
       if (Math.random() < 0.5) {
         st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 600000;
-        msg = 'Из посылки выпало: Мясо (Турбо x2 на 10 мин).';
+        msg = 'Из посылки выпало: Сочное мясо (Турбо x2 на 10 мин).';
       } else {
         st.fish += 5;
         msg = 'Из посылки выпало: +5 рыбок.';
@@ -6275,28 +6263,28 @@ setInterval(() => {
     if (typeof toast === 'function') toast(msg);
   }
 
-  function putParaOnSlot(idx) {
+  function mountParaBadge(idx) {
     const slot = document.querySelectorAll('.bed-slot').item(idx);
     if (!slot) return;
     if (getComputedStyle(slot).position === 'static') slot.style.position = 'relative';
 
-    let badge = document.getElementById('simpleParaBadge');
+    let badge = document.getElementById('cleanMeatParaBadge');
     if (!badge) {
       badge = document.createElement('div');
-      badge.id = 'simpleParaBadge';
-      badge.innerText = '🪂';
+      badge.id = 'cleanMeatParaBadge';
+      badge.innerHTML = getParaHtml(38);
       badge.style.cssText =
         'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
-        'font-size:40px;line-height:1;z-index:65;cursor:pointer;user-select:none;';
+        'z-index:65;cursor:pointer;user-select:none;touch-action:manipulation;';
       badge.onclick = function(e) {
         e.stopPropagation();
-        openSimplePara(idx);
+        openMeatPara(idx);
       };
       slot.appendChild(badge);
     }
   }
 
-  function glideEmojiPara(idx) {
+  function glideMeatPara(idx) {
     const slot = document.querySelectorAll('.bed-slot').item(idx);
     if (!slot) return;
     isFalling = true;
@@ -6306,10 +6294,10 @@ setInterval(() => {
     const ty = r.top + r.height / 2;
 
     const flyer = document.createElement('div');
-    flyer.innerText = '🪂';
+    flyer.innerHTML = getParaHtml(42);
     flyer.style.cssText =
-      'position:fixed;left:' + tx + 'px;top:-60px;transform:translate(-50%,-50%);' +
-      'font-size:42px;line-height:1;z-index:9999;pointer-events:none;transition:top 2.4s ease-out;';
+      'position:fixed;left:' + tx + 'px;top:-65px;transform:translate(-50%,-50%);' +
+      'z-index:9999;pointer-events:none;transition:top 3.6s cubic-bezier(0.22, 0.85, 0.35, 1);';
     document.body.appendChild(flyer);
 
     setTimeout(function() { flyer.style.top = ty + 'px'; }, 40);
@@ -6320,8 +6308,8 @@ setInterval(() => {
       activeSlot = idx;
       if (typeof window.playParaLandSoundByTier === 'function') window.playParaLandSoundByTier(1);
       if (typeof toast === 'function') toast('Воздушная посылка приземлилась на лежанку.');
-      putParaOnSlot(idx);
-    }, 2450);
+      mountParaBadge(idx);
+    }, 3650);
   }
 
   setInterval(function() {
@@ -6347,12 +6335,12 @@ setInterval(() => {
 
     if (activeSlot >= 0) {
       if (st.grid[activeSlot] === 0) {
-        putParaOnSlot(activeSlot);
+        mountParaBadge(activeSlot);
       } else {
-        const oldB = document.getElementById('simpleParaBadge');
+        const oldB = document.getElementById('cleanMeatParaBadge');
         if (oldB) oldB.remove();
         activeSlot = st.grid.findIndex(function(v) { return v === 0; });
-        if (activeSlot >= 0) putParaOnSlot(activeSlot);
+        if (activeSlot >= 0) mountParaBadge(activeSlot);
       }
       return;
     }
@@ -6364,79 +6352,14 @@ setInterval(() => {
       const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
       if (emptyIdx !== -1) {
         localStorage.setItem(DEADLINE_KEY, String(now + STEP_15M));
-        glideEmojiPara(emptyIdx);
+        glideMeatPara(emptyIdx);
       }
     }
   }, 500);
 })();
 </script>
-<script>
-(function makeEmojiParaGlideSlower() {
-  const origSetTimeout = window.setTimeout;
-  const origAppend = document.body.appendChild.bind(document.body);
-
-  document.body.appendChild = function(el) {
-    if (el && el.innerText === '🪂' && el.style && el.style.position === 'fixed') {
-      el.style.transition = 'top 4.2s cubic-bezier(0.22, 0.85, 0.35, 1)';
-    }
-    return origAppend(el);
-  };
-})();
-</script>
-                           <script>
-(function makeEmojiParaGlideSlowerSynced() {
-  const origAppend = document.body.appendChild.bind(document.body);
-  const origSetTimeout = window.setTimeout.bind(window);
-
-  document.body.appendChild = function(el) {
-    if (el && el.innerText === '🪂' && el.style && el.style.position === 'fixed') {
-      el.style.transition = 'top 4.2s cubic-bezier(0.22, 0.85, 0.35, 1)';
-    }
-    return origAppend(el);
-  };
-
-  window.setTimeout = function(fn, delay) {
-    if (delay === 2450) delay = 4250;
-    return origSetTimeout(fn, delay);
-  };
-})();
-</script>
-                           <script>
-(function fixGhostSlotAndKeepPureEmojiPara() {
-  // 1. Полностью блокируем "призрак" из старой базы до перерисовки доски
-  const origRender = window.renderBoard;
-  window.renderBoard = function() {
-    if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
-      for (let i = 0; i < st.grid.length; i++) {
-        if (st.grid[i] < 0) st.grid[i] = 0;
-      }
-    }
-    if (typeof origRender === 'function') origRender();
-  };
-
-  // 2. Оставляем на летящем и приземлившемся парашюте только чистый смайл 🪂 без дополнительных значков
-  const origAppend = document.body.appendChild.bind(document.body);
-  document.body.appendChild = function(el) {
-    if (el && el.style && el.style.position === 'fixed' && (el.innerText.includes('🪂') || el.innerHTML.includes('🪂'))) {
-      el.innerHTML = '';
-      el.innerText = '🪂';
-      el.style.transition = 'top 4.2s cubic-bezier(0.22, 0.85, 0.35, 1)';
-    }
-    return origAppend(el);
-  };
-
-  setInterval(function() {
-    const badge = document.getElementById('simpleParaBadge');
-    if (badge && badge.querySelector('div')) {
-      badge.innerHTML = '';
-      badge.innerText = '🪂';
-    }
-  }, 250);
-})();
-</script>
 </body>
 </html>
-         
 
 
 
