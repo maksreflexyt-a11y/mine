@@ -4271,6 +4271,29 @@ setInterval(() => {
   if (typeof renderBoard === 'function') renderBoard();
 })();
 </script>
+  <script>
+(function syncAlbumWithRichCreatures() {
+  if (typeof window.getCatSvg === 'function') {
+    window.drawVariedCreature = window.getCatSvg;
+  }
+  const origSwitch = window.switchTabletTab;
+  window.switchTabletTab = function(tab, filterArg) {
+    if (typeof origSwitch === 'function') origSwitch(tab, filterArg);
+    if (tab === 'album') {
+      document.querySelectorAll('#tabletBody svg').forEach(function(svg) {
+        const card = svg.parentElement?.parentElement;
+        const lvlTxt = card?.querySelector('div')?.innerText || '';
+        const m = lvlTxt.match(/Ур\.\s*(\d+)/);
+        if (m && typeof window.getCatSvg === 'function') {
+          svg.outerHTML = window.getCatSvg(Number(m.at(1)), 42);
+        }
+      });
+    }
+  };
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
 </body>
 </html>
+
 
