@@ -6175,8 +6175,17 @@ setInterval(() => {
   ensureTabletCloseButton();
 })();
 </script>
+  <script>
+(function testParachute10Sec() {
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+  const testTs = Date.now() + 10000; // 10 секунд
+  localStorage.setItem(PARA_KEY, String(testTs));
+  window.nextParaTs = testTs;
+})();
+</script>
 </body>
 </html>
+
 
 
 
