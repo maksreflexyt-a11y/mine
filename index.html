@@ -8842,6 +8842,38 @@ setInterval(() => {
   }, 350);
 })();
 </script>
+  <script>
+(function showNewSilhouettesInLockedAlbumCards() {
+  setInterval(function() {
+    if (typeof window.getCatSvg !== 'function') return;
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+
+    body.querySelectorAll('div').forEach(function(card) {
+      if (card.dataset.albumSilhouettePatched || card.classList.contains('hero-album-glow-card')) return;
+      const m = (card.textContent || '').match(/Ур\.\s*(\d+)/);
+      const svg = card.querySelector('svg');
+      if (m && svg && card.children.length <= 4) {
+        const lvl = Number(m[1]);
+        if (lvl > 60) {
+          const w = svg.getAttribute('width') || 48;
+          const oldFilter = svg.style.filter || '';
+          const oldClass = svg.getAttribute('class') || '';
+          const wrap = document.createElement('div');
+          wrap.innerHTML = window.getCatSvg(lvl, Number(w));
+          const newSvg = wrap.firstElementChild;
+          if (newSvg) {
+            if (oldFilter) newSvg.style.filter = oldFilter;
+            if (oldClass) newSvg.setAttribute('class', oldClass);
+            svg.replaceWith(newSvg);
+            card.dataset.albumSilhouettePatched = '1';
+          }
+        }
+      }
+    });
+  }, 250);
+})();
+</script>
 </body>
 </html>
 
