@@ -8874,6 +8874,225 @@ setInterval(() => {
   }, 250);
 })();
 </script>
+  <script>
+(function distinctClassBeastsNoFlicker() {
+  const baseOrigCat = window.getCatSvg;
+  if (typeof baseOrigCat !== 'function') return;
+
+  window.getCatSvg = function(lvl, size) {
+    const n = Number(lvl) || 1;
+    if (n <= 60) return baseOrigCat(n, size);
+    const s = size || 52;
+
+    // 1. Класс 61–180: Настоящие пухлые Панды (круглые ушки, пятна вокруг глаз, бамбук) и Лисы
+    if (n <= 180) {
+      const isPanda = (n % 2 === 0);
+      if (isPanda) {
+        const isRed = (n % 4 === 0);
+        const fur = isRed ? '#ea580c' : '#ffffff';
+        const patch = isRed ? '#7c2d12' : '#0f172a';
+        return '<svg viewBox="0 0 110 100" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<ellipse cx="55" cy="91" rx="32" ry="6" fill="rgba(0,0,0,0.2)"/>' +
+          '<circle cx="34" cy="21" r="8" fill="' + patch + '"/>' +
+          '<circle cx="76" cy="21" r="8" fill="' + patch + '"/>' +
+          '<ellipse cx="55" cy="65" rx="25" ry="24" fill="' + fur + '" stroke="' + patch + '" stroke-width="2.5"/>' +
+          '<path d="M31,56 Q55,66 79,56 L77,67 Q55,75 33,67 Z" fill="' + patch + '"/>' +
+          '<ellipse cx="41" cy="87" rx="8.5" ry="5.5" fill="' + patch + '"/>' +
+          '<ellipse cx="69" cy="87" rx="8.5" ry="5.5" fill="' + patch + '"/>' +
+          '<ellipse cx="55" cy="34" rx="22" ry="18" fill="' + fur + '" stroke="' + patch + '" stroke-width="2.5"/>' +
+          '<ellipse cx="45" cy="33" rx="6" ry="4.5" transform="rotate(-15 45 33)" fill="' + patch + '"/>' +
+          '<ellipse cx="65" cy="33" rx="6" ry="4.5" transform="rotate(15 65 33)" fill="' + patch + '"/>' +
+          '<circle cx="46" cy="33" r="2.2" fill="#fff"/><circle cx="64" cy="33" r="2.2" fill="#fff"/>' +
+          '<ellipse cx="55" cy="39" rx="3.8" ry="2.5" fill="' + patch + '"/>' +
+          '<rect x="82" y="48" width="5.5" height="34" rx="2" fill="#22c55e" stroke="#064e3b" stroke-width="1.6"/>' +
+        '</svg>';
+      } else {
+        const foxCols = [
+          { fur: '#f97316', sec: '#fff7ed', dark: '#7c2d12' },
+          { fur: '#e0f2fe', sec: '#ffffff', dark: '#0369a1' },
+          { fur: '#64748b', sec: '#f1f5f9', dark: '#1e293b' }
+        ];
+        const fc = foxCols[n % foxCols.length];
+        return '<svg viewBox="0 0 115 100" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<ellipse cx="56" cy="91" rx="34" ry="6" fill="rgba(0,0,0,0.2)"/>' +
+          '<path d="M32,76 Q-2,76 4,40 Q14,28 24,44 Q22,64 36,68 Z" fill="' + fc.fur + '" stroke="' + fc.dark + '" stroke-width="2.4"/>' +
+          '<path d="M4,40 Q10,29 18,38 Q13,45 5,45 Z" fill="' + fc.sec + '"/>' +
+          '<path d="M34,86 Q30,60 42,44 L64,44 Q74,60 68,86 Z" fill="' + fc.fur + '" stroke="' + fc.dark + '" stroke-width="2.3"/>' +
+          '<ellipse cx="53" cy="66" rx="11" ry="15" fill="' + fc.sec + '"/>' +
+          '<polygon points="36,22 33,4 48,16" fill="' + fc.fur + '" stroke="' + fc.dark + '" stroke-width="2.2"/>' +
+          '<polygon points="70,22 73,4 58,16" fill="' + fc.fur + '" stroke="' + fc.dark + '" stroke-width="2.2"/>' +
+          '<path d="M34,34 Q36,16 53,16 Q70,16 72,34 Q66,44 53,45 Q40,44 34,34 Z" fill="' + fc.fur + '" stroke="' + fc.dark + '" stroke-width="2.3"/>' +
+          '<path d="M35,34 Q44,36 53,45 Q62,36 71,34 Q65,44 53,45 Q41,44 35,34 Z" fill="' + fc.sec + '"/>' +
+          '<circle cx="46" cy="29" r="2.8" fill="' + fc.dark + '"/><circle cx="60" cy="29" r="2.8" fill="' + fc.dark + '"/>' +
+          '<circle cx="53" cy="39" r="2.6" fill="' + fc.dark + '"/>' +
+        '</svg>';
+      }
+    }
+
+    // 2. Класс 181–320: Четвероногие Волки с вытянутой пастью, гривой и хвостом
+    if (n <= 320) {
+      const wolfCols = [
+        { fur: '#94a3b8', sec: '#f1f5f9', dark: '#1e293b', eye: '#38bdf8' },
+        { fur: '#f8fafc', sec: '#e0f2fe', dark: '#0c4a6e', eye: '#22d3ee' },
+        { fur: '#334155', sec: '#94a3b8', dark: '#020617', eye: '#f43f5e' },
+        { fur: '#b45309', sec: '#fef3c7', dark: '#451a03', eye: '#fde047' }
+      ];
+      const wk = wolfCols[n % wolfCols.length];
+      return '<svg viewBox="0 0 124 98" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="60" cy="89" rx="42" ry="6" fill="rgba(0,0,0,0.22)"/>' +
+        '<path d="M24,56 Q0,54 4,32 Q12,24 19,36 Q17,46 28,50 Z" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.2"/>' +
+        '<path d="M24,54 Q28,40 52,42 L78,40 Q88,46 82,64 Q56,70 26,64 Z" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.4"/>' +
+        '<path d="M62,40 Q76,42 84,56 Q72,66 60,62 Z" fill="' + wk.sec + '"/>' +
+        '<path d="M34,62 L31,87 L41,87 L44,63 Z" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.2"/>' +
+        '<path d="M75,61 L78,87 L88,87 L85,61 Z" fill="' + wk.sec + '" stroke="' + wk.dark + '" stroke-width="2.2"/>' +
+        '<polygon points="68,26 65,8 78,20" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.2"/>' +
+        '<polygon points="84,25 90,7 94,21" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.2"/>' +
+        '<path d="M65,33 Q68,18 84,18 Q95,19 97,28 L112,32 Q112,40 100,42 L82,42 Q67,42 65,33 Z" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.3"/>' +
+        '<polygon points="82,24 91,26 88,30 82,29" fill="' + wk.eye + '" stroke="' + wk.dark + '" stroke-width="1.3"/>' +
+        '<ellipse cx="111" cy="33" rx="3.2" ry="2.2" fill="' + wk.dark + '"/>' +
+      '</svg>';
+    }
+
+    // 3. Класс 321–480: Многохвостые Кицунэ с огромным веером хвостов за спиной
+    if (n <= 480) {
+      const ktCols = [
+        { fur: '#f97316', tip: '#fef08a', dark: '#7c2d12', orb: '#38bdf8' },
+        { fur: '#f8fafc', tip: '#f43f5e', dark: '#881337', orb: '#f43f5e' },
+        { fur: '#a855f7', tip: '#fde047', dark: '#3b0764', orb: '#fde047' },
+        { fur: '#38bdf8', tip: '#ffffff', dark: '#0c4a6e', orb: '#34d399' }
+      ];
+      const kt = ktCols[n % ktCols.length];
+      return '<svg viewBox="0 0 116 100" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="58" cy="91" rx="34" ry="6" fill="rgba(0,0,0,0.2)"/>' +
+        '<path d="M36,70 Q2,64 6,30 Q18,24 26,44 Q24,60 40,66 Z" fill="' + kt.fur + '" stroke="' + kt.dark + '" stroke-width="2.2"/>' +
+        '<path d="M80,70 Q114,64 110,30 Q98,24 90,44 Q92,60 76,66 Z" fill="' + kt.fur + '" stroke="' + kt.dark + '" stroke-width="2.2"/>' +
+        '<path d="M38,62 Q14,34 26,10 Q36,18 40,40 Z" fill="' + kt.fur + '" stroke="' + kt.dark + '" stroke-width="2"/>' +
+        '<path d="M78,62 Q102,34 90,10 Q80,18 76,40 Z" fill="' + kt.fur + '" stroke="' + kt.dark + '" stroke-width="2"/>' +
+        '<path d="M40,86 Q36,60 46,44 L70,44 Q80,60 76,86 Z" fill="' + kt.fur + '" stroke="' + kt.dark + '" stroke-width="2.3"/>' +
+        '<ellipse cx="58" cy="66" rx="11" ry="15" fill="' + kt.tip + '"/>' +
+        '<circle cx="58" cy="31" r="17" fill="' + kt.fur + '" stroke="' + kt.dark + '" stroke-width="2.3"/>' +
+        '<polygon points="41,21 38,5 52,16" fill="' + kt.fur + '" stroke="' + kt.dark + '" stroke-width="2.2"/>' +
+        '<polygon points="75,21 78,5 64,16" fill="' + kt.fur + '" stroke="' + kt.dark + '" stroke-width="2.2"/>' +
+        '<circle cx="51" cy="30" r="3" fill="' + kt.orb + '"/><circle cx="65" cy="30" r="3" fill="' + kt.orb + '"/>' +
+        '<circle cx="94" cy="24" r="5.5" fill="' + kt.orb + '" stroke="#fff" stroke-width="1.5"/>' +
+      '</svg>';
+    }
+    // 4. Класс 481–640: Настоящие крылатые Драконы (длинная изогнутая шея, большие перепончатые крылья, длинный хвост с пикой)
+    if (n <= 640) {
+      const drCols = [
+        { scale: '#ef4444', belly: '#fde047', wing: '#f97316', dark: '#450a0a' },
+        { scale: '#0284c7', belly: '#e0f2fe', wing: '#38bdf8', dark: '#0c4a6e' },
+        { scale: '#10b981', belly: '#fef08a', wing: '#34d399', dark: '#064e3b' },
+        { scale: '#7e22ce', belly: '#f3e8ff', wing: '#c084fc', dark: '#3b0764' }
+      ];
+      const dr = drCols[n % drCols.length];
+      return '<svg viewBox="0 0 132 104" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="64" cy="94" rx="42" ry="6" fill="rgba(0,0,0,0.22)"/>' +
+        '<path d="M32,68 Q2,78 4,48 Q6,34 16,42 Q12,60 36,60 Z" fill="' + dr.scale + '" stroke="' + dr.dark + '" stroke-width="2.2"/>' +
+        '<polygon points="16,42 6,28 22,36 19,46" fill="' + dr.belly + '" stroke="' + dr.dark + '" stroke-width="1.6"/>' +
+        '<path d="M58,48 Q38,4 12,22 Q28,28 32,38 Q42,34 50,48 Z" fill="' + dr.wing + '" stroke="' + dr.dark + '" stroke-width="2.2"/>' +
+        '<path d="M68,48 Q88,6 112,24 Q96,30 92,40 Q82,36 74,48 Z" fill="' + dr.wing + '" stroke="' + dr.dark + '" stroke-width="2.2"/>' +
+        '<path d="M36,72 Q40,50 62,50 L80,26 Q92,24 94,34 L82,68 Q62,82 36,72 Z" fill="' + dr.scale + '" stroke="' + dr.dark + '" stroke-width="2.4"/>' +
+        '<path d="M44,88 L40,68 L52,68 L54,88 Z" fill="' + dr.scale + '" stroke="' + dr.dark + '" stroke-width="2.1"/>' +
+        '<path d="M72,88 L70,68 L82,68 L82,88 Z" fill="' + dr.scale + '" stroke="' + dr.dark + '" stroke-width="2.1"/>' +
+        '<polygon points="78,24 68,10 84,18" fill="' + dr.belly + '" stroke="' + dr.dark + '" stroke-width="1.7"/>' +
+        '<path d="M78,28 Q82,16 96,17 L110,23 Q108,32 95,33 L82,32 Z" fill="' + dr.scale + '" stroke="' + dr.dark + '" stroke-width="2.3"/>' +
+        '<circle cx="96" cy="23" r="2.6" fill="' + dr.belly + '"/>' +
+      '</svg>';
+    }
+
+    // 5. Класс 641–740: Императоры — Величественные гривастые Львы в царских плащах
+    if (n <= 740) {
+      const lionCols = [
+        { fur: '#f59e0b', mane: '#92400e', cape: '#dc2626', dark: '#451a03' },
+        { fur: '#f8fafc', mane: '#38bdf8', cape: '#1d4ed8', dark: '#0c4a6e' },
+        { fur: '#fde047', mane: '#7e22ce', cape: '#581c87', dark: '#3b0764' }
+      ];
+      const ln = lionCols[n % lionCols.length];
+      return '<svg viewBox="0 0 130 102" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="62" cy="92" rx="44" ry="6.5" fill="rgba(0,0,0,0.24)"/>' +
+        '<path d="M22,58 Q-2,56 4,34 Q10,38 8,48 Q16,52 25,52 Z" fill="' + ln.fur + '" stroke="' + ln.dark + '" stroke-width="2.2"/>' +
+        '<circle cx="4" cy="33" r="5" fill="' + ln.mane + '" stroke="' + ln.dark + '" stroke-width="1.8"/>' +
+        '<path d="M26,44 Q48,36 74,42 L68,66 Q44,70 24,62 Z" fill="' + ln.cape + '" stroke="#fde047" stroke-width="1.8"/>' +
+        '<path d="M22,56 Q28,40 58,42 L84,40 Q94,50 88,68 Q58,76 24,66 Z" fill="' + ln.fur + '" stroke="' + ln.dark + '" stroke-width="2.5"/>' +
+        '<path d="M35,64 L32,90 L43,90 L46,65 Z" fill="' + ln.fur + '" stroke="' + ln.dark + '" stroke-width="2.3"/>' +
+        '<path d="M78,62 L81,90 L92,90 L88,62 Z" fill="' + ln.fur + '" stroke="' + ln.dark + '" stroke-width="2.3"/>' +
+        '<circle cx="88" cy="34" r="21" fill="' + ln.mane + '" stroke="' + ln.dark + '" stroke-width="2.4"/>' +
+        '<path d="M74,35 Q76,20 92,20 Q105,21 107,31 L116,35 Q116,44 104,45 L88,45 Q75,44 74,35 Z" fill="' + ln.fur + '" stroke="' + ln.dark + '" stroke-width="2.3"/>' +
+        '<circle cx="98" cy="28" r="2.8" fill="#fef08a"/><circle cx="98.5" cy="28" r="1.3" fill="#0f172a"/>' +
+      '</svg>';
+    }
+
+    // 6. Класс 741–750 (Особые): Киты-Нарвалы, Скаты и Кракены (секретное свечение сохраняется!)
+    const specIdx = n - 741;
+    if (specIdx % 3 === 0) {
+      return '<svg viewBox="0 0 130 100" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="62" cy="90" rx="42" ry="6" fill="rgba(56,189,248,0.35)"/>' +
+        '<path d="M22,58 Q2,42 6,28 Q16,38 24,48 Q12,64 6,58 Q14,52 24,54 Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="2.2"/>' +
+        '<path d="M22,54 Q36,28 76,30 Q104,32 108,52 Q104,74 64,74 Q32,74 22,54 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/>' +
+        '<path d="M36,60 Q68,66 102,56 Q90,72 56,72 Q38,70 36,60 Z" fill="#e0f2fe"/>' +
+        '<polygon points="106,45 130,36 107,52" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>' +
+        '<circle cx="90" cy="46" r="3.5" fill="#fef08a"/><circle cx="91" cy="45.5" r="1.5" fill="#0f172a"/>' +
+      '</svg>';
+    } else if (specIdx % 3 === 1) {
+      return '<svg viewBox="0 0 130 100" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="64" cy="90" rx="40" ry="6" fill="rgba(168,85,247,0.35)"/>' +
+        '<path d="M34,62 Q8,76 2,66 Q16,62 32,56 Z" fill="#7e22ce" stroke="#3b0764" stroke-width="2"/>' +
+        '<path d="M24,52 Q58,12 108,36 Q84,54 106,74 Q58,86 24,52 Z" fill="#a855f7" stroke="#3b0764" stroke-width="2.5"/>' +
+        '<path d="M44,52 Q66,34 92,46 Q74,56 90,66 Q64,70 44,52 Z" fill="#e9d5ff"/>' +
+        '<circle cx="88" cy="46" r="3" fill="#fde047"/><circle cx="88" cy="60" r="3" fill="#fde047"/>' +
+      '</svg>';
+    } else {
+      return '<svg viewBox="0 0 120 102" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="60" cy="92" rx="38" ry="6" fill="rgba(236,72,153,0.35)"/>' +
+        '<path d="M38,58 Q16,66 14,82 Q24,86 30,72 M46,62 Q32,80 34,92 Q44,92 48,74 M60,64 Q56,84 60,94 Q68,92 66,74 M74,62 Q84,82 88,90 Q96,86 86,70 M82,58 Q104,66 106,80 Q96,86 90,70" fill="none" stroke="#ec4899" stroke-width="6.5" stroke-linecap="round"/>' +
+        '<path d="M34,48 Q34,16 60,16 Q86,16 86,48 Q86,64 60,64 Q34,64 34,48 Z" fill="#db2777" stroke="#500724" stroke-width="2.5"/>' +
+        '<circle cx="50" cy="44" r="4.5" fill="#fef08a"/><circle cx="70" cy="44" r="4.5" fill="#fef08a"/>' +
+      '</svg>';
+    }
+  };
+
+  // Мгновенная подмена в Альбоме и на лежанках без единого мерцания
+  function applyInstantNoFlickerSprites() {
+    const body = document.getElementById('tabletBody');
+    if (body) {
+      body.querySelectorAll('div').forEach(function(card) {
+        if (card.classList.contains('hero-album-glow-card')) return;
+        const m = (card.textContent || '').match(/Ур\.\s*(\d+)/);
+        const svg = card.querySelector('svg');
+        if (m && svg && card.children.length <= 4 && !svg.dataset.customRendered) {
+          const lvl = Number(m[1]);
+          if (lvl > 60) {
+            const w = svg.getAttribute('width') || 48;
+            const oldFilter = svg.style.filter || '';
+            const oldClass = svg.getAttribute('class') || '';
+            const wrap = document.createElement('div');
+            wrap.innerHTML = window.getCatSvg(lvl, Number(w));
+            const newSvg = wrap.firstElementChild;
+            if (newSvg) {
+              newSvg.dataset.customRendered = '1';
+              if (oldFilter) newSvg.style.filter = oldFilter;
+              if (oldClass) newSvg.setAttribute('class', oldClass);
+              svg.replaceWith(newSvg);
+            }
+          }
+        }
+      });
+    }
+  }
+
+  ['switchTabletTab', 'openTabletSection', 'renderBoard'].forEach(function(fnName) {
+    const orig = window[fnName];
+    if (typeof orig === 'function') {
+      window[fnName] = function() {
+        const res = orig.apply(this, arguments);
+        applyInstantNoFlickerSprites();
+        return res;
+      };
+    }
+  });
+})();
+</script>
 </body>
 </html>
 
