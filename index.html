@@ -8252,6 +8252,179 @@ setInterval(() => {
   }, 350);
 })();
 </script>
+  <style>
+@keyframes pantherTailWhip {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-16deg); }
+}
+@keyframes polarBearBreath {
+  0%, 100% { transform: scaleY(1) translateY(0px); }
+  50% { transform: scaleY(1.03) translateY(-2px); }
+}
+@keyframes polarAuroraNeck {
+  0%, 100% { opacity: 0.65; filter: drop-shadow(0 0 4px #38bdf8); }
+  50% { opacity: 1; filter: drop-shadow(0 0 10px #34d399); }
+}
+.panther-tail-anim { transform-origin: 22px 54px; animation: pantherTailWhip 1.3s ease-in-out infinite; }
+.polar-bear-anim { transform-origin: 64px 88px; animation: polarBearBreath 1.8s ease-in-out infinite; }
+.polar-aurora-glow { animation: polarAuroraNeck 2s ease-in-out infinite; }
+</style>
+
+<script>
+(function addPanther475AndPolarBear625() {
+  if (Array.isArray(window.ROYAL_HEROES_DB)) {
+    // 1. Заменяем 475-й уровень на Чёрную Пантеру
+    window.ROYAL_HEROES_DB.forEach(function(h) {
+      if (h.id === 'smilodon') {
+        h.name = 'Чёрная Пантера';
+        h.unlockLvl = 475;
+        h.glow = '#a855f7';
+        h.baseBonus = 34;
+        h.ultName = 'Ночной Прыжок';
+        h.ultDesc = 'Дарит +12 минут мгновенного дохода и призывает 2 редких питомцев на лежанки.';
+        h.lore = 'Неуловимая тень ночных джунглей. Бесшумно крадётся по лежанками и приносит редкую добычу.';
+      }
+    });
+
+    // 2. Добавляем 8-го Героя на 625-й уровень — Полярного Медведя-Шамана
+    if (!window.ROYAL_HEROES_DB.some(function(h) { return h.id === 'polarbear'; })) {
+      const idx700 = window.ROYAL_HEROES_DB.findIndex(function(h) { return h.id === 'phoenix'; });
+      const bearObj = {
+        id: 'polarbear',
+        name: 'Полярный Медведь',
+        unlockLvl: 625,
+        glow: '#38bdf8',
+        baseBonus: 43,
+        ultName: 'Полярное Сияние',
+        ultDesc: 'Мгновенно призывает 3 редких питомцев на свободные лежанки и дарит +3 рыбки.',
+        lore: 'Могучий владыка ледяных пустошей, окружённый сиянием северных звёзд.',
+        svg: ''
+      };
+      if (idx700 !== -1) window.ROYAL_HEROES_DB.splice(idx700, 0, bearObj);
+      else window.ROYAL_HEROES_DB.push(bearObj);
+    }
+  }
+  // 3. 3D-отрисовка Чёрной Пантеры (475 ур.) и Полярного Медведя-Шамана (625 ур.)
+  const prevRenderer = window.renderFullBodyArmedHero;
+  if (typeof prevRenderer === 'function') {
+    window.renderFullBodyArmedHero = function(heroId, size) {
+      if (heroId !== 'smilodon' && heroId !== 'polarbear') {
+        return prevRenderer(heroId, size);
+      }
+
+      if (heroId === 'smilodon') {
+        // 475 УР.: ЧЁРНАЯ ПАНТЕРА НА ЧЕТЫРЁХ ЛАПАХ
+        const uid = 'pan3d_' + Math.floor(Math.random() * 100000);
+        const blackPantherSvg =
+          '<svg viewBox="0 0 132 104" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+            '<defs>' +
+              '<linearGradient id="' + uid + '_coat" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                '<stop offset="0%" stop-color="#312e81"/>' +
+                '<stop offset="45%" stop-color="#1e1b4b"/>' +
+                '<stop offset="100%" stop-color="#090d16"/>' +
+              '</linearGradient>' +
+            '</defs>' +
+            '<ellipse cx="62" cy="93" rx="44" ry="7" fill="rgba(168,85,247,0.36)"/>' +
+            // Длинный гибкий хвост пантеры
+            '<g class="panther-tail-anim">' +
+              '<path d="M22,54 Q-6,58 -4,30 Q0,18 9,25 Q6,44 25,48 Z" fill="#1e1b4b" stroke="#020617" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '</g>' +
+            // Дальние лапы
+            '<path d="M28,64 L22,90 L32,90 L37,66 Z" fill="#0f172a" stroke="#020617" stroke-width="2.1"/>' +
+            '<path d="M74,64 L71,90 L81,90 L84,66 Z" fill="#0f172a" stroke="#020617" stroke-width="2.1"/>' +
+            // Поджарый, грациозный корпус пантеры
+            '<path d="M20,54 Q28,39 58,41 L84,39 Q94,48 88,66 Q58,74 22,64 Z" fill="url(#' + uid + '_coat)" stroke="#020617" stroke-width="2.6"/>' +
+            // Ближние мускулистые лапы с золотыми когтями
+            '<path d="M34,62 L30,91 L42,91 L45,63 Z" fill="url(#' + uid + '_coat)" stroke="#020617" stroke-width="2.4"/>' +
+            '<path d="M78,60 L81,91 L93,91 L89,60 Z" fill="url(#' + uid + '_coat)" stroke="#020617" stroke-width="2.4"/>' +
+            '<ellipse cx="36" cy="92" rx="7" ry="3.8" fill="#312e81" stroke="#020617" stroke-width="1.8"/>' +
+            '<ellipse cx="87" cy="92" rx="7" ry="3.8" fill="#312e81" stroke="#020617" stroke-width="1.8"/>' +
+            // Хищная голова пантеры, ушки, золотая корона и сияющие янтарные глаза
+            '<circle cx="75" cy="22" r="6.5" fill="#1e1b4b" stroke="#020617" stroke-width="2.2"/>' +
+            '<circle cx="97" cy="21" r="6.5" fill="#1e1b4b" stroke="#020617" stroke-width="2.2"/>' +
+            '<path d="M68,33 Q70,16 88,16 Q102,17 104,28 L116,33 Q116,42 103,44 L84,44 Q69,43 68,33 Z" fill="url(#' + uid + '_coat)" stroke="#020617" stroke-width="2.5"/>' +
+            '<polygon points="76,16 81,5 88,13 95,5 100,16 96,19 80,19" fill="#fde047" stroke="#92400e" stroke-width="1.9"/>' +
+            '<circle cx="88" cy="11" r="2.2" fill="#a855f7"/>' +
+            '<polygon points="87,24 98,26 95,31 87,30" fill="#facc15" stroke="#020617" stroke-width="1.4"/>' +
+            '<circle cx="93" cy="27.5" r="1.4" fill="#0f172a"/>' +
+            '<ellipse cx="114" cy="34" rx="3.4" ry="2.4" fill="#a855f7"/>' +
+            '<path d="M95,40 Q105,44 114,39" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round"/>' +
+          '</svg>';
+
+        return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+          blackPantherSvg +
+        '</div>';
+      }
+
+      // 625 УР.: ПОЛЯРНЫЙ МЕДВЕДЬ-ШАМАН НА ЧЕТЫРЁХ ЛАПАХ
+      const uidB = 'bear3d_' + Math.floor(Math.random() * 100000);
+      const polarBearSvg =
+        '<svg viewBox="0 0 136 106" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<defs>' +
+            '<linearGradient id="' + uidB + '_snow" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#ffffff"/>' +
+              '<stop offset="60%" stop-color="#e0f2fe"/>' +
+              '<stop offset="100%" stop-color="#bae6fd"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<ellipse cx="64" cy="95" rx="48" ry="7.5" fill="rgba(56,189,248,0.36)"/>' +
+          '<g class="polar-bear-anim">' +
+            // Короткий пушистый медвежий хвостик
+            '<circle cx="20" cy="54" r="6.5" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.2"/>' +
+            // Дальние толстые лапы медведя
+            '<rect x="28" y="68" width="16" height="24" rx="6" fill="#bae6fd" stroke="#0369a1" stroke-width="2.1"/>' +
+            '<rect x="78" y="68" width="16" height="24" rx="6" fill="#bae6fd" stroke="#0369a1" stroke-width="2.1"/>' +
+            // Массивный широкий корпус полярного медведя
+            '<path d="M18,58 Q22,34 58,36 L88,36 Q102,48 94,72 Q58,80 20,70 Z" fill="url(#' + uidB + '_snow)" stroke="#0369a1" stroke-width="2.6" stroke-linejoin="round"/>' +
+            // Кольцо Северного Сияния на шее шамана
+            '<path class="polar-aurora-glow" d="M72,36 Q86,44 92,62" fill="none" stroke="#34d399" stroke-width="4.5" stroke-linecap="round"/>' +
+            // Ближние мощные медвежьи лапы с когтями
+            '<rect x="33" y="66" width="18" height="27" rx="7" fill="url(#' + uidB + '_snow)" stroke="#0369a1" stroke-width="2.4"/>' +
+            '<rect x="82" y="66" width="18" height="27" rx="7" fill="url(#' + uidB + '_snow)" stroke="#0369a1" stroke-width="2.4"/>' +
+            // Мощная голова белого медведя, круглые ушки, ледяная корона и вытянутая морда
+            '<circle cx="80" cy="22" r="6" fill="#ffffff" stroke="#0369a1" stroke-width="2.2"/>' +
+            '<circle cx="102" cy="21" r="6" fill="#ffffff" stroke="#0369a1" stroke-width="2.2"/>' +
+            '<path d="M74,34 Q76,17 94,17 Q108,18 111,29 L123,34 Q123,44 109,46 L88,46 Q74,45 74,34 Z" fill="url(#' + uidB + '_snow)" stroke="#0369a1" stroke-width="2.5"/>' +
+            '<polygon points="81,17 86,6 93,14 100,6 105,17 101,20 85,20" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.9"/>' +
+            '<circle cx="98" cy="27" r="3" fill="#0284c7"/><circle cx="98.8" cy="26.3" r="1.1" fill="#ffffff"/>' +
+            '<ellipse cx="121" cy="35" rx="3.8" ry="2.8" fill="#0f172a"/>' +
+            '<path d="M102,41 Q111,45 120,40" fill="none" stroke="#0369a1" stroke-width="2.1" stroke-linecap="round"/>' +
+          '</g>' +
+        '</svg>';
+
+      return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+        polarBearSvg +
+      '</div>';
+    };
+  }
+  // 4. Активация Ульта Полярного Медведя («Полярное Сияние»)
+  const prevBearUlt = window.triggerHeroUlt;
+  if (typeof prevBearUlt === 'function') {
+    window.triggerHeroUlt = function() {
+      const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || { activeId: 'alchemist', mergesCharged: 0, lastUltTs: 0 };
+      const cdLeft = (45 * 60 * 1000) - (Date.now() - (saved.lastUltTs || 0));
+
+      if (saved.activeId === 'polarbear' && (saved.mergesCharged || 0) >= 35 && cdLeft <= 0 && typeof st !== 'undefined') {
+        saved.mergesCharged = 0;
+        saved.lastUltTs = Date.now();
+        localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+        st.fish += 3;
+        for (let k = 0; k < 3; k++) {
+          const eIdx = st.grid.findIndex(function(v) { return v === 0; });
+          if (eIdx !== -1) st.grid[eIdx] = Math.max(1, st.maxLvl - 2);
+        }
+        if (typeof window.playParaOpenSound === 'function') window.playParaOpenSound(1);
+        if (typeof save === 'function') save();
+        if (typeof updUI === 'function') updUI();
+        if (typeof renderBoard === 'function') renderBoard();
+        if (typeof toast === 'function') toast('УЛЬТ: Полярное Сияние (3 редких питомца +3 рыбки)!');
+        return;
+      }
+      prevBearUlt();
+    };
+  }
+})();
+</script>
 </body>
 </html>
 
