@@ -9904,6 +9904,80 @@ setInterval(() => {
   }, 200);
 })();
 </script>
+  <script>
+(function stopThroneBarFlickerForever() {
+  const barId = 'royalHeroThroneBar';
+  let lastRenderedKey = '';
+
+  const origInnerHtmlDesc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  if (!origInnerHtmlDesc || !origInnerHtmlDesc.set) return;
+
+  // Перехватываем перезапись #royalHeroThroneBar: пропускаем только если реально сменился Герой, бонус или заряд Ульта
+  Object.defineProperty(Element.prototype, 'innerHTML', {
+    set: function(val) {
+      if (this.id === barId && typeof val === 'string') {
+        const cleanVal = val.replace(/<div class="throne-ult-short-desc">[\s\S]*?<\/div>/g, '');
+        if (cleanVal === lastRenderedKey) {
+          return;
+        }
+        lastRenderedKey = cleanVal;
+        return origInnerHtmlDesc.set.call(this, cleanVal);
+      }
+      return origInnerHtmlDesc.set.call(this, val);
+    },
+    get: origInnerHtmlDesc.get
+  });
+})();
+</script>
+  <script>
+(function syncDraggedPetGhostSprite() {
+  if (typeof window.buildFinalClassBeastSvg !== 'function') return;
+
+  let draggingLvl = 0;
+
+  // Запоминаем уровень питомца, которого игрок схватил пальцем/мышкой
+  function captureDraggedBed(e) {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const target = e.target && e.target.closest ? e.target.closest('.bed-slot') : null;
+    if (!target) return;
+    const slots = Array.from(document.querySelectorAll('.bed-slot'));
+    const idx = slots.indexOf(target);
+    if (idx !== -1 && st.grid[idx] > 60) {
+      draggingLvl = st.grid[idx];
+    } else {
+      draggingLvl = 0;
+    }
+  }
+
+  document.addEventListener('pointerdown', captureDraggedBed, true);
+  document.addEventListener('touchstart', captureDraggedBed, true);
+  document.addEventListener('pointerup', function() { draggingLvl = 0; }, true);
+  document.addEventListener('touchend', function() { draggingLvl = 0; }, true);
+
+  // Подменяем SVG внутри летающего призрака под пальцем на того же зверя
+  const obs = new MutationObserver(function(mutations) {
+    if (draggingLvl <= 60) return;
+    mutations.forEach(function(m) {
+      m.addedNodes.forEach(function(node) {
+        if (node && node.nodeType === 1 && !node.closest('#tabletBody') && !node.closest('.bed-slot')) {
+          const svg = node.tagName && node.tagName.toLowerCase() === 'svg' ? node : (node.querySelector ? node.querySelector('svg') : null);
+          if (svg && svg.dataset.dragSynced !== '1') {
+            const w = svg.getAttribute('width') || 54;
+            const wrap = document.createElement('div');
+            wrap.innerHTML = window.buildFinalClassBeastSvg(draggingLvl, Number(w));
+            if (wrap.firstElementChild) {
+              wrap.firstElementChild.dataset.dragSynced = '1';
+              svg.replaceWith(wrap.firstElementChild);
+            }
+          }
+        }
+      });
+    });
+  });
+
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
 
