@@ -5755,375 +5755,18 @@ setInterval(() => {
 .pad-app-tile { background: linear-gradient(180deg, #ffffff, #f0f9ff); border: 2.5px solid #38bdf8; border-radius: 16px; padding: 12px 8px; text-align: center; cursor: pointer; box-shadow: 0 3px 0 #0284c7; transition: transform 0.1s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .pad-app-tile:active { transform: translateY(2px); box-shadow: 0 1px 0 #0284c7; }
 .pad-back-bar { background: #e0f2fe; border: 2px solid #0284c7; border-radius: 11px; padding: 6px 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 11px; font-weight: 900; color: #0369a1; }
+<style>
+.pad-home-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 4px 0; }
+.pad-app-tile { background: linear-gradient(180deg, #ffffff, #f0f9ff); border: 2.5px solid #38bdf8; border-radius: 16px; padding: 12px 8px; text-align: center; cursor: pointer; box-shadow: 0 3px 0 #0284c7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.pad-app-tile:active { transform: translateY(2px); box-shadow: 0 1px 0 #0284c7; }
+.pad-back-bar { background: #e0f2fe; border: 2px solid #0284c7; border-radius: 11px; padding: 6px 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 11px; font-weight: 900; color: #0369a1; }
 </style>
 
 <script>
-(function buildTabletHomeLauncherMenu() {
-  // Скрываем старую тесную полосу вкладок сверху, заменяя её главным меню Планшета
+(function unifiedTabletAndParachuteSystem() {
   const oldTabsRow = document.getElementById('tabPadAlbum')?.parentElement;
   if (oldTabsRow) oldTabsRow.style.display = 'none';
 
-  function getPadAppIconSvg(type) {
-    if (type === 'album') {
-      return '<svg viewBox="0 0 48 48" width="36" height="36"><rect x="8" y="6" width="32" height="36" rx="5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.2"/><rect x="13" y="6" width="4" height="36" fill="#1d4ed8"/><polygon points="27,15 29.5,21 36,21.5 31,26 32.5,32.5 27,29 21.5,32.5 23,26 18,21.5 24.5,21" fill="#fde047" stroke="#b45309" stroke-width="1.2"/></svg>';
-    }
-    if (type === 'para') {
-      return typeof window.getColoredCartoonParaSvg === 'function'
-        ? window.getColoredCartoonParaSvg(2, 38)
-        : '<svg viewBox="0 0 48 48" width="36" height="36"><circle cx="24" cy="24" r="18" fill="#0284c7"/></svg>';
-    }
-    return '<svg viewBox="0 0 48 48" width="36" height="36"><path d="M16,12 L24,18 L32,12 L40,18 L36,26 L32,24 L32,40 L16,40 L16,24 L12,26 L8,18 Z" fill="#a855f7" stroke="#3b0764" stroke-width="2.2"/></svg>';
-  }
-
-  function getLiveParaShortStatus() {
-    const target = Number(localStorage.getItem('psygame_strict_next_para_ts') || window.nextParaTs || '0');
-    const diff = Math.max(0, target - Date.now());
-    const hasBox = typeof st !== 'undefined' && Array.isArray(st.grid) && st.grid.some(function(v) { return v < 0; });
-    if (hasBox) return 'Посылка на доске';
-    if (diff === 0) return 'На подлёте';
-    const m = String(Math.floor(diff / 60000)).padStart(2, '0');
-    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-    return 'Через ' + m + ':' + s;
-  }
-
-  window.renderTabletHomeMenu = function() {
-    const body = document.getElementById('tabletBody');
-    if (!body) return;
-    const maxOp = typeof st !== 'undefined' ? Math.min(750, st.maxLvl) : 1;
-
-    body.innerHTML =
-      '<div style="font-size:11px;font-weight:900;color:#0369a1;margin-bottom:6px;text-align:center">Выберите раздел Планшета</div>' +
-      '<div class="pad-home-grid">' +
-        '<div class="pad-app-tile" onclick="openTabletSection(\'album\')">' +
-          getPadAppIconSvg('album') +
-          '<b style="font-size:12px;color:#0c4a6e">Альбом</b>' +
-          '<span style="font-size:10px;font-weight:800;color:#0284c7">Открыто: ' + maxOp + ' / 750</span>' +
-        '</div>' +
-        '<div class="pad-app-tile" onclick="openTabletSection(\'para\')">' +
-          getPadAppIconSvg('para') +
-          '<b style="font-size:12px;color:#0c4a6e">Посылки</b>' +
-          '<span id="padTileParaStat" style="font-size:10px;font-weight:800;color:#16a34a">' + getLiveParaShortStatus() + '</span>' +
-        '</div>' +
-        '<div class="pad-app-tile" style="grid-column:span 2" onclick="openTabletSection(\'wardrobe\')">' +
-          getPadAppIconSvg('wardrobe') +
-          '<b style="font-size:12px;color:#0c4a6e">Гардероб и Лежанки</b>' +
-          '<span style="font-size:10px;font-weight:800;color:#7e22ce">Осмотр лучшего зверя, подушки и костюмы</span>' +
-        '</div>' +
-      '</div>';
-  };
-
-  window.openTabletSection = function(secName, filterArg) {
-    if (typeof window.switchTabletTab === 'function') {
-      window.switchTabletTab(secName, filterArg);
-    }
-    const body = document.getElementById('tabletBody');
-    if (!body) return;
-    const titles = { album: 'Альбом коллекции', para: 'Воздушная почта', wardrobe: 'Гардероб и Лежанки' };
-    const backBar = document.createElement('div');
-    backBar.className = 'pad-back-bar';
-    backBar.onclick = function() { window.renderTabletHomeMenu(); };
-    backBar.innerHTML = '<span>← Назад в меню</span><span style="color:#0c4a6e">' + (titles[secName] || '') + '</span>';
-    body.insertBefore(backBar, body.firstChild);
-  };
-
-  // При переключении фильтров внутри Альбома сохраняем кнопку «Назад в меню»
-  const prevSwitch = window.switchTabletTab;
-  window.switchTabletTab = function(tab, filterArg) {
-    if (typeof prevSwitch === 'function') prevSwitch(tab, filterArg);
-    const body = document.getElementById('tabletBody');
-    if (body && !body.querySelector('.pad-back-bar')) {
-      const titles = { album: 'Альбом коллекции', para: 'Воздушная почта', wardrobe: 'Гардероб и Лежанки' };
-      const backBar = document.createElement('div');
-      backBar.className = 'pad-back-bar';
-      backBar.onclick = function() { window.renderTabletHomeMenu(); };
-      backBar.innerHTML = '<span>← Назад в меню</span><span style="color:#0c4a6e">' + (titles[tab] || '') + '</span>';
-      body.insertBefore(backBar, body.firstChild);
-    }
-  };
-
-  // При каждом открытии Планшета показываем главное меню с плитками
-  const prevOpenWin = window.openWin;
-  window.openWin = function(id) {
-    if (typeof prevOpenWin === 'function') prevOpenWin(id);
-    if (id === 'tabletWin') window.renderTabletHomeMenu();
-  };
-
-  setInterval(function() {
-    const statEl = document.getElementById('padTileParaStat');
-    if (statEl) statEl.innerText = getLiveParaShortStatus();
-  }, 500);
-})();
-</script>
-  <script>
-(function fixTabletDirectMenuAndSingleBackBtn() {
-  // 1. Убираем двойную кнопку «Назад в меню» (оставляем ровно одну при переходе в любой раздел)
-  const cleanSwitch = window.switchTabletTab;
-  window.switchTabletTab = function(tab, filterArg) {
-    if (typeof cleanSwitch === 'function') cleanSwitch(tab, filterArg);
-    const body = document.getElementById('tabletBody');
-    if (!body) return;
-    const bars = body.querySelectorAll('.pad-back-bar');
-    if (bars.length > 1) {
-      for (let i = 1; i < bars.length; i++) bars[i].remove();
-    }
-  };
-
-  window.openTabletSection = function(secName, filterArg) {
-    if (typeof window.switchTabletTab === 'function') {
-      window.switchTabletTab(secName, filterArg);
-    }
-  };
-
-  // 2. При нажатии на саму иконку Планшета сразу показываем главный экран выбора разделов
-  const tabletTrigger = document.querySelector('[onclick*="tabletWin"]') || document.getElementById('tabletBtn');
-  if (tabletTrigger) {
-    tabletTrigger.addEventListener('click', function() {
-      if (typeof window.renderTabletHomeMenu === 'function') {
-        window.renderTabletHomeMenu();
-        setTimeout(window.renderTabletHomeMenu, 0);
-      }
-    });
-  }
-})();
-</script>
-  <style>
-@keyframes smoothParaFlyIn {
-  0% { transform: translateY(-140px) scale(0.6) rotate(-8deg); opacity: 0; }
-  40% { transform: translateY(-45px) scale(0.95) rotate(6deg); opacity: 1; }
-  75% { transform: translateY(6px) scale(1.04) rotate(-3deg); opacity: 1; }
-  100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
-}
-.para-smooth-landing { animation: smoothParaFlyIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-</style>
-
-<script>
-(function lockParachuteOnBoardUntilClicked() {
-  const PARA_KEY = 'psygame_strict_next_para_ts';
-  const PARA_STEP = 15 * 60 * 1000;
-  window.lockedParaSlots = JSON.parse(localStorage.getItem('psygame_locked_paras') || '{}');
-
-  function saveLockedParas() {
-    localStorage.setItem('psygame_locked_paras', JSON.stringify(window.lockedParaSlots));
-  }
-
-  // 1. Защищаем все приземлившиеся парашюты от стирания старыми скриптами
-  setInterval(function() {
-    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
-    const now = Date.now();
-    const target = Number(localStorage.getItem(PARA_KEY) || '0');
-
-    // Восстанавливаем каждый активный парашют, если старый скрипт попытался его стереть
-    let needRedraw = false;
-    Object.keys(window.lockedParaSlots).forEach(function(idxStr) {
-      const idx = Number(idxStr);
-      const tier = window.lockedParaSlots[idx];
-      if (tier && st.grid[idx] !== -1) {
-        st.grid[idx] = -1;
-        if (!window.paraTiers) window.paraTiers = {};
-        window.paraTiers[idx] = tier;
-        needRedraw = true;
-      }
-    });
-    if (needRedraw && typeof renderBoard === 'function') renderBoard();
-
-    // 2. Когда таймер 15 минут дошёл до нуля — выпускаем новый парашют на свободную лежанку
-    if (target <= now) {
-      const emptyIdx = st.grid.findIndex(function(v, idx) {
-        return v === 0 && !window.lockedParaSlots[idx];
-      });
-      if (emptyIdx !== -1) {
-        const nextTs = now + PARA_STEP;
-        localStorage.setItem(PARA_KEY, String(nextTs));
-        window.nextParaTs = nextTs;
-
-        const r = Math.random();
-        const tier = r < 0.001 ? 4 : (r < 0.10 ? 3 : (r < 0.40 ? 2 : 1));
-        window.lockedParaSlots[emptyIdx] = tier;
-        saveLockedParas();
-
-        if (!window.paraTiers) window.paraTiers = {};
-        window.paraTiers[emptyIdx] = tier;
-        localStorage.setItem('psygame_para_tiers', JSON.stringify(window.paraTiers));
-
-        st.grid[emptyIdx] = -1;
-        if (typeof save === 'function') save();
-        if (typeof renderBoard === 'function') renderBoard();
-
-        // Запускаем плавный спуск купола сверху вниз на 1.4 секунды
-        setTimeout(function() {
-          const slot = document.querySelectorAll('.bed-slot').item(emptyIdx);
-          const svg = slot?.querySelector('svg');
-          if (svg) svg.classList.add('para-smooth-landing');
-        }, 20);
-
-        if (typeof window.playParaLandSoundByTier === 'function') {
-          window.playParaLandSoundByTier(tier);
-        }
-        if (typeof toast === 'function') {
-          toast('Воздушная посылка приземлилась на лежанку!');
-        }
-      }
-    }
-  }, 200);
-
-  // 3. Снимаем блокировку с клетки только когда игрок сам нажал и открыл коробку
-  const origOpenBox = window.openMysteryDropBox;
-  window.openMysteryDropBox = function(slotIdx) {
-    delete window.lockedParaSlots[slotIdx];
-    saveLockedParas();
-    if (typeof origOpenBox === 'function') origOpenBox(slotIdx);
-  };
-})();
-</script>
-  <script>
-(function forceTabletHomeOnVisible() {
-  const tabletWin = document.getElementById('tabletWin');
-  if (!tabletWin) return;
-
-  let wasOpen = false;
-  const obs = new MutationObserver(function() {
-    const isOpen = getComputedStyle(tabletWin).display !== 'none' && tabletWin.classList.contains('open') || tabletWin.style.display === 'flex' || tabletWin.style.display === 'block';
-    if (isOpen && !wasOpen) {
-      if (typeof window.renderTabletHomeMenu === 'function') {
-        window.renderTabletHomeMenu();
-      }
-    }
-    wasOpen = isOpen;
-  });
-
-  obs.observe(tabletWin, { attributes: true, attributeFilter: ['style', 'class'] });
-
-  // Перехватываем встроенную функцию openTablet, если она есть в базе
-  const prevOpenTablet = window.openTablet;
-  window.openTablet = function() {
-    if (typeof prevOpenTablet === 'function') prevOpenTablet();
-    if (typeof window.renderTabletHomeMenu === 'function') window.renderTabletHomeMenu();
-  };
-})();
-</script>
-  <script>
-(function replaceTopButtonsWithCartoonSvgIcons() {
-  // 1. Мультяшный SVG Планшет
-  const tabletSvg =
-    '<svg viewBox="0 0 48 48" width="28" height="28" style="display:block;margin:0 auto">' +
-      '<rect x="9" y="4" width="30" height="40" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2.2"/>' +
-      '<rect x="13" y="8" width="22" height="29" rx="2.5" fill="#38bdf8"/>' +
-      '<polygon points="13,8 27,8 13,24" fill="#bae6fd" opacity="0.55"/>' +
-      '<circle cx="24" cy="40.5" r="2" fill="#94a3b8"/>' +
-    '</svg>';
-
-  // 2. Мультяшный SVG Геймпад (Мини-игры)
-  const gamesSvg =
-    '<svg viewBox="0 0 48 48" width="28" height="28" style="display:block;margin:0 auto">' +
-      '<path d="M12,16 H36 C41,16 44,21 43,29 L41,36 C40,39 36,40 34,37 L30,32 H18 L14,37 C12,40 8,39 7,36 L5,29 C4,21 7,16 12,16 Z" fill="#a855f7" stroke="#3b0764" stroke-width="2.2"/>' +
-      '<rect x="12" y="21" width="3" height="8" rx="1" fill="#fde047"/>' +
-      '<rect x="9.5" y="23.5" width="8" height="3" rx="1" fill="#fde047"/>' +
-      '<circle cx="34" cy="23" r="2.2" fill="#38bdf8"/>' +
-      '<circle cx="30" cy="27" r="2.2" fill="#f43f5e"/>' +
-    '</svg>';
-
-  // 3. Мультяшная Золотая монетка с лапкой (Airdrop)
-  const goldPawCoinSvg =
-    '<svg viewBox="0 0 48 48" width="28" height="28" style="display:block;margin:0 auto">' +
-      '<circle cx="24" cy="25" r="19" fill="#b45309"/>' +
-      '<circle cx="24" cy="23" r="19" fill="#fbbf24" stroke="#78350f" stroke-width="2.2"/>' +
-      '<circle cx="24" cy="23" r="14.5" fill="none" stroke="#fef08a" stroke-width="1.6"/>' +
-      '<ellipse cx="24" cy="26.5" rx="5.5" ry="4.5" fill="#78350f"/>' +
-      '<circle cx="17.5" cy="19.5" r="2.3" fill="#78350f"/>' +
-      '<circle cx="21.8" cy="16.5" r="2.3" fill="#78350f"/>' +
-      '<circle cx="26.2" cy="16.5" r="2.3" fill="#78350f"/>' +
-      '<circle cx="30.5" cy="19.5" r="2.3" fill="#78350f"/>' +
-    '</svg>';
-
-  function applyIcons() {
-    document.querySelectorAll('button, .hud-btn, .dock-btn, div[onclick]').forEach(function(el) {
-      if (el.dataset.cartoonSvgDone) return;
-      const oc = el.getAttribute('onclick') || '';
-      const txt = el.innerText || '';
-
-      if (oc.includes('tabletWin') || el.id === 'tabletBtn') {
-        const label = txt.replace(/[^\wа-яА-ЯёЁ]/g, '').trim() || 'Планшет';
-        el.innerHTML = tabletSvg + '<span style="font-size:9px;font-weight:900;display:block;margin-top:1px">' + label + '</span>';
-        el.dataset.cartoonSvgDone = '1';
-      } else if (oc.includes('gamesWin') || el.id === 'gamesBtn') {
-        const label = txt.replace(/[^\wа-яА-ЯёЁ]/g, '').trim() || 'Игры';
-        el.innerHTML = gamesSvg + '<span style="font-size:9px;font-weight:900;display:block;margin-top:1px">' + label + '</span>';
-        el.dataset.cartoonSvgDone = '1';
-      } else if (oc.includes('airdropWin') || el.id === 'airdropBtn') {
-        const label = txt.replace(/[^\wа-яА-ЯёЁ]/g, '').trim() || 'Airdrop';
-        el.innerHTML = goldPawCoinSvg + '<span style="font-size:9px;font-weight:900;display:block;margin-top:1px">' + label + '</span>';
-        el.dataset.cartoonSvgDone = '1';
-      }
-    });
-  }
-
-  applyIcons();
-  setTimeout(applyIcons, 400);
-})();
-</script>
-  <script>
-(function stopParachuteFlickerAndHideOldMeatEmoji() {
-  // 1. Встраиваем отрисовку цветного мультяшного парашютика прямо в финальный шаг renderBoard
-  const baseRenderBoard = window.renderBoard;
-  window.renderBoard = function() {
-    if (typeof baseRenderBoard === 'function') baseRenderBoard();
-    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
-
-    const slots = document.querySelectorAll('.bed-slot');
-    st.grid.forEach(function(val, i) {
-      if (val < 0) {
-        const slot = slots.item(i);
-        if (!slot) return;
-        const tier = (window.lockedParaSlots && window.lockedParaSlots[i])
-          ? window.lockedParaSlots[i]
-          : ((window.paraTiers && window.paraTiers[i]) ? window.paraTiers[i] : 1);
-
-        // Полностью заменяем любое старое содержимое (включая смайлик мяса) на наш цветной SVG-парашютик
-        const inner = slot.querySelector('.bed-content') || slot;
-        const oldVisuals = inner.querySelectorAll('svg, .para-box, span');
-        oldVisuals.forEach(function(el) {
-          if (!el.classList.contains('stack-cnt') && !el.classList.contains('bed-lvl')) {
-            el.remove();
-          }
-        });
-
-        if (!inner.querySelector('.clean-para-svg') && typeof window.getColoredCartoonParaSvg === 'function') {
-          const wrap = document.createElement('div');
-          wrap.className = 'clean-para-svg';
-          wrap.style.cssText = 'display:flex;align-items:center;justify-content:center;pointer-events:none';
-          wrap.innerHTML = window.getColoredCartoonParaSvg(tier, 48);
-          inner.appendChild(wrap);
-        }
-
-        slot.onclick = function() {
-          if (typeof window.openMysteryDropBox === 'function') {
-            window.openMysteryDropBox(i);
-          }
-        };
-      }
-    });
-  };
-
-  if (typeof renderBoard === 'function') renderBoard();
-})();
-</script>
-  <script>
-(function addTabletExitBtnAndLockedCatPass() {
-  // 1. Мультяшная иконка «Кото-Пропуска» (золотой билет с лапкой и короной)
-  function getLockedCatPassSvg() {
-    return '<svg viewBox="0 0 56 48" width="40" height="36">' +
-      '<rect x="4" y="8" width="48" height="32" rx="7" fill="#fbbf24" stroke="#78350f" stroke-width="2.2"/>' +
-      '<rect x="8" y="12" width="40" height="24" rx="4" fill="#fef08a" stroke="#b45309" stroke-width="1.2"/>' +
-      '<ellipse cx="28" cy="27" rx="5.5" ry="4.2" fill="#78350f"/>' +
-      '<circle cx="21.5" cy="20.5" r="2.1" fill="#78350f"/>' +
-      '<circle cx="25.8" cy="17.8" r="2.1" fill="#78350f"/>' +
-      '<circle cx="30.2" cy="17.8" r="2.1" fill="#78350f"/>' +
-      '<circle cx="34.5" cy="20.5" r="2.1" fill="#78350f"/>' +
-      '<polygon points="21,11 24,5 28,9 32,5 35,11" fill="#f59e0b" stroke="#78350f" stroke-width="1.3"/>' +
-    '</svg>';
-  }
-
-  // 2. Красный крестик выхода в шапке Планшета
   function ensureTabletCloseButton() {
     const tabletWin = document.getElementById('tabletWin');
     if (!tabletWin) return;
@@ -6141,47 +5784,87 @@ setInterval(() => {
       head.appendChild(btn);
     }
   }
-  // 3. Добавляем плитку заблокированного «Кото-Пропуска» в главное меню Планшета рядом с Гардеробом
-  const prevRenderHome = window.renderTabletHomeMenu;
+
+  function getPadAppIconSvg(type) {
+    if (type === 'album') {
+      return '<svg viewBox="0 0 48 48" width="36" height="36"><rect x="8" y="6" width="32" height="36" rx="5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.2"/><rect x="13" y="6" width="4" height="36" fill="#1d4ed8"/><polygon points="27,15 29.5,21 36,21.5 31,26 32.5,32.5 27,29 21.5,32.5 23,26 18,21.5 24.5,21" fill="#fde047" stroke="#b45309" stroke-width="1.2"/></svg>';
+    }
+    if (type === 'para') {
+      return typeof window.getColoredCartoonParaSvg === 'function'
+        ? window.getColoredCartoonParaSvg(2, 38)
+        : '<div style="font-size:30px;line-height:1">🪂</div>';
+    }
+    if (type === 'pass') {
+      return '<svg viewBox="0 0 56 48" width="40" height="36"><rect x="4" y="8" width="48" height="32" rx="7" fill="#fbbf24" stroke="#78350f" stroke-width="2.2"/><rect x="8" y="12" width="40" height="24" rx="4" fill="#fef08a" stroke="#b45309" stroke-width="1.2"/><ellipse cx="28" cy="27" rx="5.5" ry="4.2" fill="#78350f"/><circle cx="21.5" cy="20.5" r="2.1" fill="#78350f"/><circle cx="25.8" cy="17.8" r="2.1" fill="#78350f"/><circle cx="30.2" cy="17.8" r="2.1" fill="#78350f"/><circle cx="34.5" cy="20.5" r="2.1" fill="#78350f"/><polygon points="21,11 24,5 28,9 32,5 35,11" fill="#f59e0b" stroke="#78350f" stroke-width="1.3"/></svg>';
+    }
+    return '<svg viewBox="0 0 48 48" width="36" height="36"><path d="M16,12 L24,18 L32,12 L40,18 L36,26 L32,24 L32,40 L16,40 L16,24 L12,26 L8,18 Z" fill="#a855f7" stroke="#3b0764" stroke-width="2.2"/></svg>';
+  }
+
   window.renderTabletHomeMenu = function() {
-    if (typeof prevRenderHome === 'function') prevRenderHome();
     ensureTabletCloseButton();
-    const grid = document.querySelector('#tabletBody .pad-home-grid');
-    if (!grid || grid.querySelector('.pad-locked-pass-tile')) return;
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    const maxOp = typeof st !== 'undefined' ? Math.min(750, st.maxLvl) : 1;
 
-    const wardrobeTile = grid.children.item(2);
-    if (wardrobeTile) wardrobeTile.style.gridColumn = 'span 1';
-
-    const passTile = document.createElement('div');
-    passTile.className = 'pad-app-tile pad-locked-pass-tile';
-    passTile.style.cssText = 'background:linear-gradient(180deg,#f1f5f9,#e2e8f0);border-color:#94a3b8;box-shadow:0 3px 0 #64748b;opacity:0.88;position:relative';
-    passTile.innerHTML =
-      '<div style="position:absolute;top:6px;right:7px;background:#334155;color:#fde047;border-radius:6px;padding:1px 5px;font-size:8px;font-weight:900">ЗАКРЫТО</div>' +
-      '<div style="filter:grayscale(0.35)">' + getLockedCatPassSvg() + '</div>' +
-      '<b style="font-size:12px;color:#334155">Кото-Пропуск</b>' +
-      '<span style="font-size:9.5px;font-weight:800;color:#64748b">Сезон скоро откроется</span>';
-    passTile.onclick = function() {
-      if (typeof toast === 'function') toast('Кото-Пропуск пока закрыт и готовится к запуску.');
-    };
-    grid.appendChild(passTile);
+    body.innerHTML =
+      '<div style="font-size:11px;font-weight:900;color:#0369a1;margin-bottom:6px;text-align:center">Выберите раздел Планшета</div>' +
+      '<div class="pad-home-grid">' +
+        '<div class="pad-app-tile" onclick="openTabletSection(\'album\')">' +
+          getPadAppIconSvg('album') +
+          '<b style="font-size:12px;color:#0c4a6e">Альбом</b>' +
+          '<span style="font-size:10px;font-weight:800;color:#0284c7">Открыто: ' + maxOp + ' / 750</span>' +
+        '</div>' +
+        '<div class="pad-app-tile" onclick="openTabletSection(\'para\')">' +
+          getPadAppIconSvg('para') +
+          '<b style="font-size:12px;color:#0c4a6e">Посылки</b>' +
+          '<span id="cleanIsolatedTileStat" style="font-size:10px;font-weight:800;color:#0284c7">Загрузка...</span>' +
+        '</div>' +
+        '<div class="pad-app-tile" onclick="openTabletSection(\'wardrobe\')">' +
+          getPadAppIconSvg('wardrobe') +
+          '<b style="font-size:12px;color:#0c4a6e">Гардероб</b>' +
+          '<span style="font-size:10px;font-weight:800;color:#7e22ce">Подушки и костюмы</span>' +
+        '</div>' +
+        '<div class="pad-app-tile" style="background:linear-gradient(180deg,#f1f5f9,#e2e8f0);border-color:#94a3b8;box-shadow:0 3px 0 #64748b;opacity:0.88;position:relative" onclick="if(typeof toast===\'function\')toast(\'Кото-Пропуск пока закрыт и готовится к запуску.\')">' +
+          '<div style="position:absolute;top:6px;right:7px;background:#334155;color:#fde047;border-radius:6px;padding:1px 5px;font-size:8px;font-weight:900">ЗАКРЫТО</div>' +
+          '<div style="filter:grayscale(0.35)">' + getPadAppIconSvg('pass') + '</div>' +
+          '<b style="font-size:12px;color:#334155">Кото-Пропуск</b>' +
+          '<span style="font-size:9.5px;font-weight:800;color:#64748b">Скоро открытие</span>' +
+        '</div>' +
+      '</div>';
   };
 
   const prevSwitch = window.switchTabletTab;
-  window.switchTabletTab = function(tab, arg) {
-    if (typeof prevSwitch === 'function') prevSwitch(tab, arg);
+  window.switchTabletTab = function(tab, filterArg) {
+    if (typeof prevSwitch === 'function') prevSwitch(tab, filterArg);
     ensureTabletCloseButton();
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    if (!body.querySelector('.pad-back-bar')) {
+      const titles = { album: 'Альбом коллекции', para: 'Воздушная почта', wardrobe: 'Гардероб и Лежанки' };
+      const backBar = document.createElement('div');
+      backBar.className = 'pad-back-bar';
+      backBar.onclick = function() { window.renderTabletHomeMenu(); };
+      backBar.innerHTML = '<span>← Назад в меню</span><span style="color:#0c4a6e">' + (titles[tab] || '') + '</span>';
+      body.insertBefore(backBar, body.firstChild);
+    }
+    const oldBox = document.getElementById('tabletParaCountdownBox');
+    if (oldBox) oldBox.id = 'cleanIsolatedParaBox';
   };
 
-  ensureTabletCloseButton();
-})();
-<script>
-(function singleCleanMeatParachute() {
-  const DEADLINE_KEY = 'psygame_clean_meat_para_ts';
-  const STEP_15M = 15 * 60 * 1000;
-  let activeSlot = -1;
-  let isFalling = false;
+  window.openTabletSection = function(secName, filterArg) {
+    window.switchTabletTab(secName, filterArg);
+  };
 
-  // 1. Полностью глушим старый спавнер в сетке до перерисовки доски, чтобы убрать мерцание
+  const tabletWin = document.getElementById('tabletWin');
+  if (tabletWin) {
+    let wasOpen = false;
+    new MutationObserver(function() {
+      const isOpen = getComputedStyle(tabletWin).display !== 'none';
+      if (isOpen && !wasOpen) window.renderTabletHomeMenu();
+      wasOpen = isOpen;
+    }).observe(tabletWin, { attributes: true, attributeFilter: ['style', 'class'] });
+  }
+  // Блокировка старого спавнера в сетке, чтобы лежанки не мерцали
   const origRender = window.renderBoard;
   window.renderBoard = function() {
     if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
@@ -6193,6 +5876,11 @@ setInterval(() => {
   };
 
   if (typeof renderBoard === 'function') renderBoard();
+
+  const DEADLINE_KEY = 'psygame_clean_meat_para_ts';
+  const STEP_15M = 15 * 60 * 1000;
+  let activeSlot = -1;
+  let isFalling = false;
 
   let deadline = Number(localStorage.getItem(DEADLINE_KEY) || '0');
   if (deadline <= 0 || deadline <= Date.now()) {
@@ -6320,13 +6008,13 @@ setInterval(() => {
     const m = String(Math.floor(diff / 60000)).padStart(2, '0');
     const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
 
-    const box = document.getElementById('tabletParaCountdownBox') || document.getElementById('cleanIsolatedParaBox');
+    const box = document.getElementById('cleanIsolatedParaBox') || document.getElementById('tabletParaCountdownBox');
     if (box) {
       const txt = activeSlot >= 0 ? 'Посылка уже ждёт на лежанке' : ('Следующая посылка через: ' + m + ':' + s);
       if (box.textContent !== txt) box.textContent = txt;
     }
 
-    const tile = document.getElementById('padTileParaStat') || document.getElementById('cleanIsolatedTileStat');
+    const tile = document.getElementById('cleanIsolatedTileStat') || document.getElementById('padTileParaStat');
     if (tile) {
       const tTxt = activeSlot >= 0 ? 'На лежанке' : ('Через ' + m + ':' + s);
       tile.style.color = activeSlot >= 0 ? '#16a34a' : '#0284c7';
@@ -6360,6 +6048,3 @@ setInterval(() => {
 </script>
 </body>
 </html>
-
-
-
