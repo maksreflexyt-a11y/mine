@@ -9159,8 +9159,163 @@ setInterval(() => {
   }, 300);
 })();
 </script>
+  <script>
+(function exactTabAndVariedBeastsFix() {
+  const origCatFn = window.getCatSvg;
+  if (typeof origCatFn !== 'function') return;
+
+  let currentAlbumFilterText = '';
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('#tabletBody button') : null;
+    if (btn && btn.textContent) {
+      currentAlbumFilterText = btn.textContent.trim().toLowerCase();
+    }
+  }, true);
+
+  function resolveTrueClass(lvl, forcedHint) {
+    const n = Number(lvl) || 1;
+    if (n <= 60) return 'cat';
+    if (n >= 741) return 'special';
+
+    const hint = (forcedHint || '').toLowerCase();
+    if (hint.includes('дракон')) return 'dragon';
+    if (hint.includes('волк') || hint.includes('панд')) return (n % 2 === 0) ? 'panda' : 'wolf';
+    if (hint.includes('кицун')) return 'kitsune';
+    if (hint.includes('император')) return 'emperor';
+    if (hint.includes('особ')) return 'special';
+
+    // Если открыты "Все" или питомец стоит на лежанке — определяем по внутренней функции классов игры
+    const clsObj = typeof window.getCatClass === 'function' ? window.getCatClass(n) : null;
+    const clsName = (clsObj && clsObj.name ? clsObj.name : '').toLowerCase();
+    if (clsName.includes('дракон')) return 'dragon';
+    if (clsName.includes('волк') || clsName.includes('панд')) return (n % 2 === 0) ? 'panda' : 'wolf';
+    if (clsName.includes('кицун')) return 'kitsune';
+    if (clsName.includes('император')) return 'emperor';
+
+    // Точная сетка 750 уровней:
+    // 61-160 Драконы, 161-320 Волки и Панды, 321-520 Кицунэ, 521-740 Императоры
+    if (n <= 160) return 'dragon';
+    if (n <= 320) return (n % 2 === 0) ? 'panda' : 'wolf';
+    if (n <= 520) return 'kitsune';
+    return 'emperor';
+  }
+
+  function renderVariedBeast(type, lvl, size) {
+    const n = Number(lvl) || 1;
+    const s = size || 50;
+
+    if (type === 'dragon') {
+      const drPal = [
+        { scale: '#ef4444', belly: '#fde047', wing: '#f97316', dark: '#450a0a', crest: 'horns' },
+        { scale: '#0284c7', belly: '#e0f2fe', wing: '#38bdf8', dark: '#0c4a6e', crest: 'crystals' },
+        { scale: '#10b981', belly: '#fef08a', wing: '#34d399', dark: '#064e3b', crest: 'spikes' },
+        { scale: '#7e22ce', belly: '#f3e8ff', wing: '#c084fc', dark: '#3b0764', crest: 'crown' },
+        { scale: '#f59e0b', belly: '#ffffff', wing: '#fde047', dark: '#78350f', crest: 'horns' }
+      ];
+      const dr = drPal[n % drPal.length];
+      let headTop = '<polygon points="78,24 68,10 84,18" fill="' + dr.belly + '" stroke="' + dr.dark + '" stroke-width="1.7"/>';
+      if (dr.crest === 'crystals') headTop = '<polygon points="76,23 68,6 83,18" fill="#67e8f9" stroke="#0c4a6e" stroke-width="1.6"/><polygon points="86,22 84,5 92,18" fill="#a5f3fc" stroke="#0c4a6e" stroke-width="1.6"/>';
+      else if (dr.crest === 'crown') headTop = '<polygon points="78,19 82,9 87,16 92,9 96,19" fill="#fde047" stroke="#78350f" stroke-width="1.6"/>';
+
+      return '<svg viewBox="0 0 132 104" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="64" cy="94" rx="42" ry="6" fill="rgba(0,0,0,0.22)"/>' +
+        '<path d="M32,68 Q2,78 4,48 Q6,34 16,42 Q12,60 36,60 Z" fill="' + dr.scale + '" stroke="' + dr.dark + '" stroke-width="2.2"/>' +
+        '<polygon points="16,42 6,28 22,36 19,46" fill="' + dr.belly + '" stroke="' + dr.dark + '" stroke-width="1.6"/>' +
+        '<path d="M58,48 Q38,4 12,22 Q28,28 32,38 Q42,34 50,48 Z" fill="' + dr.wing + '" stroke="' + dr.dark + '" stroke-width="2.2"/>' +
+        '<path d="M68,48 Q88,6 112,24 Q96,30 92,40 Q82,36 74,48 Z" fill="' + dr.wing + '" stroke="' + dr.dark + '" stroke-width="2.2"/>' +
+        '<path d="M36,72 Q40,50 62,50 L80,26 Q92,24 94,34 L82,68 Q62,82 36,72 Z" fill="' + dr.scale + '" stroke="' + dr.dark + '" stroke-width="2.4"/>' +
+        '<path d="M44,88 L40,68 L52,68 L54,88 Z" fill="' + dr.scale + '" stroke="' + dr.dark + '" stroke-width="2.1"/>' +
+        '<path d="M72,88 L70,68 L82,68 L82,88 Z" fill="' + dr.scale + '" stroke="' + dr.dark + '" stroke-width="2.1"/>' +
+        headTop +
+        '<path d="M78,28 Q82,16 96,17 L110,23 Q108,32 95,33 L82,32 Z" fill="' + dr.scale + '" stroke="' + dr.dark + '" stroke-width="2.3"/>' +
+        '<circle cx="96" cy="23" r="2.6" fill="' + dr.belly + '"/>' +
+      '</svg>';
+    }
+
+    if (type === 'panda') {
+      const pdPal = [
+        { fur: '#ffffff', patch: '#0f172a', item: '#22c55e' },
+        { fur: '#ea580c', patch: '#431407', item: '#f472b6' },
+        { fur: '#fef3c7', patch: '#78350f', item: '#38bdf8' },
+        { fur: '#e0f2fe', patch: '#0c4a6e', item: '#fde047' }
+      ];
+      const pd = pdPal[Math.floor(n / 2) % pdPal.length];
+      return '<svg viewBox="0 0 110 100" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="55" cy="91" rx="32" ry="6" fill="rgba(0,0,0,0.2)"/>' +
+        '<circle cx="34" cy="21" r="8" fill="' + pd.patch + '"/><circle cx="76" cy="21" r="8" fill="' + pd.patch + '"/>' +
+        '<ellipse cx="55" cy="65" rx="25" ry="24" fill="' + pd.fur + '" stroke="' + pd.patch + '" stroke-width="2.5"/>' +
+        '<path d="M31,56 Q55,66 79,56 L77,67 Q55,75 33,67 Z" fill="' + pd.patch + '"/>' +
+        '<ellipse cx="41" cy="87" rx="8.5" ry="5.5" fill="' + pd.patch + '"/><ellipse cx="69" cy="87" rx="8.5" ry="5.5" fill="' + pd.patch + '"/>' +
+        '<ellipse cx="55" cy="34" rx="22" ry="18" fill="' + pd.fur + '" stroke="' + pd.patch + '" stroke-width="2.5"/>' +
+        '<ellipse cx="45" cy="33" rx="6" ry="4.5" transform="rotate(-15 45 33)" fill="' + pd.patch + '"/>' +
+        '<ellipse cx="65" cy="33" rx="6" ry="4.5" transform="rotate(15 65 33)" fill="' + pd.patch + '"/>' +
+        '<circle cx="46" cy="33" r="2.2" fill="#fff"/><circle cx="64" cy="33" r="2.2" fill="#fff"/>' +
+        '<ellipse cx="55" cy="39" rx="3.8" ry="2.5" fill="' + pd.patch + '"/>' +
+        '<rect x="82" y="48" width="5.5" height="34" rx="2" fill="' + pd.item + '" stroke="' + pd.patch + '" stroke-width="1.6"/>' +
+      '</svg>';
+    }
+
+    if (type === 'wolf') {
+      const wfPal = [
+        { fur: '#94a3b8', sec: '#f1f5f9', dark: '#1e293b', eye: '#38bdf8' },
+        { fur: '#ffffff', sec: '#e0f2fe', dark: '#0c4a6e', eye: '#22d3ee' },
+        { fur: '#334155', sec: '#94a3b8', dark: '#020617', eye: '#f43f5e' },
+        { fur: '#d97706', sec: '#fef3c7', dark: '#451a03', eye: '#fde047' }
+      ];
+      const wk = wfPal[Math.floor(n / 2) % wfPal.length];
+      return '<svg viewBox="0 0 124 98" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="60" cy="89" rx="42" ry="6" fill="rgba(0,0,0,0.22)"/>' +
+        '<path d="M24,56 Q0,54 4,32 Q12,24 19,36 Q17,46 28,50 Z" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.2"/>' +
+        '<path d="M24,54 Q28,40 52,42 L78,40 Q88,46 82,64 Q56,70 26,64 Z" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.4"/>' +
+        '<path d="M62,40 Q76,42 84,56 Q72,66 60,62 Z" fill="' + wk.sec + '"/>' +
+        '<path d="M34,62 L31,87 L41,87 L44,63 Z" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.2"/>' +
+        '<path d="M75,61 L78,87 L88,87 L85,61 Z" fill="' + wk.sec + '" stroke="' + wk.dark + '" stroke-width="2.2"/>' +
+        '<polygon points="68,26 65,8 78,20" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.2"/>' +
+        '<polygon points="84,25 90,7 94,21" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.2"/>' +
+        '<path d="M65,33 Q68,18 84,18 Q95,19 97,28 L112,32 Q112,40 100,42 L82,42 Q67,42 65,33 Z" fill="' + wk.fur + '" stroke="' + wk.dark + '" stroke-width="2.3"/>' +
+        '<polygon points="82,24 91,26 88,30 82,29" fill="' + wk.eye + '" stroke="' + wk.dark + '" stroke-width="1.3"/>' +
+        '<ellipse cx="111" cy="33" rx="3.2" ry="2.2" fill="' + wk.dark + '"/>' +
+      '</svg>';
+    }
+
+    if (type === 'kitsune') return origCatFn(350 + (n % 4), s);
+    if (type === 'emperor') return origCatFn(680 + (n % 3), s);
+    return origCatFn(741 + (n % 3), s);
+  }
+
+  setInterval(function() {
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    body.querySelectorAll('div').forEach(function(card) {
+      if (card.classList.contains('hero-album-glow-card')) return;
+      const m = (card.textContent || '').match(/Ур\.\s*(\d+)/);
+      const svg = card.querySelector('svg');
+      if (m && svg && card.children.length <= 4) {
+        const lvl = Number(m[1]);
+        const key = lvl + '_' + currentAlbumFilterText;
+        if (lvl > 60 && svg.dataset.exactTabKey !== key) {
+          const t = resolveTrueClass(lvl, currentAlbumFilterText);
+          const w = svg.getAttribute('width') || 48;
+          const oldFilter = svg.style.filter || '';
+          const oldClass = svg.getAttribute('class') || '';
+          const wrap = document.createElement('div');
+          wrap.innerHTML = renderVariedBeast(t, lvl, Number(w));
+          const newSvg = wrap.firstElementChild;
+          if (newSvg) {
+            newSvg.dataset.exactTabKey = key;
+            if (oldFilter) newSvg.style.filter = oldFilter;
+            if (oldClass) newSvg.setAttribute('class', oldClass);
+            svg.replaceWith(newSvg);
+          }
+        }
+      }
+    });
+  }, 220);
+})();
+</script>
 </body>
 </html>
+
 
 
 
