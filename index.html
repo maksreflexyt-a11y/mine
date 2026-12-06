@@ -10436,8 +10436,164 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function solidDragonsAndHeroGradeSpecials() {
+  // 1. Убираем любую прозрачность у Героя-Дракона (kitsune) и всех Героев в коллекции
+  const prevHero = window.renderFullBodyArmedHero;
+  if (typeof prevHero === 'function') {
+    window.renderFullBodyArmedHero = function(heroId, size) {
+      let html = prevHero(heroId, size);
+      html = html.replace(/opacity="0\.[0-9]+"/g, 'opacity="1"')
+                 .replace(/fill-opacity="0\.[0-9]+"/g, 'fill-opacity="1"');
+      return html;
+    };
+  }
+
+  // 2. Перерисовываем Особых (741-750 ур.) в детализированной графике уровня Героев
+  const prevBeast = window.buildFinalClassBeastSvg;
+  window.buildFinalClassBeastSvg = function(lvl, size) {
+    const n = Number(lvl) || 1;
+    const s = size || 54;
+
+    if (n >= 741 && n <= 750) {
+      const idx = n - 741;
+
+      // 741 и 746: ИМПЕРАТРИЦА МЕДУЗА (многослойный купол, корона, выразительные глаза и волнистые щупальца)
+      if (idx === 0 || idx === 5) {
+        const isGold = idx === 5;
+        const cMain = isGold ? '#f59e0b' : '#db2777';
+        const cTop  = isGold ? '#fef08a' : '#f472b6';
+        const cDark = isGold ? '#78350f' : '#500724';
+        return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 130 116" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<ellipse cx="65" cy="106" rx="38" ry="6.5" fill="rgba(236,72,153,0.4)"/>' +
+          // Задние щупальца-ленты
+          '<path d="M40,56 Q28,78 36,102 M65,58 Q60,84 66,106 M90,56 Q102,78 94,102" fill="none" stroke="' + cDark + '" stroke-width="5.5" stroke-linecap="round"/>' +
+          // Передние светящиеся щупальца
+          '<path d="M34,54 Q20,76 30,100 M48,56 Q40,82 48,105 M65,57 Q62,84 67,107 M82,56 Q90,82 82,104 M96,54 Q110,76 100,98" fill="none" stroke="' + cTop + '" stroke-width="4.2" stroke-linecap="round"/>' +
+          // Объёмный купол медузы с оборкой
+          '<path d="M22,52 Q22,12 65,12 Q108,12 108,52 Q92,62 80,54 Q65,63 50,54 Q38,62 22,52 Z" fill="' + cMain + '" stroke="' + cDark + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+          '<path d="M30,44 Q34,19 65,19 Q96,19 100,44 Q82,48 65,41 Q48,48 30,44 Z" fill="' + cTop + '"/>' +
+          // Корона на куполе
+          '<polygon points="51,14 56,3 65,11 74,3 79,14 75,18 55,18" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
+          // Выразительные глаза героя с бликами
+          '<ellipse cx="51" cy="37" rx="5.5" ry="6.5" fill="#fef08a" stroke="' + cDark + '" stroke-width="1.6"/>' +
+          '<circle cx="51" cy="37" r="3" fill="#0f172a"/><circle cx="52.2" cy="35.5" r="1.2" fill="#ffffff"/>' +
+          '<ellipse cx="79" cy="37" rx="5.5" ry="6.5" fill="#fef08a" stroke="' + cDark + '" stroke-width="1.6"/>' +
+          '<circle cx="79" cy="37" r="3" fill="#0f172a"/><circle cx="80.2" cy="35.5" r="1.2" fill="#ffffff"/>' +
+        '</svg>';
+      }
+
+      // 742 и 747: КОСМИЧЕСКИЙ КИТ-НАРВАЛ (витой золотой бивень с насечками, плавники, звёзды и фонтан)
+      if (idx === 1 || idx === 6) {
+        const isRuby = idx === 6;
+        const wBody = isRuby ? '#e11d48' : '#0284c7';
+        const wTop  = isRuby ? '#fb7185' : '#38bdf8';
+        const wBel  = isRuby ? '#ffe4e6' : '#e0f2fe';
+        const wDark = isRuby ? '#4c0519' : '#0c4a6e';
+        return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 142 112" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<ellipse cx="66" cy="100" rx="50" ry="7.5" fill="rgba(56,189,248,0.42)"/>' +
+          // Звёздный фонтан из дыхала
+          '<path d="M76,26 Q72,10 62,8 M79,26 Q84,8 95,8" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/>' +
+          '<circle cx="60" cy="7" r="2.5" fill="#fde047"/><circle cx="97" cy="7" r="2.5" fill="#fde047"/>' +
+          // Мощный хвостовой плавник
+          '<path d="M22,60 Q0,42 5,26 Q17,38 25,50 Q11,67 5,60 Q14,53 25,55 Z" fill="' + wBody + '" stroke="' + wDark + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+          // Рельефный корпус кита + светлая спинка + белое брюшко
+          '<path d="M22,56 Q37,25 81,27 Q111,29 115,54 Q111,79 65,79 Q32,79 22,56 Z" fill="' + wBody + '" stroke="' + wDark + '" stroke-width="2.6"/>' +
+          '<path d="M36,44 Q62,28 104,40 Q84,32 36,44 Z" fill="' + wTop + '"/>' +
+          '<path d="M36,62 Q70,70 109,58 Q95,77 56,77 Q38,75 36,62 Z" fill="' + wBel + '"/>' +
+          // Боковой плавник
+          '<path d="M58,65 Q47,85 63,89 Q73,77 69,65 Z" fill="' + wTop + '" stroke="' + wDark + '" stroke-width="2.2"/>' +
+          // Длинный витой золотой бивень с насечками
+          '<polygon points="113,46 141,33 114,54" fill="#fde047" stroke="#78350f" stroke-width="2" stroke-linejoin="round"/>' +
+          '<line x1="120" y1="44" x2="122" y2="49" stroke="#b45309" stroke-width="1.6"/>' +
+          '<line x1="127" y1="40" x2="129" y2="45" stroke="#b45309" stroke-width="1.6"/>' +
+          // Живой глаз и звёздные отметины на боку
+          '<circle cx="94" cy="46" r="4.5" fill="#fef08a" stroke="' + wDark + '" stroke-width="1.5"/>' +
+          '<circle cx="95" cy="45.5" r="2" fill="#0f172a"/><circle cx="95.8" cy="44.5" r="0.9" fill="#ffffff"/>' +
+          '<polygon points="52,44 54,48 58,48 55,51 56,55 52,52 48,55 49,51 46,48 50,48" fill="#fde047"/>' +
+        '</svg>';
+      }
+      // 743 и 748: АСТРАЛЬНЫЙ ДЕЛЬФИН-РЫЦАРЬ (в стремительном прыжке, с золотым нагрудником, плавником-кристаллом и волной)
+      if (idx === 2 || idx === 7) {
+        const isViolet = idx === 7;
+        const dMain = isViolet ? '#7e22ce' : '#0284c7';
+        const dTop  = isViolet ? '#c084fc' : '#38bdf8';
+        const dBel  = isViolet ? '#f3e8ff' : '#e0f2fe';
+        const dDark = isViolet ? '#2e1065' : '#0c4a6e';
+        return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 142 112" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<ellipse cx="70" cy="100" rx="46" ry="7" fill="rgba(56,189,248,0.4)"/>' +
+          // Морская волна и звёздные брызги снизу
+          '<path d="M24,88 Q50,74 78,86 Q102,94 120,82" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>' +
+          // Хвостовой плавник в прыжке
+          '<path d="M18,76 Q2,65 6,51 Q18,58 25,67 Q14,84 6,80 Q15,73 25,71 Z" fill="' + dMain + '" stroke="' + dDark + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+          // Изогнутый аэродинамичный корпус дельфина
+          '<path d="M22,69 Q48,21 96,33 Q115,39 130,49 Q116,58 101,54 Q77,70 22,69 Z" fill="' + dMain + '" stroke="' + dDark + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+          '<path d="M36,65 Q68,66 98,52 Q77,68 36,65 Z" fill="' + dBel + '"/>' +
+          // Спинной плавник-кристалл
+          '<path d="M58,33 Q64,11 79,27 Z" fill="' + dTop + '" stroke="' + dDark + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+          // Золотой рыцарский нагрудник и плавник
+          '<path d="M74,40 Q86,44 88,58 L78,61 Q75,49 69,43 Z" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
+          '<path d="M54,59 Q44,79 63,81 Q70,67 65,59 Z" fill="' + dTop + '" stroke="' + dDark + '" stroke-width="2.2"/>' +
+          // Выразительный глаз с бликом
+          '<circle cx="99" cy="43" r="4.2" fill="#fef08a" stroke="' + dDark + '" stroke-width="1.5"/>' +
+          '<circle cx="99.8" cy="42.5" r="1.9" fill="#0f172a"/><circle cx="100.5" cy="41.5" r="0.8" fill="#ffffff"/>' +
+        '</svg>';
+      }
+
+      // 744 и 749: ВЛАДЫКА БЕЗДНЫ КРАКЕН (могучий осьминог в императорской короне с рубином, присосками и щупальцами)
+      if (idx === 3 || idx === 8) {
+        const isRoyal = idx === 8;
+        const kMain = isRoyal ? '#6b21a8' : '#be123c';
+        const kTop  = isRoyal ? '#a855f7' : '#f43f5e';
+        const kDark = isRoyal ? '#2e1065' : '#4c0519';
+        return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 134 114" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+          '<ellipse cx="67" cy="102" rx="46" ry="7.5" fill="rgba(244,63,94,0.42)"/>' +
+          // Мощные изогнутые щупальца со светящимися присосками
+          '<path d="M38,58 Q12,66 10,87 Q23,92 30,73 M48,62 Q30,85 33,99 Q46,99 50,75 M67,64 Q62,90 67,101 Q76,99 73,75 M85,62 Q98,85 103,97 Q112,92 100,71 M96,58 Q122,66 124,85 Q111,92 103,71" fill="none" stroke="' + kTop + '" stroke-width="7.8" stroke-linecap="round"/>' +
+          '<circle cx="20" cy="83" r="2.2" fill="#fde047"/><circle cx="40" cy="92" r="2.2" fill="#fde047"/><circle cx="67" cy="94" r="2.2" fill="#fde047"/><circle cx="95" cy="90" r="2.2" fill="#fde047"/><circle cx="114" cy="81" r="2.2" fill="#fde047"/>' +
+          // Объёмная голова Кракена с рельефными складками
+          '<path d="M33,48 Q33,13 67,13 Q101,13 101,48 Q101,67 67,67 Q33,67 33,48 Z" fill="' + kMain + '" stroke="' + kDark + '" stroke-width="2.7"/>' +
+          '<path d="M42,38 Q46,19 67,19 Q88,19 92,38 Q78,31 67,35 Q56,31 42,38 Z" fill="' + kTop + '"/>' +
+          // Императорская корона с рубином
+          '<polygon points="50,15 56,3 67,12 78,3 84,15 80,19 54,19" fill="#fde047" stroke="#78350f" stroke-width="2"/>' +
+          '<circle cx="67" cy="11" r="2.5" fill="#38bdf8"/>' +
+          // Грозные прищуренные глаза титана
+          '<polygon points="44,41 58,44 55,50 44,49" fill="#fef08a" stroke="' + kDark + '" stroke-width="1.6"/>' +
+          '<circle cx="51" cy="45.5" r="2.2" fill="#0f172a"/>' +
+          '<polygon points="90,41 76,44 79,50 90,49" fill="#fef08a" stroke="' + kDark + '" stroke-width="1.6"/>' +
+          '<circle cx="83" cy="45.5" r="2.2" fill="#0f172a"/>' +
+        '</svg>';
+      }
+
+      // 745 и 750: ЗВЁЗДНЫЙ ЛЕВИАФАН-СКАТ (двойные крылья-плавники, золотые руны и хвост-молния)
+      const isFinal750 = idx === 9;
+      const lvMain = isFinal750 ? '#d97706' : '#6b21a8';
+      const lvWing = isFinal750 ? '#fde047' : '#a855f7';
+      const lvIn   = isFinal750 ? '#ffffff' : '#f3e8ff';
+      const lvDark = isFinal750 ? '#451a03' : '#2e1065';
+      return '<svg data-final-beast-locked="1" data-c3d-lvl="' + n + '" viewBox="0 0 142 112" width="' + s + '" height="' + s + '" style="overflow:visible">' +
+        '<ellipse cx="68" cy="100" rx="48" ry="7.5" fill="rgba(168,85,247,0.45)"/>' +
+        // Хвост-молния с наконечником
+        '<path d="M32,64 Q4,80 -2,66 Q16,62 30,56 Z" fill="' + lvMain + '" stroke="' + lvDark + '" stroke-width="2.4"/>' +
+        // Широкие многослойные крылья-плавники Левиафана
+        '<path d="M20,52 Q58,7 118,36 Q89,57 115,79 Q58,92 20,52 Z" fill="' + lvWing + '" stroke="' + lvDark + '" stroke-width="2.7" stroke-linejoin="round"/>' +
+        '<path d="M32,52 Q62,19 106,39 Q84,55 104,72 Q62,81 32,52 Z" fill="' + lvMain + '"/>' +
+        '<path d="M46,52 Q70,34 97,46 Q78,58 95,67 Q68,71 46,52 Z" fill="' + lvIn + '"/>' +
+        // Сияющие глаза и звёздная корона на спине
+        '<circle cx="94" cy="44" r="4.2" fill="#38bdf8" stroke="' + lvDark + '" stroke-width="1.5"/><circle cx="94.8" cy="43.5" r="1.7" fill="#ffffff"/>' +
+        '<circle cx="94" cy="62" r="4.2" fill="#38bdf8" stroke="' + lvDark + '" stroke-width="1.5"/><circle cx="94.8" cy="61.5" r="1.7" fill="#ffffff"/>' +
+        '<polygon points="62,48 66,42 70,48 74,42 78,48" fill="#fde047" stroke="' + lvDark + '" stroke-width="1.5"/>' +
+      '</svg>';
+    }
+
+    if (typeof prevBeast === 'function') return prevBeast(n, s);
+    return '';
+  };
+})();
+</script>
 </body>
 </html>
+
 
 
 
