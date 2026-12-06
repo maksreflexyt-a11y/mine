@@ -6341,9 +6341,61 @@ setInterval(() => {
   }
 })();
 </script>
+  <style>
+@keyframes smoothNativeParaDrop {
+  0% { transform: translateY(-130px) scale(0.7); opacity: 0; }
+  65% { transform: translateY(5px) scale(1.05); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.native-para-falling {
+  animation: smoothNativeParaDrop 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+</style>
+
+<script>
+(function restoreSmoothNativeParachuteOnly() {
+  // 1. Возвращаем на лежанку родной вид парашюта игры без SVG-перехвата и мерцания
+  window.openMysteryDropBox = null;
+  window.lockedParaSlots = {};
+  window.paraTiers = {};
+  localStorage.removeItem('psygame_locked_paras');
+  localStorage.removeItem('psygame_para_tiers');
+
+  const fellSlots = {};
+  const baseRender = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof baseRender === 'function') baseRender();
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+
+    const slots = document.querySelectorAll('.bed-slot');
+    st.grid.forEach(function(val, i) {
+      const slot = slots.item(i);
+      if (!slot) return;
+
+      // Удаляем наши искусственные SVG-обёртки с лежанок
+      slot.querySelectorAll('.clean-para-svg').forEach(function(el) { el.remove(); });
+
+      if (val < 0) {
+        if (!fellSlots[i]) {
+          fellSlots[i] = true;
+          slot.classList.remove('native-para-falling');
+          void slot.offsetWidth;
+          slot.classList.add('native-para-falling');
+          if (typeof window.playParaLandSound === 'function') window.playParaLandSound();
+          setTimeout(function() { slot.classList.remove('native-para-falling'); }, 1300);
+        }
+      } else {
+        delete fellSlots[i];
+        slot.classList.remove('native-para-falling');
+      }
+    });
+  };
+
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
 </body>
 </html>
-
 
 
 
