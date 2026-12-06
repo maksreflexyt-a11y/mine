@@ -6184,80 +6184,18 @@ setInterval(() => {
 })();
 </script>
   <script>
-(function testSingleParachute10Sec() {
+<script>
+(function safeRestorePlayBtnAnd15MinPara() {
   const PARA_KEY = 'psygame_strict_next_para_ts';
   const STEP_15M = 15 * 60 * 1000;
 
-  const testTs = Date.now() + 10000; // 10 секунд для проверки
-  localStorage.setItem(PARA_KEY, String(testTs));
-  window.nextParaTs = testTs;
-
-  const highestId = setInterval(function() {}, 10000);
-  for (let id = 1; id <= highestId; id++) {
-    clearInterval(id);
-  }
-
-  let isSpawning = false;
-  setInterval(function() {
-    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
-    const now = Date.now();
-
-    if (typeof getTotalInc === 'function') {
-      const inc = getTotalInc();
-      if (inc > 0) {
-        st.bal += inc;
-        st.totalEarned = (st.totalEarned || 0) + inc;
-        if (typeof updUI === 'function') updUI();
-      }
-    }
-
-    const target = Number(localStorage.getItem(PARA_KEY) || '0');
-    const tBox = document.getElementById('tabletParaCountdownBox');
-    if (tBox) {
-      const hasBox = st.grid.some(function(v) { return v < 0; });
-      if (hasBox) {
-        tBox.innerText = 'Посылка уже ждёт на лежанке';
-      } else {
-        const diff = Math.max(0, target - now);
-        const m = String(Math.floor(diff / 60000)).padStart(2, '0');
-        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-        tBox.innerText = 'Следующая посылка через: ' + m + ':' + s;
-      }
-    }
-
-    if (!isSpawning && target <= now) {
-      const alreadyHasPara = st.grid.some(function(v) { return v < 0; });
-      const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
-      if (!alreadyHasPara && emptyIdx !== -1) {
-        isSpawning = true;
-        const newTarget = now + STEP_15M;
-        localStorage.setItem(PARA_KEY, String(newTarget));
-        window.nextParaTs = newTarget;
-
-        const r = Math.random();
-        const tier = r < 0.001 ? 4 : (r < 0.10 ? 3 : (r < 0.40 ? 2 : 1));
-        if (!window.lockedParaSlots) window.lockedParaSlots = {};
-        if (!window.paraTiers) window.paraTiers = {};
-        window.lockedParaSlots[emptyIdx] = tier;
-        window.paraTiers[emptyIdx] = tier;
-        localStorage.setItem('psygame_locked_paras', JSON.stringify(window.lockedParaSlots));
-        localStorage.setItem('psygame_para_tiers', JSON.stringify(window.paraTiers));
-
-        st.grid[emptyIdx] = -1;
-        if (typeof save === 'function') save();
-        if (typeof renderBoard === 'function') renderBoard();
-        if (typeof window.playParaLandSoundByTier === 'function') window.playParaLandSoundByTier(tier);
-        if (typeof toast === 'function') toast('Воздушная посылка приземлилась на лежанку.');
-        setTimeout(function() { isSpawning = false; }, 1500);
-      }
-    }
-  }, 1000);
+  const prodTs = Date.now() + STEP_15M;
+  localStorage.setItem(PARA_KEY, String(prodTs));
+  window.nextParaTs = prodTs;
 })();
 </script>
 </body>
 </html>
-
-
 
 
 
