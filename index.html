@@ -3790,10 +3790,298 @@ setInterval(() => {
   if (typeof renderBoard === 'function') renderBoard();
 })();
 </script>
+  <style>
+@keyframes glowOrange { 0%,100% { box-shadow: 0 0 8px #f97316; } 50% { box-shadow: 0 0 16px #ea580c; } }
+@keyframes glowRed { 0%,100% { box-shadow: 0 0 10px #ef4444; } 50% { box-shadow: 0 0 20px #dc2626; } }
+@keyframes glowGold { 0%,100% { box-shadow: 0 0 12px #eab308; } 50% { box-shadow: 0 0 22px #facc15; } }
+@keyframes glowSpecialShine {
+  0%,100% { box-shadow: 0 0 14px #38bdf8, 0 0 24px #fde047, inset 0 0 10px #a855f7; border-color: #fde047; }
+  50% { box-shadow: 0 0 22px #a855f7, 0 0 32px #38bdf8, inset 0 0 16px #fde047; border-color: #38bdf8; }
+}
+
+.rar-gray { border: 2.5px solid #94a3b8 !important; background: #ffffff !important; }
+.rar-green { border: 2.5px solid #22c55e !important; background: #f0fdf4 !important; box-shadow: 0 0 9px rgba(34,197,94,0.6) !important; }
+.rar-blue { border: 2.5px solid #3b82f6 !important; background: #eff6ff !important; box-shadow: 0 0 11px rgba(59,130,246,0.7) !important; }
+.rar-purple { border: 2.5px solid #a855f7 !important; background: #faf5ff !important; box-shadow: 0 0 13px rgba(168,85,247,0.8) !important; }
+.rar-orange { border: 2.5px solid #f97316 !important; background: #fff7ed !important; animation: glowOrange 2s infinite !important; }
+.rar-red { border: 3px solid #ef4444 !important; background: #fef2f2 !important; animation: glowRed 1.8s infinite !important; }
+.rar-gold { border: 3px solid #eab308 !important; background: linear-gradient(180deg,#fefce8,#fef08a) !important; animation: glowGold 1.8s infinite !important; }
+.rar-special { border: 3px solid #fde047 !important; background: radial-gradient(circle,#1e1b4b,#090d16) !important; color: #f8fafc !important; animation: glowSpecialShine 1.6s infinite !important; }
+</style>
+
+<script>
+(function buildFullCollectionWithShiningSpecials() {
+  // 1. Цвета редкостей от Серого до Красного, Жёлтого и Сияющего Особого (741–750 ур.)
+  window.getPetClassMeta = function(lvl) {
+    if (lvl >= 741) return { id: 'special', tag: '⭐ Особые', css: 'rar-special', glow: '#fde047' };
+    if (lvl >= 500) return { id: 'god', tag: '👑 Императоры', css: 'rar-gold', glow: '#eab308' };
+    if (lvl >= 251) return { id: 'spirit', tag: '🦊 Кицунэ и Барсы', css: 'rar-red', glow: '#ef4444' };
+    if (lvl >= 121) return { id: 'titan', tag: '🐺 Волки и Панды', css: 'rar-orange', glow: '#f97316' };
+    if (lvl >= 61) return { id: 'mythic', tag: '🐉 Драконы и Единороги', css: 'rar-purple', glow: '#a855f7' };
+    if (lvl >= 36) return { id: 'garfield', tag: '🧡 Гарфилды', css: 'rar-blue', glow: '#3b82f6' };
+    if (lvl >= 21) return { id: 'big', tag: '🦁 Упитанные', css: 'rar-green', glow: '#22c55e' };
+    if (lvl >= 11) return { id: 'mid', tag: '🐾 Непоседы', css: 'rar-green', glow: '#22c55e' };
+    return { id: 'baby', tag: '🐱 Малыши', css: 'rar-gray', glow: '' };
+  };
+
+  const SPECIAL_10 = {
+    741: '❄️ Ледяной Пегас', 742: '🔥 Огненный Цербер', 743: '🐋 Небесный Кит',
+    744: '🏺 Золотой Сфинкс', 745: '🐍 Изумрудный Василиск', 746: '🌌 Космический Манул',
+    747: '🦄 Астральный Единорог', 748: '⚡ Громовой Дракон', 749: '🦅 Императорский Грифон',
+    750: '🌈 Высший Радужный Феникс'
+  };
+
+  window.getCatName = function(lvl) {
+    if (SPECIAL_10[lvl]) return SPECIAL_10[lvl];
+    if (lvl === 500) return '👑 Золотой Король-Лев';
+    if (lvl === 250) return '🐺 Полярный Волк-Вожак';
+    if (lvl === 100) return '🐉 Изумрудный Дракон';
+    if (lvl >= 500) return '👑 Император Лев Ур.' + lvl;
+    if (lvl >= 251) return (lvl % 2 === 1 ? '🦊 Кицунэ' : '🐆 Снежный Барс') + ' Ур.' + lvl;
+    if (lvl >= 121) return (lvl % 2 === 0 ? '🐺 Полярный Волк' : '🐼 Панда-Самурай') + ' Ур.' + lvl;
+    if (lvl >= 61) return (lvl % 2 === 0 ? '🦄 Единорог' : '🐉 Дракон') + ' Ур.' + lvl;
+    if (lvl >= 36) return '🧡 Гарфилд Ур.' + lvl;
+    if (lvl >= 21) return '🦁 Упитанный кот Ур.' + lvl;
+    if (lvl >= 11) return '🐾 Непоседа Ур.' + lvl;
+    return '🐱 Малыш Ур.' + lvl;
+  };
+
+  const FURS = '#fb923c|#9a3412;#fed7aa|#c2410c;#f8fafc|#64748b;#475569|#0f172a;#fde047|#b45309;#f9a8d4|#be185d;#7dd3fc|#0369a1;#c4b5fd|#5b21b6;#86efac|#15803d;#fca5a5|#991b1b;#38bdf8|#1e3a8a;#a855f7|#3b0764;#10b981|#064e3b;#f43f5e|#881337'.split(';').map(function(r) { return r.split('|'); });
+
+  // Новогодняя шапочка на 2, 3 ур. и выборочных уровнях + шарфы, короны, очки, скафандры
+  function getDistinctAcc(lvl) {
+    const worn = Number(localStorage.getItem('psygame_worn_outfit') || '0');
+    if (worn > 0) {
+      if (worn === 1) return '<path d="M19,46 L34,54 L49,46 L51,64 L17,64 Z" fill="#1e293b"/><polygon points="32,47 36,47 35,60 33,60" fill="#ef4444"/>';
+      if (worn === 2) return '<rect x="20" y="24" width="12" height="7" rx="2" fill="#0f172a"/><rect x="36" y="24" width="12" height="7" rx="2" fill="#0f172a"/>';
+      if (worn === 4) return '<path d="M21,17 Q34,0 48,17 Z" fill="#ef4444"/><rect x="19" y="14" width="30" height="5" rx="2.5" fill="#fff"/><circle cx="51" cy="17" r="4" fill="#fff"/>';
+      if (worn === 5) return '<path d="M19,45 Q34,51 49,45" stroke="#0284c7" stroke-width="6" fill="none" stroke-linecap="round"/>';
+      if (worn === 10) return '<polygon points="21,14 26,2 34,10 42,2 47,14" fill="#fde047" stroke="#451a03" stroke-width="1.5"/>';
+      if (worn === 11) return '<circle cx="34" cy="30" r="24" fill="rgba(186,230,253,0.22)" stroke="#38bdf8" stroke-width="2.2"/>';
+    }
+    if (lvl === 2 || lvl === 3 || lvl === 14 || lvl === 28 || lvl === 45 || lvl === 72) {
+      return '<path d="M21,17 Q34,0 48,17 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.2"/><rect x="19" y="14" width="30" height="5" rx="2.5" fill="#fff"/><circle cx="51" cy="17" r="4" fill="#fff"/>';
+    }
+    const m = lvl % 11;
+    if (m === 5) return '<path d="M19,45 Q34,51 49,45" stroke="#0284c7" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    if (m === 7) return '<polygon points="20,16 34,0 48,16" fill="#16a34a" stroke="#14532d" stroke-width="1.4"/><circle cx="34" cy="1" r="3.5" fill="#fde047"/>';
+    if (m === 8) return '<rect x="20" y="24" width="12" height="7" rx="2" fill="#0f172a"/><rect x="36" y="24" width="12" height="7" rx="2" fill="#0f172a"/>';
+    if (m === 9) return '<path d="M15,17 Q34,3 53,17 L47,20 L21,20 Z" fill="#1e293b"/><circle cx="34" cy="12" r="2.5" fill="#fde047"/>';
+    if (m === 0) return '<polygon points="21,14 26,2 34,10 42,2 47,14" fill="#fde047" stroke="#451a03" stroke-width="1.5"/>';
+    return '';
+  }
+  function drawVariedCreature(lvl, sz) {
+    sz = sz || 52;
+    if (typeof CAT_PHOTOS !== 'undefined' && CAT_PHOTOS[lvl]) {
+      return '<img src="' + CAT_PHOTOS[lvl] + '" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:contain;border-radius:12px">';
+    }
+    const f = FURS.at((lvl * 7) % FURS.length);
+    const fur = f.at(0), dark = f.at(1);
+    const accSvg = getDistinctAcc(lvl);
+
+    // 741–750 ур. («⭐ Особые»): 10 уникальных сияющих существ!
+    if (lvl >= 741) {
+      if (lvl === 750) {
+        return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '" style="filter:drop-shadow(0 0 9px #fde047)">' +
+          '<path d="M8,40 Q-8,8 4,48 Q-6,60 16,54 Z M60,40 Q76,8 64,48 Q74,60 52,54 Z" fill="#ec4899" stroke="#fde047" stroke-width="1.6"/>' +
+          '<path d="M12,48 Q-2,34 8,56 Z M56,48 Q70,34 60,56 Z" fill="#38bdf8"/>' +
+          '<ellipse cx="34" cy="53" rx="18" ry="15" fill="#1e1b4b" stroke="#38bdf8" stroke-width="2.2"/>' +
+          '<circle cx="34" cy="29" r="17" fill="#1e1b4b" stroke="#a855f7" stroke-width="2.2"/>' +
+          '<polygon points="24,14 29,2 34,11 39,2 44,14" fill="#fde047" stroke="#ef4444" stroke-width="1.5"/>' +
+          '<circle cx="27" cy="28" r="3.8" fill="#fde047"/><circle cx="41" cy="28" r="3.8" fill="#fde047"/>' +
+          '<polygon points="30,32 38,32 34,40" fill="#f59e0b"/>' +
+        '</svg>';
+      }
+      if (lvl === 743) {
+        return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '" style="filter:drop-shadow(0 0 8px #38bdf8)">' +
+          '<path d="M34,14 Q28,4 22,8 M34,14 Q40,4 46,8" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>' +
+          '<ellipse cx="34" cy="40" rx="26" ry="20" fill="#0284c7" stroke="#fde047" stroke-width="2.2"/>' +
+          '<path d="M12,44 Q34,58 56,44 L50,55 Q34,62 18,55 Z" fill="#e0f2fe"/>' +
+          '<circle cx="23" cy="36" r="3.8" fill="#fff"/><circle cx="45" cy="36" r="3.8" fill="#fff"/>' +
+          '<path d="M28,43 Q34,47 40,43" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '" style="filter:drop-shadow(0 0 8px #a855f7)">' +
+        '<path d="M10,43 Q-6,15 5,48 Q12,53 18,48 Z M58,43 Q74,15 63,48 Q56,53 50,48 Z" fill="#fde047" stroke="#1e1b4b" stroke-width="1.6"/>' +
+        '<ellipse cx="34" cy="54" rx="20" ry="15" fill="' + fur + '" stroke="#38bdf8" stroke-width="2.2"/>' +
+        '<polygon points="18,22 14,5 28,16" fill="' + fur + '" stroke="#38bdf8" stroke-width="2"/>' +
+        '<polygon points="50,22 54,5 40,16" fill="' + fur + '" stroke="#38bdf8" stroke-width="2"/>' +
+        '<circle cx="34" cy="29" r="18" fill="' + fur + '" stroke="#38bdf8" stroke-width="2.2"/>' +
+        '<ellipse cx="34" cy="5" rx="14" ry="3.2" fill="none" stroke="#fde047" stroke-width="2.2"/>' +
+        '<circle cx="27" cy="28" r="3.8" fill="#fde047"/><circle cx="41" cy="28" r="3.8" fill="#fde047"/>' +
+        '<polygon points="30,33 38,33 34,39" fill="#38bdf8"/>' +
+      '</svg>';
+    }
+
+    // 61–740 ур.: 6 разных по силуэту зверей, чередующихся так, чтобы соседние уровни не совпадали!
+    if (lvl >= 61) {
+      const formIdx = (lvl + Math.floor(lvl / 7)) % 6;
+
+      if (formIdx === 0) {
+        return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+          '<path d="M11,44 Q-4,22 5,49 Q12,53 18,48 Z M57,44 Q72,22 63,49 Q56,53 50,48 Z" fill="#fde047" stroke="#14532d" stroke-width="1.6"/>' +
+          '<ellipse cx="34" cy="54" rx="20" ry="15" fill="' + fur + '" stroke="#14532d" stroke-width="2"/>' +
+          '<polygon points="21,16 17,3 28,13" fill="#fde047" stroke="#14532d" stroke-width="1.6"/>' +
+          '<polygon points="47,16 51,3 40,13" fill="#fde047" stroke="#14532d" stroke-width="1.6"/>' +
+          '<ellipse cx="34" cy="30" rx="20" ry="16" fill="' + fur + '" stroke="#14532d" stroke-width="2"/>' +
+          '<circle cx="26" cy="27" r="3.8" fill="#fde047"/><circle cx="42" cy="27" r="3.8" fill="#fde047"/>' +
+          '<path d="M30,41 Q34,51 38,41 Z" fill="#ef4444"/>' + accSvg +
+        '</svg>';
+      }
+      if (formIdx === 1) {
+        return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+          '<path d="M48,56 Q66,44 60,26" fill="none" stroke="#ec4899" stroke-width="9" stroke-linecap="round"/>' +
+          '<ellipse cx="34" cy="54" rx="20" ry="15" fill="#ffffff" stroke="#6366f1" stroke-width="2"/>' +
+          '<polygon points="17,22 15,7 27,16" fill="#fff" stroke="#6366f1" stroke-width="2"/>' +
+          '<polygon points="51,22 53,7 41,16" fill="#fff" stroke="#6366f1" stroke-width="2"/>' +
+          '<ellipse cx="34" cy="29" rx="19" ry="16" fill="#ffffff" stroke="#6366f1" stroke-width="2"/>' +
+          '<polygon points="30,14 34,0 38,14" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>' +
+          '<circle cx="26" cy="27" r="3.6" fill="#6366f1"/><circle cx="42" cy="27" r="3.6" fill="#6366f1"/>' +
+          '<ellipse cx="34" cy="37" rx="9" ry="6" fill="#fbcfe8" stroke="#6366f1" stroke-width="1.5"/>' + accSvg +
+        '</svg>';
+      }
+      if (formIdx === 2) {
+        return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+          '<path d="M47,57 Q66,45 60,26" fill="none" stroke="' + dark + '" stroke-width="9" stroke-linecap="round"/>' +
+          '<ellipse cx="34" cy="54" rx="20" ry="15" fill="' + fur + '" stroke="#1e293b" stroke-width="2"/>' +
+          '<polygon points="15,25 12,4 28,16" fill="' + fur + '" stroke="#1e293b" stroke-width="2"/>' +
+          '<polygon points="53,25 56,4 40,16" fill="' + fur + '" stroke="#1e293b" stroke-width="2"/>' +
+          '<polygon points="15,29 34,14 53,29 46,44 22,44" fill="' + fur + '" stroke="#1e293b" stroke-width="2"/>' +
+          '<circle cx="26" cy="28" r="3.8" fill="#0284c7"/><circle cx="42" cy="28" r="3.8" fill="#0284c7"/>' +
+          '<ellipse cx="34" cy="36" rx="7" ry="5" fill="#f8fafc"/>' + accSvg +
+        '</svg>';
+      }
+      if (formIdx === 3) {
+        return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+          '<ellipse cx="34" cy="54" rx="22" ry="16" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>' +
+          '<path d="M14,47 Q34,55 54,47 L51,61 L17,61 Z" fill="#0f172a"/>' +
+          '<circle cx="17" cy="15" r="6.5" fill="#0f172a"/><circle cx="51" cy="15" r="6.5" fill="#0f172a"/>' +
+          '<ellipse cx="34" cy="30" rx="22" ry="17" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>' +
+          '<ellipse cx="25" cy="29" rx="6" ry="5" transform="rotate(-18 25 29)" fill="#0f172a"/>' +
+          '<ellipse cx="43" cy="29" rx="6" ry="5" transform="rotate(18 43 29)" fill="#0f172a"/>' +
+          '<circle cx="26" cy="28" r="2.2" fill="#fff"/><circle cx="42" cy="28" r="2.2" fill="#fff"/>' + accSvg +
+        '</svg>';
+      }
+      if (formIdx === 4) {
+        return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+          '<path d="M46,56 Q68,38 62,18 M47,58 Q72,50 66,32 M22,56 Q0,38 6,18 M21,58 Q-4,50 2,32 M34,58 Q34,12 34,12" fill="none" stroke="' + fur + '" stroke-width="7" stroke-linecap="round"/>' +
+          '<ellipse cx="34" cy="54" rx="18" ry="14" fill="' + fur + '" stroke="#451a03" stroke-width="2"/>' +
+          '<polygon points="14,25 11,3 28,16" fill="' + fur + '" stroke="#451a03" stroke-width="2"/>' +
+          '<polygon points="54,25 57,3 40,16" fill="' + fur + '" stroke="#451a03" stroke-width="2"/>' +
+          '<polygon points="13,29 34,14 55,29 45,44 23,44" fill="' + fur + '" stroke="#451a03" stroke-width="2"/>' +
+          '<polygon points="23,36 45,36 34,44" fill="#fff"/>' +
+          '<circle cx="26" cy="30" r="3.5" fill="#fde047"/><circle cx="42" cy="30" r="3.5" fill="#fde047"/>' + accSvg +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+        '<ellipse cx="34" cy="54" rx="20" ry="15" fill="' + fur + '" stroke="#451a03" stroke-width="2"/>' +
+        '<circle cx="34" cy="30" r="24" fill="' + dark + '" stroke="#451a03" stroke-width="2.2"/>' +
+        '<ellipse cx="34" cy="31" rx="16" ry="15" fill="' + fur + '" stroke="#451a03" stroke-width="1.8"/>' +
+        '<circle cx="28" cy="29" r="3.6" fill="#451a03"/><circle cx="40" cy="29" r="3.6" fill="#451a03"/>' +
+        '<polygon points="31,33 37,33 34,37" fill="#451a03"/>' + accSvg +
+      '</svg>';
+    }
+    // 1–60 ур.: Милые котики (Малыши, Непоседы, Упитанные, Гарфилды) с новогодними шапочками на 2, 3 ур. и выборочных уровнях
+    const isChonky = lvl >= 21, isGarfield = lvl >= 36;
+    const bodyRx = isChonky ? 19 : 15, headRx = isChonky ? 22 : 19;
+    const cFur = isGarfield ? '#fb923c' : fur, cDark = isGarfield ? '#9a3412' : dark;
+    const lids = isGarfield ? '<path d="M21,28 L31,28 L31,25 Q26,23 21,25 Z M37,28 L47,28 L47,25 Q42,23 37,25 Z" fill="' + cFur + '" stroke="#451a03" stroke-width="1.1"/>' : '';
+
+    return '<svg viewBox="0 0 68 74" width="' + sz + '" height="' + sz + '">' +
+      '<path d="M47,58 Q63,50 59,35" fill="none" stroke="' + cDark + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<ellipse cx="34" cy="54" rx="' + bodyRx + '" ry="15" fill="' + cFur + '" stroke="#451a03" stroke-width="2"/>' +
+      '<ellipse cx="26" cy="66" rx="5" ry="3.8" fill="#fff" stroke="#451a03" stroke-width="1.8"/>' +
+      '<ellipse cx="42" cy="66" rx="5" ry="3.8" fill="#fff" stroke="#451a03" stroke-width="1.8"/>' +
+      '<polygon points="16,25 14,7 29,17" fill="' + cFur + '" stroke="#451a03" stroke-width="2"/>' +
+      '<polygon points="52,25 54,7 39,17" fill="' + cFur + '" stroke="#451a03" stroke-width="2"/>' +
+      '<polygon points="18,22 17,11 26,18" fill="#fda4af"/>' +
+      '<polygon points="50,22 51,11 42,18" fill="#fda4af"/>' +
+      '<ellipse cx="34" cy="30" rx="' + headRx + '" ry="17" fill="' + cFur + '" stroke="#451a03" stroke-width="2"/>' +
+      '<ellipse cx="27" cy="29" rx="3.8" ry="4.5" fill="#0284c7"/><ellipse cx="41" cy="29" rx="3.8" ry="4.5" fill="#0284c7"/>' +
+      '<circle cx="26" cy="27.5" r="1.6" fill="#fff"/><circle cx="40" cy="27.5" r="1.6" fill="#fff"/>' +
+      lids +
+      '<ellipse cx="21" cy="34" rx="3" ry="1.8" fill="#fda4af" opacity="0.75"/>' +
+      '<ellipse cx="47" cy="34" rx="3" ry="1.8" fill="#fda4af" opacity="0.75"/>' +
+      '<polygon points="31.5,34 36.5,34 34,37" fill="#f43f5e"/>' +
+      '<path d="M30,38.5 Q34,42 38,38.5" fill="none" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M12,31 L20,32 M12,35 L20,35 M56,31 L48,32 M56,35 L48,35" stroke="#451a03" stroke-width="1.4" stroke-linecap="round"/>' +
+      accSvg +
+    '</svg>';
+  }
+
+  window.getCatSvg = drawVariedCreature;
+  window.renderRealCreatureSvg = drawVariedCreature;
+
+  // Цветные вкладки в Планшете от Серого до Красного, Жёлтого и Сияющего Особого (741–750 ур.)
+  const RARITY_TABS = 'baby|🐱 Малыши (1–10)|1|10|paws|800;mid|🐾 Непоседы (11–20)|11|20|paws|5000;big|🦁 Упитанные (21–35)|21|35|paws|35000;garfield|🧡 Гарфилды (36–60)|36|60|paws|250000;mythic|🐉 Драконы (61–120)|61|120|fish|8;titan|🐺 Волки/Панды (121–250)|121|250|fish|15;spirit|🦊 Кицунэ (251–499)|251|499|fish|25;god|👑 Императоры (500–740)|500|740|fish|40;special|⭐ Особые (741–750)|741|750|fish|75'.split(';').map(function(r) {
+    const p = r.split('|'); return { id: p.at(0), title: p.at(1), min: +p.at(2), max: +p.at(3), kind: p.at(4), reward: +p.at(5) };
+  });
+
+  let claimedR = JSON.parse(localStorage.getItem('psygame_claimed_cats') || '[]');
+  let curRFilter = 'all';
+
+  window.claimRarityReward = function(gid, kind, amt) {
+    if (claimedR.includes(gid) || typeof st === 'undefined') return;
+    claimedR.push(gid);
+    localStorage.setItem('psygame_claimed_cats', JSON.stringify(claimedR));
+    if (kind === 'fish') st.fish += amt;
+    else { st.bal += amt; st.totalEarned += amt; }
+    if (typeof save === 'function') save();
+    if (typeof updUI === 'function') updUI();
+    switchTabletTab('album');
+    if (typeof toast === 'function') toast('🎉 Награда категории получена!');
+  };
+
+  const origSwitchTab = window.switchTabletTab;
+  window.switchTabletTab = function(tab, filterArg) {
+    if (filterArg) curRFilter = filterArg;
+    const body = document.getElementById('tabletBody');
+    if (!body || tab !== 'album') { if (typeof origSwitchTab === 'function') origSwitchTab(tab); return; }
+
+    document.getElementById('tabPadAlbum')?.classList.add('act');
+    document.getElementById('tabPadTree')?.classList.remove('act');
+    document.getElementById('tabPadPara')?.classList.remove('act');
+    document.getElementById('tabPadWardrobe')?.classList.remove('act');
+
+    const maxOp = typeof st !== 'undefined' ? Math.min(750, st.maxLvl) : 1;
+    const f = typeof fmt === 'function' ? fmt : function(n) { return n; };
+
+    let start = 1, end = 36, rBar = '';
+    if (curRFilter !== 'all') {
+      const g = RARITY_TABS.find(function(x) { return x.id === curRFilter; });
+      if (g) {
+        start = g.min; end = Math.min(g.max, start + 35);
+        const done = maxOp >= g.max, got = claimedR.includes(g.id);
+        const rTxt = f(g.reward) + (g.kind === 'fish' ? ' 🐟' : ' 🐾');
+        rBar = '<div style="background:#fff;border:2px solid #0284c7;border-radius:12px;padding:6px 8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px;font-weight:900;color:#0c4a6e">' + g.title + '</span><button class="btn-buy" style="padding:4px 8px;font-size:10px" ' + ((!done || got) ? 'disabled' : '') + ' onclick="claimRarityReward(\'' + g.id + '\',\'' + g.kind + '\',' + g.reward + ')">' + (got ? 'Получено ✅' : (done ? 'Забрать +' + rTxt : 'Награда: ' + rTxt)) + '</button></div>';
+      }
+    }
+
+    let cards = '';
+    for (let l = start; l <= end; l++) {
+      const unl = maxOp >= l, meta = getPetClassMeta(l);
+      // Подсветка редкости видна всегда, а для открытых карточек сияет на полную!
+      cards += '<div class="' + meta.css + '" style="position:relative;border-radius:14px;padding:6px 4px;text-align:center;' + (unl ? '' : 'opacity:0.75') + '">' +
+        (unl ? '' : '<div style="position:absolute;top:4px;left:5px;font-size:11px">🔒</div>') +
+        '<div style="font-size:9px;font-weight:900">Ур. ' + l + '</div>' +
+        '<div style="' + (unl ? '' : 'filter:brightness(0) opacity(0.28)') + ';margin:2px 0">' + drawVariedCreature(l, 42) + '</div>' +
+        '<div style="font-size:8px;font-weight:900;line-height:1.1;min-height:20px">' + (unl ? window.getCatName(l) : '???') + '</div></div>';
+    }
+
+    const fBtns = '<button class="sub-tab ' + (curRFilter === 'all' ? 'act' : '') + '" style="padding:3px 6px;font-size:9px" onclick="switchTabletTab(\'album\',\'all\')">Все</button>' +
+      RARITY_TABS.map(function(c) { return '<button class="sub-tab ' + (curRFilter === c.id ? 'act' : '') + '" style="padding:3px 6px;font-size:9px" onclick="switchTabletTab(\'album\',\'' + c.id + '\')">' + c.title.split(' (').at(0) + '</button>'; }).join('');
+
+    body.innerHTML =
+      '<div style="background:#0c4a6e;color:#fff;border-radius:12px;padding:6px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900"><span>📖 Открыто: ' + maxOp + ' / 750</span><span>9 категорий</span></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px">' + fBtns + '</div>' + rBar +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + cards + '</div>';
+  };
+
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
 </body>
 </html>
-
-
 
 
 
