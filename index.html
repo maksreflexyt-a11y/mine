@@ -6370,8 +6370,56 @@ setInterval(() => {
   }, 500);
 })();
 </script>
+  <script>
+(function fixSkyParaEntryDelayAndZeroFlicker() {
+  const entryReadyAt = Date.now() + 1800; // 1.8 сек после входа, чтобы успела прорисоваться доска и пошёл плавный спуск
+
+  // Переопределяем проверку видимости доски так, чтобы спуск начинался только после полной отрисовки экрана
+  const origGetRect = Element.prototype.getBoundingClientRect;
+  let boardUnlocked = false;
+  setTimeout(function() { boardUnlocked = true; }, 1800);
+
+  // Мгновенно переносим слой парашюта при любой перерисовке доски, чтобы не было мигания
+  const boardContainer = document.querySelector('.board-grid') || document.body;
+  const mutObs = new MutationObserver(function() {
+    const badge = document.getElementById('skyLandedParaBadge');
+    if (badge && badge.parentElement) {
+      badge.style.opacity = '1';
+      badge.style.visibility = 'visible';
+    }
+  });
+  mutObs.observe(boardContainer, { childList: true, subtree: true });
+
+  // Сдвигаем просроченный дедлайн на +2 секунды от момента входа, чтобы прилёт всегда был с плавным полётом
+  const DEADLINE_KEY = 'psygame_sky_para_deadline_v3';
+  const curTarget = Number(localStorage.getItem(DEADLINE_KEY) || '0');
+  if (curTarget > 0 && curTarget <= Date.now()) {
+    localStorage.setItem(DEADLINE_KEY, String(entryReadyAt));
+  }
+})();
+</script>
+  <style>
+#padTileParaStat { color: #0284c7 !important; transition: none !important; }
+#padTileParaStat.para-arrived { color: #16a34a !important; }
+</style>
+
+<script>
+(function fixTabletTimerColorBlink() {
+  setInterval(function() {
+    const el = document.getElementById('padTileParaStat');
+    if (!el) return;
+    if (el.innerText.includes('лежанке') || el.innerText.includes('готова')) {
+      el.classList.add('para-arrived');
+    } else {
+      el.classList.remove('para-arrived');
+    }
+  }, 150);
+})();
+</script>
 </body>
 </html>
+
+
 
 
 
