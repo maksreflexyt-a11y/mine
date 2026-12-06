@@ -5294,8 +5294,21 @@ setInterval(() => {
   renderShopWin();
 })();
 </script>
+  <script>
+(function moveParaTimerNearTabletAndTrash() {
+  setInterval(function() {
+    const pill = document.getElementById('miniParaTimerBadge');
+    if (!pill) return;
+    pill.style.top = 'auto';
+    pill.style.bottom = '76px';
+    pill.style.right = '12px';
+    pill.style.zIndex = '90';
+  }, 400);
+})();
+</script>
 </body>
 </html>
+
 
 
 
