@@ -6419,10 +6419,107 @@ setInterval(() => {
   }, 1000);
 })();
 </script>
+  <script>
+(function addSmoothOverlayParachuteFlight() {
+  let activeParaSlot = Number(localStorage.getItem('psygame_active_para_slot') || '-1');
+  let isFlyingNow = false;
+
+  // Функция плавного спуска отдельного смайла 🪂 поверх экрана к целевой лежанке
+  window.flyEmojiParachuteToSlot = function(slotIdx, onLanded) {
+    const slots = document.querySelectorAll('.bed-slot');
+    const targetSlot = slots.item(slotIdx);
+    if (!targetSlot) {
+      if (typeof onLanded === 'function') onLanded();
+      return;
+    }
+
+    const rect = targetSlot.getBoundingClientRect();
+    const endX = rect.left + rect.width / 2;
+    const endY = rect.top + rect.height / 2;
+
+    const flyer = document.createElement('div');
+    flyer.innerText = '🪂';
+    flyer.style.cssText =
+      'position:fixed;' +
+      'left:' + endX + 'px;' +
+      'top:-60px;' +
+      'transform:translate(-50%,-50%) scale(0.75);' +
+      'font-size:44px;' +
+      'line-height:1;' +
+      'z-index:9999;' +
+      'pointer-events:none;' +
+      'transition:top 1.3s cubic-bezier(0.22, 1, 0.36, 1), transform 1.3s ease-out;';
+    document.body.appendChild(flyer);
+
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        flyer.style.top = endY + 'px';
+        flyer.style.transform = 'translate(-50%,-50%) scale(1)';
+      });
+    });
+
+    setTimeout(function() {
+      flyer.remove();
+      if (typeof onLanded === 'function') onLanded();
+    }, 1320);
+  };
+
+  // Отслеживаем появление новой посылки в сетке и запускаем плавный спуск перед её фиксацией на лежанке
+  const origRender = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
+      if (activeParaSlot >= 0 && st.grid[activeParaSlot] === 0 && !isFlyingNow) {
+        st.grid[activeParaSlot] = -1;
+      }
+
+      const foundIdx = st.grid.findIndex(function(v) { return v < 0; });
+      if (foundIdx !== -1 && activeParaSlot !== foundIdx && !isFlyingNow) {
+        isFlyingNow = true;
+        activeParaSlot = foundIdx;
+        localStorage.setItem('psygame_active_para_slot', String(foundIdx));
+
+        // Временно прячем статичную иконку на время 1.3-секундного полёта сверху
+        st.grid[foundIdx] = 0;
+        if (typeof origRender === 'function') origRender();
+
+        window.flyEmojiParachuteToSlot(foundIdx, function() {
+          isFlyingNow = false;
+          st.grid[foundIdx] = -1;
+          if (typeof save === 'function') save();
+          if (typeof origRender === 'function') origRender();
+          // Ставим чёткий смайл 🪂 на саму лежанку после приземления
+          const slot = document.querySelectorAll('.bed-slot').item(foundIdx);
+          const inner = slot?.querySelector('.bed-content') || slot;
+          if (inner && !inner.querySelector('.landed-emoji-para')) {
+            inner.innerHTML = '<div class="landed-emoji-para" style="font-size:38px;line-height:1;user-select:none">🪂</div>';
+          }
+        });
+        return;
+      }
+    }
+
+    if (typeof origRender === 'function') origRender();
+
+    // Поддерживаем чёткий смайл 🪂 на уже приземлившейся посылке без мерцания
+    if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
+      const slots = document.querySelectorAll('.bed-slot');
+      st.grid.forEach(function(val, i) {
+        if (val < 0 && !isFlyingNow) {
+          const slot = slots.item(i);
+          const inner = slot?.querySelector('.bed-content') || slot;
+          if (inner && !inner.querySelector('.landed-emoji-para')) {
+            inner.innerHTML = '<div class="landed-emoji-para" style="font-size:38px;line-height:1;user-select:none">🪂</div>';
+          }
+        }
+      });
+    }
+  };
+
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
 </body>
 </html>
-
-
 
 
 
