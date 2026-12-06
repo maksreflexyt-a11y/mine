@@ -6001,8 +6001,115 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function replaceTopButtonsWithCartoonSvgIcons() {
+  // 1. Мультяшный SVG Планшет
+  const tabletSvg =
+    '<svg viewBox="0 0 48 48" width="28" height="28" style="display:block;margin:0 auto">' +
+      '<rect x="9" y="4" width="30" height="40" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2.2"/>' +
+      '<rect x="13" y="8" width="22" height="29" rx="2.5" fill="#38bdf8"/>' +
+      '<polygon points="13,8 27,8 13,24" fill="#bae6fd" opacity="0.55"/>' +
+      '<circle cx="24" cy="40.5" r="2" fill="#94a3b8"/>' +
+    '</svg>';
+
+  // 2. Мультяшный SVG Геймпад (Мини-игры)
+  const gamesSvg =
+    '<svg viewBox="0 0 48 48" width="28" height="28" style="display:block;margin:0 auto">' +
+      '<path d="M12,16 H36 C41,16 44,21 43,29 L41,36 C40,39 36,40 34,37 L30,32 H18 L14,37 C12,40 8,39 7,36 L5,29 C4,21 7,16 12,16 Z" fill="#a855f7" stroke="#3b0764" stroke-width="2.2"/>' +
+      '<rect x="12" y="21" width="3" height="8" rx="1" fill="#fde047"/>' +
+      '<rect x="9.5" y="23.5" width="8" height="3" rx="1" fill="#fde047"/>' +
+      '<circle cx="34" cy="23" r="2.2" fill="#38bdf8"/>' +
+      '<circle cx="30" cy="27" r="2.2" fill="#f43f5e"/>' +
+    '</svg>';
+
+  // 3. Мультяшная Золотая монетка с лапкой (Airdrop)
+  const goldPawCoinSvg =
+    '<svg viewBox="0 0 48 48" width="28" height="28" style="display:block;margin:0 auto">' +
+      '<circle cx="24" cy="25" r="19" fill="#b45309"/>' +
+      '<circle cx="24" cy="23" r="19" fill="#fbbf24" stroke="#78350f" stroke-width="2.2"/>' +
+      '<circle cx="24" cy="23" r="14.5" fill="none" stroke="#fef08a" stroke-width="1.6"/>' +
+      '<ellipse cx="24" cy="26.5" rx="5.5" ry="4.5" fill="#78350f"/>' +
+      '<circle cx="17.5" cy="19.5" r="2.3" fill="#78350f"/>' +
+      '<circle cx="21.8" cy="16.5" r="2.3" fill="#78350f"/>' +
+      '<circle cx="26.2" cy="16.5" r="2.3" fill="#78350f"/>' +
+      '<circle cx="30.5" cy="19.5" r="2.3" fill="#78350f"/>' +
+    '</svg>';
+
+  function applyIcons() {
+    document.querySelectorAll('button, .hud-btn, .dock-btn, div[onclick]').forEach(function(el) {
+      if (el.dataset.cartoonSvgDone) return;
+      const oc = el.getAttribute('onclick') || '';
+      const txt = el.innerText || '';
+
+      if (oc.includes('tabletWin') || el.id === 'tabletBtn') {
+        const label = txt.replace(/[^\wа-яА-ЯёЁ]/g, '').trim() || 'Планшет';
+        el.innerHTML = tabletSvg + '<span style="font-size:9px;font-weight:900;display:block;margin-top:1px">' + label + '</span>';
+        el.dataset.cartoonSvgDone = '1';
+      } else if (oc.includes('gamesWin') || el.id === 'gamesBtn') {
+        const label = txt.replace(/[^\wа-яА-ЯёЁ]/g, '').trim() || 'Игры';
+        el.innerHTML = gamesSvg + '<span style="font-size:9px;font-weight:900;display:block;margin-top:1px">' + label + '</span>';
+        el.dataset.cartoonSvgDone = '1';
+      } else if (oc.includes('airdropWin') || el.id === 'airdropBtn') {
+        const label = txt.replace(/[^\wа-яА-ЯёЁ]/g, '').trim() || 'Airdrop';
+        el.innerHTML = goldPawCoinSvg + '<span style="font-size:9px;font-weight:900;display:block;margin-top:1px">' + label + '</span>';
+        el.dataset.cartoonSvgDone = '1';
+      }
+    });
+  }
+
+  applyIcons();
+  setTimeout(applyIcons, 400);
+})();
+</script>
+  <script>
+(function stopParachuteFlickerAndHideOldMeatEmoji() {
+  // 1. Встраиваем отрисовку цветного мультяшного парашютика прямо в финальный шаг renderBoard
+  const baseRenderBoard = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof baseRenderBoard === 'function') baseRenderBoard();
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+
+    const slots = document.querySelectorAll('.bed-slot');
+    st.grid.forEach(function(val, i) {
+      if (val < 0) {
+        const slot = slots.item(i);
+        if (!slot) return;
+        const tier = (window.lockedParaSlots && window.lockedParaSlots[i])
+          ? window.lockedParaSlots[i]
+          : ((window.paraTiers && window.paraTiers[i]) ? window.paraTiers[i] : 1);
+
+        // Полностью заменяем любое старое содержимое (включая смайлик мяса) на наш цветной SVG-парашютик
+        const inner = slot.querySelector('.bed-content') || slot;
+        const oldVisuals = inner.querySelectorAll('svg, .para-box, span');
+        oldVisuals.forEach(function(el) {
+          if (!el.classList.contains('stack-cnt') && !el.classList.contains('bed-lvl')) {
+            el.remove();
+          }
+        });
+
+        if (!inner.querySelector('.clean-para-svg') && typeof window.getColoredCartoonParaSvg === 'function') {
+          const wrap = document.createElement('div');
+          wrap.className = 'clean-para-svg';
+          wrap.style.cssText = 'display:flex;align-items:center;justify-content:center;pointer-events:none';
+          wrap.innerHTML = window.getColoredCartoonParaSvg(tier, 48);
+          inner.appendChild(wrap);
+        }
+
+        slot.onclick = function() {
+          if (typeof window.openMysteryDropBox === 'function') {
+            window.openMysteryDropBox(i);
+          }
+        };
+      }
+    });
+  };
+
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
 </body>
 </html>
+
 
 
 
