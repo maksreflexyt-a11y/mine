@@ -6046,6 +6046,72 @@ setInterval(() => {
   }, 500);
 })();
 </script>
+  <script>
+(function addParachuteFlightAndOpenSounds() {
+  function playAirWhoosh() {
+    try {
+      if (typeof st !== 'undefined' && st.sound === false) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(240, ctx.currentTime + 0.55);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.56);
+    } catch (e) {}
+  }
+
+  function playGiftPopOpen() {
+    try {
+      if (typeof st !== 'undefined' && st.sound === false) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      let t = ctx.currentTime;
+      notes.forEach(function(freq) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.14, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.17);
+        t += 0.07;
+      });
+    } catch (e) {}
+  }
+
+  window.playParaOpenSound = playGiftPopOpen;
+
+  // Звук при начале плавного полёта парашюта
+  const origAppend = document.body.appendChild.bind(document.body);
+  document.body.appendChild = function(el) {
+    if (el && el.style && el.style.position === 'fixed' && el.innerHTML && el.innerHTML.includes('🪂')) {
+      playAirWhoosh();
+    }
+    return origAppend(el);
+  };
+
+  // Звук при клике по приземлившейся посылке
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.closest && e.target.closest('#cleanMeatParaBadge')) {
+      playGiftPopOpen();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
+
 
