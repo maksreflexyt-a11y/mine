@@ -7796,9 +7796,97 @@ setInterval(() => {
   }, 300);
 })();
 </script>
+  <style>
+@keyframes pegasusHoverGrace {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+@keyframes pegasusWingFront {
+  0%, 100% { transform: rotate(0deg) scaleY(1); }
+  50% { transform: rotate(-22deg) scaleY(0.8); }
+}
+@keyframes pegasusWingBack {
+  0%, 100% { transform: rotate(0deg) scaleY(1); }
+  50% { transform: rotate(18deg) scaleY(0.84); }
+}
+@keyframes unicornHornSparkle {
+  0%, 100% { opacity: 0.6; filter: drop-shadow(0 0 3px #fde047); }
+  50% { opacity: 1; filter: drop-shadow(0 0 10px #ec4899); }
+}
+.pegasus-body-anim { transform-origin: 58px 56px; animation: pegasusHoverGrace 1.3s ease-in-out infinite; }
+.pegasus-wing-f { transform-origin: 54px 46px; animation: pegasusWingFront 0.65s ease-in-out infinite; }
+.pegasus-wing-b { transform-origin: 62px 44px; animation: pegasusWingBack 0.65s ease-in-out infinite; }
+.unicorn-horn-glow { animation: unicornHornSparkle 1.4s ease-in-out infinite; }
+</style>
+
+<script>
+(function replace6thHeroWithCelestialPegasus() {
+  // 1. Обновляем имя, описание и Ульт 6-го мифического Героя (750 ур.)
+  if (Array.isArray(window.ROYAL_HEROES_DB)) {
+    window.ROYAL_HEROES_DB.forEach(function(h) {
+      if (h.id === 'leviathan') {
+        h.name = 'Небесный Пегас';
+        h.lore = 'Легендарный крылатый единорог из созвездия Лиры. Покоряется только тем, кто открыл все 750 уровней.';
+        h.ultName = 'Радужный Галоп';
+        h.ultDesc = 'Включает доход x4 на 2 минуты, дарит +5 рыбок и вызывает воздушную посылку.';
+      }
+    });
+  }
+
+  // 2. Отрисовка анимированного Небесного Пегаса-Единорога в полёте
+  const prevRenderer = window.renderFullBodyArmedHero;
+  if (typeof prevRenderer === 'function') {
+    window.renderFullBodyArmedHero = function(heroId, size) {
+      if (heroId !== 'leviathan') {
+        return prevRenderer(heroId, size);
+      }
+
+      const pegasusSvg =
+        '<svg viewBox="0 0 125 108" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="58" cy="98" rx="34" ry="6.5" fill="rgba(6,182,212,0.36)"/>' +
+          '<g class="pegasus-body-anim">' +
+            // Дальнее перламутровое крыло
+            '<g class="pegasus-wing-b">' +
+              '<path d="M58,44 Q78,8 106,16 Q96,26 88,30 Q100,32 95,40 Q82,40 70,48 Z" fill="#a5f3fc" stroke="#0e7490" stroke-width="2.1" stroke-linejoin="round"/>' +
+            '</g>' +
+            // Пышный радужно-бирюзовый хвост Пегаса
+            '<path d="M26,56 Q2,48 4,74 Q14,72 22,64 Q8,86 16,92 Q26,80 32,64 Z" fill="#ec4899" stroke="#831843" stroke-width="2.1" stroke-linejoin="round"/>' +
+            '<path d="M25,58 Q8,62 12,82 Q22,74 30,62 Z" fill="#22d3ee"/>' +
+            // Дальние изящные ноги коня с золотыми копытцами
+            '<path d="M34,66 L26,86 L34,88 L41,68 Z" fill="#e0f2fe" stroke="#164e63" stroke-width="2"/>' +
+            '<path d="M72,62 L84,78 L90,74 L78,58 Z" fill="#e0f2fe" stroke="#164e63" stroke-width="2"/>' +
+            // Грациозный корпус белоснежного Пегаса и изогнутая шея
+            '<path d="M26,56 Q32,42 56,44 L72,26 Q84,22 86,32 L78,58 Q56,70 28,64 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.5" stroke-linejoin="round"/>' +
+            // Переливающаяся грива вдоль шеи
+            '<path d="M68,26 Q54,28 52,42 Q60,40 66,34 Q56,46 58,52 Q66,48 72,38 Z" fill="#f472b6" stroke="#831843" stroke-width="1.8" stroke-linejoin="round"/>' +
+            // Ближние передняя (вскинутая в галопе) и задняя ноги с золотыми копытами
+            '<path d="M38,63 L31,88 L39,89 L46,64 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.2"/>' +
+            '<path d="M74,56 L92,70 L97,64 L80,50 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.2"/>' +
+            '<ellipse cx="35" cy="90" rx="4.5" ry="3" fill="#fde047" stroke="#92400e" stroke-width="1.6"/>' +
+            '<ellipse cx="96" cy="67" rx="4.5" ry="3" fill="#fde047" stroke="#92400e" stroke-width="1.6"/>' +
+            // Благородная голова Единорога, золотой витой рог и корона
+            '<path d="M72,26 Q76,16 88,18 L102,25 Q101,34 90,35 L78,34 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<polygon points="75,18 73,7 81,16" fill="#ffffff" stroke="#164e63" stroke-width="2"/>' +
+            '<polygon class="unicorn-horn-glow" points="86,18 98,2 91,20" fill="#fde047" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<polygon points="75,16 79,8 83,14 87,8 90,16 87,19 78,19" fill="#fde047" stroke="#b45309" stroke-width="1.7"/>' +
+            '<circle cx="88" cy="24" r="3" fill="#06b6d4"/><circle cx="88.8" cy="23.4" r="1.2" fill="#fff"/>' +
+            // Ближнее широкое крыло Пегаса (плавно порхает)
+            '<g class="pegasus-wing-f">' +
+              '<path d="M52,48 Q26,8 4,22 Q16,30 20,36 Q8,40 12,48 Q26,48 30,54 Q18,60 24,66 Q40,60 54,54 Z" fill="#ffffff" stroke="#0891b2" stroke-width="2.3" stroke-linejoin="round"/>' +
+              '<path d="M48,49 Q28,20 12,26 Q24,34 34,48 Z" fill="#cffafe"/>' +
+            '</g>' +
+          '</g>' +
+        '</svg>';
+
+      return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+        pegasusSvg +
+      '</div>';
+    };
+  }
+})();
+</script>
 </body>
 </html>
-
 
 
 
