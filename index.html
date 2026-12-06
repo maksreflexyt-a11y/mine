@@ -6192,15 +6192,16 @@ setInterval(() => {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   animation: popRewardFloat 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-</style>
-
 <script>
-(function cleanDrawnParachuteWithMeatAndIcons() {
-  const DEADLINE_KEY = 'psygame_unified_para_ts_v5';
+(function simpleSingleEmojiParachute() {
+  const DEADLINE_KEY = 'psygame_simple_para_ts_v6';
   const STEP_15M = 15 * 60 * 1000;
   let activeSlot = -1;
   let isFalling = false;
 
+  // 1. Полностью очищаем старые накопленные стеки посылок и отрицательные слоты
+  window.paraStacks = {};
+  localStorage.removeItem('psygame_para_stacks');
   if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
     let cleaned = false;
     for (let i = 0; i < st.grid.length; i++) {
@@ -6219,66 +6220,16 @@ setInterval(() => {
     localStorage.setItem(DEADLINE_KEY, String(deadline));
   }
 
-  function getStaticDrawnParaSvg(sz) {
-    return '<svg viewBox="0 0 64 68" width="' + sz + '" height="' + sz + '">' +
-      '<path d="M10,26 Q10,6 32,6 Q54,6 54,26 Z" fill="#ef4444" stroke="#451a03" stroke-width="2.2"/>' +
-      '<path d="M21,26 Q21,6 32,6 Q43,6 43,26 Z" fill="#ffffff" stroke="#451a03" stroke-width="1.8"/>' +
-      '<line x1="12" y1="26" x2="25" y2="42" stroke="#78350f" stroke-width="1.6"/>' +
-      '<line x1="32" y1="26" x2="32" y2="42" stroke="#78350f" stroke-width="1.6"/>' +
-      '<line x1="52" y1="26" x2="39" y2="42" stroke="#78350f" stroke-width="1.6"/>' +
-      '<rect x="20" y="41" width="24" height="21" rx="4" fill="#d97706" stroke="#451a03" stroke-width="2.2"/>' +
-      '<line x1="20" y1="48" x2="44" y2="48" stroke="#fbbf24" stroke-width="2.5"/>' +
-      '<text x="32" y="59" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a">?</text>' +
-    '</svg>';
-  }
-
-  function getRewardIconSvg(kind) {
-    if (kind === 'meat') {
-      return '<svg viewBox="0 0 64 52" width="44" height="38">' +
-        '<rect x="6" y="21" width="52" height="10" rx="5" fill="#fef3c7" stroke="#451a03" stroke-width="2"/>' +
-        '<circle cx="7" cy="21" r="4.5" fill="#fef3c7" stroke="#451a03" stroke-width="2"/>' +
-        '<circle cx="7" cy="31" r="4.5" fill="#fef3c7" stroke="#451a03" stroke-width="2"/>' +
-        '<circle cx="57" cy="21" r="4.5" fill="#fef3c7" stroke="#451a03" stroke-width="2"/>' +
-        '<circle cx="57" cy="31" r="4.5" fill="#fef3c7" stroke="#451a03" stroke-width="2"/>' +
-        '<ellipse cx="32" cy="26" rx="19" ry="14" fill="#ea580c" stroke="#451a03" stroke-width="2.2"/>' +
-        '<ellipse cx="32" cy="26" rx="14" ry="9" fill="#fb923c"/>' +
-        '<circle cx="32" cy="26" r="3.5" fill="#fef3c7" stroke="#451a03" stroke-width="1.5"/>' +
-      '</svg>';
-    }
-    if (kind === 'fish') {
-      return '<svg viewBox="0 0 56 44" width="44" height="36"><path d="M8,22 Q22,6 42,16 L52,8 L49,22 L52,36 L42,28 Q22,38 8,22 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.2"/><circle cx="17" cy="20" r="2.5" fill="#0f172a"/></svg>';
-    }
-    if (kind === 'legend') {
-      return '<svg viewBox="0 0 56 48" width="46" height="40"><polygon points="28,4 35,18 50,20 39,30 42,45 28,37 14,45 17,30 6,20 21,18" fill="#fde047" stroke="#b45309" stroke-width="2.2"/></svg>';
-    }
-    return '<svg viewBox="0 0 52 52" width="42" height="42"><circle cx="26" cy="26" r="21" fill="#fbbf24" stroke="#78350f" stroke-width="2.5"/><ellipse cx="26" cy="30" rx="6" ry="5" fill="#78350f"/><circle cx="19" cy="22" r="2.5" fill="#78350f"/><circle cx="23.5" cy="19" r="2.5" fill="#78350f"/><circle cx="28.5" cy="19" r="2.5" fill="#78350f"/><circle cx="33" cy="22" r="2.5" fill="#78350f"/></svg>';
-  }
-
-  function showRewardTag(slot, kind, text) {
-    if (!slot) return;
-    const r = slot.getBoundingClientRect();
-    const el = document.createElement('div');
-    el.className = 'pop-reward-badge';
-    el.style.left = (r.left + r.width / 2) + 'px';
-    el.style.top = (r.top + r.height / 2) + 'px';
-    el.innerHTML = getRewardIconSvg(kind) +
-      '<span style="background:rgba(15,23,42,0.92);color:#fde047;border:2px solid #eab308;border-radius:9px;padding:2px 8px;font-size:10px;font-weight:900;white-space:nowrap">' + text + '</span>';
-    document.body.appendChild(el);
-    setTimeout(function() { el.remove(); }, 1650);
-  }
-  function handleOpenParachute(idx) {
+  function openSimplePara(idx) {
     activeSlot = -1;
-    const badge = document.getElementById('unifiedParaBadge');
+    const badge = document.getElementById('simpleParaBadge');
     if (badge) badge.remove();
 
     if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
-    const slot = document.querySelectorAll('.bed-slot').item(idx);
     const inc = typeof getTotalInc === 'function' ? getTotalInc() : 20;
     const f = typeof fmt === 'function' ? fmt : function(n) { return n; };
     const r = Math.random();
     let msg = '';
-    let tag = '';
-    let kind = 'paws';
 
     if (r < 0.001 && st.grid[idx] === 0) {
       const nextLvl = Math.min(750, st.maxLvl + 1);
@@ -6286,33 +6237,23 @@ setInterval(() => {
       if (nextLvl > st.maxLvl) st.maxLvl = nextLvl;
       const pName = typeof window.getCatName === 'function' ? window.getCatName(nextLvl) : ('Ур.' + nextLvl);
       msg = 'Редчайший шанс 0.1%: выпал новый зверь ' + pName + '!';
-      tag = 'Новый зверь: ' + pName;
-      kind = 'legend';
     } else if (r < 0.10) {
       if (Math.random() < 0.5) {
         st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 600000;
-        msg = 'Из посылки выпало: Сочное мясо (Турбо x2 на 10 мин).';
-        tag = 'Турбо x2 • 10 мин';
-        kind = 'meat';
+        msg = 'Из посылки выпало: Мясо (Турбо x2 на 10 мин).';
       } else {
         st.fish += 5;
         msg = 'Из посылки выпало: +5 рыбок.';
-        tag = '+5 рыбок';
-        kind = 'fish';
       }
     } else if (r < 0.40) {
       if (Math.random() < 0.5 || st.maxLvl < 4 || st.grid[idx] !== 0) {
         st.fish += 2;
         msg = 'Из посылки выпало: +2 рыбки.';
-        tag = '+2 рыбки';
-        kind = 'fish';
       } else {
         const d = Math.max(1, st.maxLvl - 2);
         st.grid[idx] = d;
         const dName = typeof window.getCatName === 'function' ? window.getCatName(d) : ('Ур.' + d);
         msg = 'Из посылки выпрыгнул ' + dName + '.';
-        tag = dName;
-        kind = 'paws';
       }
     } else {
       if (Math.random() < 0.6 || st.grid[idx] !== 0) {
@@ -6320,14 +6261,10 @@ setInterval(() => {
         st.bal += p;
         st.totalEarned += p;
         msg = 'Из посылки получено: +' + f(p) + ' лапок.';
-        tag = '+' + f(p) + ' лапок';
-        kind = 'paws';
       } else {
         st.grid[idx] = 1;
         const bName = typeof window.getCatName === 'function' ? window.getCatName(1) : 'Малыш';
         msg = 'В посылке сидел ' + bName + '.';
-        tag = bName;
-        kind = 'paws';
       }
     }
 
@@ -6335,32 +6272,31 @@ setInterval(() => {
     if (typeof save === 'function') save();
     if (typeof updUI === 'function') updUI();
     if (typeof renderBoard === 'function') renderBoard();
-    showRewardTag(slot, kind, tag);
     if (typeof toast === 'function') toast(msg);
   }
 
-  function attachParaToSlot(idx) {
+  function putParaOnSlot(idx) {
     const slot = document.querySelectorAll('.bed-slot').item(idx);
     if (!slot) return;
     if (getComputedStyle(slot).position === 'static') slot.style.position = 'relative';
 
-    let badge = document.getElementById('unifiedParaBadge');
+    let badge = document.getElementById('simpleParaBadge');
     if (!badge) {
       badge = document.createElement('div');
-      badge.id = 'unifiedParaBadge';
-      badge.innerHTML = getStaticDrawnParaSvg(48);
+      badge.id = 'simpleParaBadge';
+      badge.innerText = '🪂';
       badge.style.cssText =
         'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
-        'z-index:65;cursor:pointer;user-select:none;touch-action:manipulation;';
+        'font-size:40px;line-height:1;z-index:65;cursor:pointer;user-select:none;';
       badge.onclick = function(e) {
         e.stopPropagation();
-        handleOpenParachute(idx);
+        openSimplePara(idx);
       };
       slot.appendChild(badge);
     }
   }
 
-  function startGlideToSlot(idx) {
+  function glideEmojiPara(idx) {
     const slot = document.querySelectorAll('.bed-slot').item(idx);
     if (!slot) return;
     isFalling = true;
@@ -6370,21 +6306,13 @@ setInterval(() => {
     const ty = r.top + r.height / 2;
 
     const flyer = document.createElement('div');
-    flyer.innerHTML = getStaticDrawnParaSvg(52);
+    flyer.innerText = '🪂';
     flyer.style.cssText =
-      'position:fixed;left:' + tx + 'px;top:-65px;z-index:9999;pointer-events:none;' +
-      'animation:paraGlideSmooth 2.6s ease-in-out forwards;';
+      'position:fixed;left:' + tx + 'px;top:-60px;transform:translate(-50%,-50%);' +
+      'font-size:42px;line-height:1;z-index:9999;pointer-events:none;transition:top 2.4s ease-out;';
     document.body.appendChild(flyer);
 
-    if (flyer.animate) {
-      flyer.animate([
-        { top: '-65px', opacity: 0.3 },
-        { top: ty + 'px', opacity: 1 }
-      ], { duration: 2600, easing: 'cubic-bezier(0.25, 0.85, 0.45, 1)', fill: 'forwards' });
-    } else {
-      flyer.style.transition = 'top 2.6s ease-out';
-      setTimeout(function() { flyer.style.top = ty + 'px'; }, 30);
-    }
+    setTimeout(function() { flyer.style.top = ty + 'px'; }, 40);
 
     setTimeout(function() {
       flyer.remove();
@@ -6392,8 +6320,8 @@ setInterval(() => {
       activeSlot = idx;
       if (typeof window.playParaLandSoundByTier === 'function') window.playParaLandSoundByTier(1);
       if (typeof toast === 'function') toast('Воздушная посылка приземлилась на лежанку.');
-      attachParaToSlot(idx);
-    }, 2620);
+      putParaOnSlot(idx);
+    }, 2450);
   }
 
   setInterval(function() {
@@ -6419,12 +6347,12 @@ setInterval(() => {
 
     if (activeSlot >= 0) {
       if (st.grid[activeSlot] === 0) {
-        attachParaToSlot(activeSlot);
+        putParaOnSlot(activeSlot);
       } else {
-        const oldB = document.getElementById('unifiedParaBadge');
+        const oldB = document.getElementById('simpleParaBadge');
         if (oldB) oldB.remove();
         activeSlot = st.grid.findIndex(function(v) { return v === 0; });
-        if (activeSlot >= 0) attachParaToSlot(activeSlot);
+        if (activeSlot >= 0) putParaOnSlot(activeSlot);
       }
       return;
     }
@@ -6436,12 +6364,28 @@ setInterval(() => {
       const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
       if (emptyIdx !== -1) {
         localStorage.setItem(DEADLINE_KEY, String(now + STEP_15M));
-        startGlideToSlot(emptyIdx);
+        glideEmojiPara(emptyIdx);
       }
     }
   }, 500);
 })();
 </script>
+<script>
+(function makeEmojiParaGlideSlower() {
+  const origSetTimeout = window.setTimeout;
+  const origAppend = document.body.appendChild.bind(document.body);
+
+  document.body.appendChild = function(el) {
+    if (el && el.innerText === '🪂' && el.style && el.style.position === 'fixed') {
+      el.style.transition = 'top 4.2s cubic-bezier(0.22, 0.85, 0.35, 1)';
+    }
+    return origAppend(el);
+  };
+})();
+</script>
 </body>
 </html>
+                           
+
+
 
