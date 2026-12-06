@@ -5446,6 +5446,199 @@ setInterval(() => {
   }, 1000);
 })();
 </script>
+  <style>
+@keyframes paraRainbowGlow {
+  0% { filter: drop-shadow(0 0 6px #ec4899) hue-rotate(0deg); }
+  50% { filter: drop-shadow(0 0 12px #38bdf8) hue-rotate(140deg); }
+  100% { filter: drop-shadow(0 0 6px #eab308) hue-rotate(360deg); }
+}
+.para-legendary-fx { animation: paraRainbowGlow 2.2s linear infinite; }
+#miniParaTimerBadge { display: none !important; }
+</style>
+
+<script>
+(function buildFullColoredParachuteSystem() {
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+  const PARA_STEP = 15 * 60 * 1000;
+
+  if (!localStorage.getItem(PARA_KEY)) {
+    localStorage.setItem(PARA_KEY, String(Date.now() + PARA_STEP));
+  }
+
+  window.paraTiers = JSON.parse(localStorage.getItem('psygame_para_tiers') || '{}');
+  function saveTiers() {
+    localStorage.setItem('psygame_para_tiers', JSON.stringify(window.paraTiers));
+  }
+
+  function rollParaTier() {
+    const r = Math.random();
+    if (r < 0.001) return 4; // 0.1% Переливающийся легендарный
+    if (r < 0.10) return 3;  // 9.9% Фиолетово-золотой эпический
+    if (r < 0.40) return 2;  // 30% Сапфирово-синий редкий
+    return 1;                // 60% Красно-белый обычный
+  }
+
+  window.getColoredCartoonParaSvg = function(tier, sz) {
+    sz = sz || 48;
+    const c1 = tier === 4 ? '#ec4899' : (tier === 3 ? '#9333ea' : (tier === 2 ? '#0284c7' : '#ef4444'));
+    const c2 = tier === 4 ? '#38bdf8' : (tier === 3 ? '#fde047' : (tier === 2 ? '#bae6fd' : '#ffffff'));
+    const boxFill = tier === 4 ? '#fde047' : (tier === 3 ? '#fbbf24' : '#d97706');
+    const cls = tier === 4 ? ' class="para-legendary-fx"' : '';
+
+    return '<svg' + cls + ' viewBox="0 0 64 68" width="' + sz + '" height="' + sz + '" style="flex-shrink:0">' +
+      '<path d="M10,26 Q10,6 32,6 Q54,6 54,26 Z" fill="' + c1 + '" stroke="#451a03" stroke-width="2.2"/>' +
+      '<path d="M21,26 Q21,6 32,6 Q43,6 43,26 Z" fill="' + c2 + '" stroke="#451a03" stroke-width="1.8"/>' +
+      '<line x1="12" y1="26" x2="25" y2="42" stroke="#78350f" stroke-width="1.6"/>' +
+      '<line x1="32" y1="26" x2="32" y2="42" stroke="#78350f" stroke-width="1.6"/>' +
+      '<line x1="52" y1="26" x2="39" y2="42" stroke="#78350f" stroke-width="1.6"/>' +
+      '<rect x="20" y="41" width="24" height="21" rx="4" fill="' + boxFill + '" stroke="#451a03" stroke-width="2.2"/>' +
+      '<line x1="20" y1="48" x2="44" y2="48" stroke="#fef08a" stroke-width="2.5"/>' +
+      '<text x="32" y="59" text-anchor="middle" font-size="11" font-weight="900" fill="#451a03">?</text>' +
+    '</svg>';
+  };
+
+  // Гарантированный прилёт посылки на свободную лежанку строго раз в 15 минут
+  setInterval(function() {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const now = Date.now();
+    const target = Number(localStorage.getItem(PARA_KEY) || '0');
+
+    if (target <= now) {
+      const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
+      if (emptyIdx !== -1) {
+        st.grid[emptyIdx] = -1;
+        window.paraTiers[emptyIdx] = rollParaTier();
+        saveTiers();
+        const nextTs = now + PARA_STEP;
+        localStorage.setItem(PARA_KEY, String(nextTs));
+        window.nextParaTs = nextTs;
+
+        if (typeof save === 'function') save();
+        if (typeof renderBoard === 'function') renderBoard();
+        if (typeof toast === 'function') toast('Воздушная посылка приземлилась на лежанку.');
+      }
+    }
+  }, 1000);
+  // Отрисовка цветных парашютиков на лежанках доски
+  const prevBoard = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof prevBoard === 'function') prevBoard();
+    if (typeof st === 'undefined') return;
+    const slots = document.querySelectorAll('.bed-slot');
+    st.grid.forEach(function(v, i) {
+      if (v < 0) {
+        if (!window.paraTiers[i]) {
+          window.paraTiers[i] = rollParaTier();
+          saveTiers();
+        }
+        const slot = slots.item(i);
+        const svg = slot?.querySelector('svg');
+        if (svg) svg.outerHTML = window.getColoredCartoonParaSvg(window.paraTiers[i], 48);
+        if (slot) slot.onclick = function() { window.openMysteryDropBox(i); };
+      } else if (window.paraTiers[i]) {
+        delete window.paraTiers[i];
+        saveTiers();
+      }
+    });
+  };
+
+  // Распаковка посылки строго по цвету купола
+  window.openMysteryDropBox = function(slotIdx) {
+    const tier = window.paraTiers[slotIdx] || 1;
+    delete window.paraTiers[slotIdx];
+    saveTiers();
+
+    if (typeof st === 'undefined') return;
+    st.grid[slotIdx] = 0;
+    const inc = typeof getTotalInc === 'function' ? getTotalInc() : 20;
+    const f = typeof fmt === 'function' ? fmt : function(n) { return n; };
+    let msg = '';
+
+    if (tier === 4) {
+      const nextLvl = Math.min(750, st.maxLvl + 1);
+      st.grid[slotIdx] = nextLvl;
+      if (nextLvl > st.maxLvl) st.maxLvl = nextLvl;
+      const pName = typeof window.getCatName === 'function' ? window.getCatName(nextLvl) : ('Ур.' + nextLvl);
+      msg = 'Радужный парашют (0.1%): выпал новый зверь ' + pName + '!';
+    } else if (tier === 3) {
+      if (Math.random() < 0.5) {
+        st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 600000;
+        msg = 'Эпический парашют: Сочное мясо (Турбо x2 на 10 мин).';
+      } else {
+        st.fish += 5;
+        msg = 'Эпический парашют: +5 рыбок.';
+      }
+    } else if (tier === 2) {
+      if (Math.random() < 0.5 || st.maxLvl < 4) {
+        st.fish += 2;
+        msg = 'Сапфировый парашют: +2 рыбки.';
+      } else {
+        const dropLvl = Math.max(1, st.maxLvl - 2);
+        st.grid[slotIdx] = dropLvl;
+        const dName = typeof window.getCatName === 'function' ? window.getCatName(dropLvl) : ('Ур.' + dropLvl);
+        msg = 'Сапфировый парашют: выпрыгнул ' + dName + '.';
+      }
+    } else {
+      if (Math.random() < 0.6) {
+        const p = Math.max(300, inc * 180);
+        st.bal += p;
+        st.totalEarned += p;
+        msg = 'Обычный парашют: +' + f(p) + ' лапок.';
+      } else {
+        st.grid[slotIdx] = 1;
+        const bName = typeof window.getCatName === 'function' ? window.getCatName(1) : 'Малыш';
+        msg = 'Обычный парашют: в коробке был ' + bName + '.';
+      }
+    }
+
+    if (typeof save === 'function') save();
+    if (typeof updUI === 'function') updUI();
+    if (typeof renderBoard === 'function') renderBoard();
+    if (typeof toast === 'function') toast(msg);
+  };
+
+  // Вкладка «Посылки» в Планшете: живой таймер + превью каждого цветного парашюта с шансом
+  function getTimerText() {
+    const target = Number(localStorage.getItem(PARA_KEY) || window.nextParaTs || '0');
+    const diff = Math.max(0, target - Date.now());
+    const hasBox = typeof st !== 'undefined' && Array.isArray(st.grid) && st.grid.some(function(v) { return v < 0; });
+    if (hasBox) return 'Посылка уже ждёт на лежанке';
+    if (diff === 0) return 'Посылка приземляется...';
+    const m = String(Math.floor(diff / 60000)).padStart(2, '0');
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    return 'Следующая посылка через: ' + m + ':' + s;
+  }
+
+  const prevSwitchTab = window.switchTabletTab;
+  window.switchTabletTab = function(tab, arg) {
+    if (tab !== 'para') {
+      if (typeof prevSwitchTab === 'function') prevSwitchTab(tab, arg);
+      return;
+    }
+    document.getElementById('tabPadPara')?.classList.add('act');
+    document.getElementById('tabPadAlbum')?.classList.remove('act');
+    document.getElementById('tabPadWardrobe')?.classList.remove('act');
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+
+    body.innerHTML =
+      '<div id="tabletParaCountdownBox" style="background:linear-gradient(90deg,#0284c7,#0369a1);color:#fff;border:2px solid #fde047;border-radius:12px;padding:7px 10px;text-align:center;font-size:12px;font-weight:900;margin-bottom:6px;box-shadow:0 2px 0 #1e3a8a">' + getTimerText() + '</div>' +
+      '<div class="item-card" style="gap:8px">' + window.getColoredCartoonParaSvg(1, 34) + '<div style="flex:1"><b style="font-size:11px;color:#334155">Обычный купол</b><div style="font-size:10px;color:#64748b">Лапки (+3 мин) или Котёнок</div></div><b style="color:#64748b">60%</b></div>' +
+      '<div class="item-card" style="gap:8px;border-color:#38bdf8;background:#f0f9ff">' + window.getColoredCartoonParaSvg(2, 34) + '<div style="flex:1"><b style="font-size:11px;color:#0369a1">Сапфировый купол</b><div style="font-size:10px;color:#0c4a6e">+2 рыбки или Зверь (Ур. макс − 2)</div></div><b style="color:#0284c7">30%</b></div>' +
+      '<div class="item-card" style="gap:8px;border-color:#a855f7;background:#faf5ff">' + window.getColoredCartoonParaSvg(3, 34) + '<div style="flex:1"><b style="font-size:11px;color:#6b21a8">Эпический купол</b><div style="font-size:10px;color:#581c87">Сочное мясо (x2) или +5 рыбок</div></div><b style="color:#9333ea">9.9%</b></div>' +
+      '<div class="item-card" style="gap:8px;background:linear-gradient(90deg,#1e1b4b,#312e81);color:#fde047;border-color:#fde047">' + window.getColoredCartoonParaSvg(4, 36) + '<div style="flex:1"><b style="font-size:11px;color:#fde047">Радужный купол</b><div style="font-size:10px;color:#e0e7ff">1 Новый зверь (+1 ур. выше рекорда)</div></div><b>0.1%</b></div>';
+  };
+
+  setInterval(function() {
+    const tBox = document.getElementById('tabletParaCountdownBox');
+    if (tBox) tBox.innerText = getTimerText();
+  }, 500);
+
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
+</body>
+</html>
 </body>
 </html>
 
