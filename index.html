@@ -4681,6 +4681,619 @@ setInterval(() => {
   renderShopWin();
 })();
 </script>
+  <script>
+(function applyNamesGuardAndHideableShop() {
+  // 1. Возвращаем милые имена питомцев (для доски, Альбома, Гардероба и Магазина — кнопку «Создать» не трогаем!)
+  const FIRST_10_NAMES = 'Снежок|Уголёк|Персик|Шоколадик|Дымок|Карамелька|Лаванда|Мятлик|Лимончик|Зефирка'.split('|');
+  const BASE_NAMES = 'Барсик|Пушок|Мурзик|Буся|Рыжик|Симба|Кузя|Тишка|Васька|Боня|Кекс|Пончик|Батон|Лео|Оскар|Марс|Чарли|Луна|Белла|Клео|Амур|Багира|Зефир|Каспер|Лаки|Арчи|Макс|Гарфилд|Пломбир|Изюм|Финик|Кокос|Граф|Барон|Герцог|Алмаз|Изумруд|Сапфир|Рубин|Янтарь|Топаз|Оникс|Аметист|Жемчуг|Комета|Орион|Альтаир|Сириус|Феникс|Титан'.split('|');
+  const TITLES = 'Пушистый|Сонный|Смелый|Сладкий|Хитрый|Звёздный|Ледяной|Огненный|Золотой|Королевский|Небесный|Лунный|Солнечный|Изумрудный|Кристальный|Морозный|Вихревой|Громовой|Великий|Легендарный'.split('|');
+  const SPECIAL_10 = {
+    741: '❄️ Ледяной Пегас', 742: '🔥 Огненный Цербер', 743: '🐋 Небесный Кит',
+    744: '🏺 Золотой Сфинкс', 745: '🐍 Изумрудный Василиск', 746: '🌌 Космический Манул',
+    747: '🦄 Астральный Единорог', 748: '⚡ Громовой Дракон', 749: '🦅 Императорский Грифон',
+    750: '🌈 Высший Радужный Феникс'
+  };
+
+  window.getCatName = function(lvl) {
+    if (SPECIAL_10[lvl]) return SPECIAL_10[lvl];
+    if (lvl <= 10) return '🐱 ' + FIRST_10_NAMES.at(lvl - 1);
+
+    const base = BASE_NAMES.at((lvl * 7) % BASE_NAMES.length);
+    const title = TITLES.at(Math.floor(lvl / 11) % TITLES.length);
+    const fullName = (lvl <= 35) ? base : (title + ' ' + base);
+
+    if (lvl >= 500) return '👑 Император ' + fullName;
+    if (lvl >= 251) return (lvl % 2 === 1 ? '🦊 Кицунэ ' : '🐆 Барс ') + fullName;
+    if (lvl >= 121) return (lvl % 2 === 0 ? '🐺 Волк ' : '🐼 Панда ') + fullName;
+    if (lvl >= 61) return (lvl % 2 === 0 ? '🦄 Единорог ' : '🐉 Дракон ') + fullName;
+    if (lvl >= 36) return '🧡 Гарфилд ' + fullName;
+    if (lvl >= 21) return '🦁 Толстячок ' + fullName;
+    return '🐾 ' + fullName;
+  };
+
+  // 2. Железный фильтр парашюта: блокирует спам каждую минуту, пускает посылку строго раз в 15 минут
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+  const PARA_STEP = 15 * 60 * 1000;
+  let validParaSlots = {};
+
+  if (!localStorage.getItem(PARA_KEY)) {
+    localStorage.setItem(PARA_KEY, String(Date.now() + PARA_STEP));
+  }
+
+  setInterval(function() {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const now = Date.now();
+    const target = Number(localStorage.getItem(PARA_KEY) || '0');
+    window.nextParaTs = target;
+
+    for (let i = 0; i < st.grid.length; i++) {
+      if (st.grid[i] >= 0) {
+        delete validParaSlots[i];
+        continue;
+      }
+      if (validParaSlots[i]) continue;
+
+      if (now < target - 2000) {
+        st.grid[i] = 0;
+        if (typeof renderBoard === 'function') renderBoard();
+      } else {
+        validParaSlots[i] = true;
+        const nextTs = now + PARA_STEP;
+        localStorage.setItem(PARA_KEY, String(nextTs));
+        window.nextParaTs = nextTs;
+      }
+    }
+  }, 500);
+  // 3. Обновляем Магазин: подставляем имена зверей и полностью скрываем «Эксклюзив дня» и «Счастливый Спин» на 24ч после использования
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  window.buyShop24hOffer = function(slotNum) {
+    if (typeof st === 'undefined') return;
+    const key = 'psygame_shop24_exp_' + slotNum;
+    const now = Date.now();
+    if (Number(localStorage.getItem(key) || '0') > now) return;
+
+    if (slotNum === 1) {
+      const dow = new Date().getDay();
+      if (dow === 1 || dow === 3 || dow === 5) st.fish += 2;
+      else if (dow === 2 || dow === 4) { st.bal += 10000; st.totalEarned += 10000; }
+      else st.feedEnd = Math.max(st.feedEnd || 0, now) + 300000;
+      localStorage.setItem(key, String(now + DAY_MS));
+      if (typeof toast === 'function') toast('🎁 Подарок дня получен!');
+    } else if (slotNum === 2) {
+      if (st.fish < 12) { if (typeof toast === 'function') toast('❌ Нужно 12 🐟!'); return; }
+      const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
+      if (emptyIdx === -1) { if (typeof toast === 'function') toast('❌ Освободи хотя бы 1 лежанку!'); return; }
+      const lvl = Math.max(2, st.maxLvl - 1);
+      st.fish -= 12;
+      st.grid[emptyIdx] = lvl;
+      localStorage.setItem(key, String(now + DAY_MS));
+      if (typeof renderBoard === 'function') renderBoard();
+      if (typeof toast === 'function') toast('🐾 ' + window.getCatName(lvl) + ' доставлен на лежанку!');
+    } else if (slotNum === 3) {
+      if (st.fish < 8) { if (typeof toast === 'function') toast('❌ Нужно 8 🐟!'); return; }
+      st.fish -= 8;
+      st.feedEnd = Math.max(st.feedEnd || 0, now) + 900000;
+      localStorage.setItem(key, String(now + DAY_MS));
+      if (typeof toast === 'function') toast('⚡ Турбо x2 на 15 мин активировано!');
+    } else if (slotNum === 4) {
+      if (st.fish < 120) { if (typeof toast === 'function') toast('❌ Нужно 120 🐟!'); return; }
+      const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
+      if (emptyIdx === -1) { if (typeof toast === 'function') toast('❌ Освободи хотя бы 1 лежанку!'); return; }
+      const nextLvl = Math.min(750, st.maxLvl + 1);
+      st.fish -= 120;
+      st.grid[emptyIdx] = nextLvl;
+      if (nextLvl > st.maxLvl) st.maxLvl = nextLvl;
+      localStorage.setItem(key, String(now + DAY_MS));
+      if (typeof renderBoard === 'function') renderBoard();
+      if (typeof toast === 'function') toast('🌟 ЭКСКЛЮЗИВ! ' + window.getCatName(nextLvl) + ' уже на доске!');
+    }
+
+    if (typeof save === 'function') save();
+    if (typeof updUI === 'function') updUI();
+    renderShopWin();
+  };
+
+  window.getFreeSpinsTodayCount = function() {
+    const exp = Number(localStorage.getItem('psygame_spin24_exp') || '0');
+    return exp > Date.now() ? 1 : 0;
+  };
+
+  const baseRunSpin = window.runCafeShopSpin;
+  window.runCafeShopSpin = function() {
+    if (getFreeSpinsTodayCount() >= 1) return;
+    localStorage.setItem('psygame_spin24_exp', String(Date.now() + DAY_MS));
+    if (typeof baseRunSpin === 'function') baseRunSpin();
+  };
+
+  const prevRenderShop = window.renderShopWin;
+  window.renderShopWin = function() {
+    if (typeof prevRenderShop === 'function') prevRenderShop();
+    const sb = document.getElementById('shopBody');
+    if (!sb || typeof st === 'undefined') return;
+    const now = Date.now();
+
+    // Подставляем имена зверей в Магазин (кнопку «Создать» не трогаем!)
+    const offerLvl = Math.max(2, st.maxLvl - 1);
+    const exclLvl = Math.min(750, st.maxLvl + 1);
+    const offerHeader = sb.querySelector('.cr-deals-grid .cr-deal-card:nth-child(2) div:first-child');
+    if (offerHeader) offerHeader.innerText = window.getCatName(offerLvl) + ' (Ур.' + offerLvl + ')';
+    const exclTitle = sb.querySelector('.cr-excl-card div:nth-child(2) div:nth-child(2)');
+    if (exclTitle) exclTitle.innerText = window.getCatName(exclLvl);
+
+    // Обновляем статус первых 3 карточек на строгий 24ч таймер
+    [1, 2, 3].forEach(function(slotNum) {
+      const done = Number(localStorage.getItem('psygame_shop24_exp_' + slotNum) || '0') > now;
+      const card = sb.querySelector('.cr-deals-grid .cr-deal-card:nth-child(' + slotNum + ')');
+      const btn = card?.querySelector('button');
+      if (done && card && btn) {
+        card.classList.add('sold');
+        btn.disabled = true;
+        btn.innerText = slotNum === 1 ? 'Забрано ✅' : 'Куплено ✅';
+      }
+    });
+
+    // Полностью скрываем «Эксклюзив дня» на 24 часа после покупки
+    if (Number(localStorage.getItem('psygame_shop24_exp_4') || '0') > now) {
+      const exclCard = sb.querySelector('.cr-excl-card');
+      const exclSec = exclCard?.previousElementSibling;
+      if (exclSec) exclSec.remove();
+      if (exclCard) exclCard.remove();
+    }
+
+    // Полностью скрываем «Счастливый Спин» на 24 часа после прокрута
+    if (getFreeSpinsTodayCount() >= 1) {
+      const spinBox = sb.querySelector('.spin-box');
+      if (spinBox) spinBox.remove();
+    }
+  };
+
+  if (typeof renderBoard === 'function') renderBoard();
+  renderShopWin();
+})();
+</script>
+  <style>
+@keyframes chestBob { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.05); } }
+.cr-shop-sec { font-size: 11px; font-weight: 900; color: #78350f; margin: 8px 0 5px; display: flex; justify-content: space-between; align-items: center; }
+.cr-deals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.cr-deal-card { background: #fff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 7px 4px; text-align: center; box-shadow: 0 3px 0 #94a3b8; display: flex; flex-direction: column; justify-content: space-between; }
+.cr-deal-card.free { background: linear-gradient(180deg, #fefce8, #fef08a); border-color: #eab308; box-shadow: 0 3px 0 #ca8a04; }
+.cr-deal-card.sold { opacity: 0.72; background: #f1f5f9; }
+.cr-excl-card { background: linear-gradient(135deg, #1e1b4b, #312e81); border: 2.5px solid #fde047; border-radius: 16px; padding: 9px 10px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; box-shadow: 0 4px 12px rgba(168,85,247,0.45); }
+.spin-box { background: linear-gradient(180deg, #eff6ff, #dbeafe); border: 2.5px solid #0284c7; border-radius: 16px; padding: 8px; margin-bottom: 8px; text-align: center; }
+.spin-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 6px 0; }
+.spin-cell { background: #fff; border: 2px solid #93c5fd; border-radius: 10px; padding: 6px 2px; text-align: center; font-size: 9px; font-weight: 900; color: #1e3a8a; transition: transform 0.12s, background 0.12s; }
+.spin-cell.lit { background: #fef08a; border-color: #eab308; transform: scale(1.1); box-shadow: 0 0 12px #f59e0b; color: #78350f; }
+.cartoon-chest-svg { animation: chestBob 2.2s ease-in-out infinite; }
+</style>
+
+<script>
+(function buildMasterNamesShopAndCartoonPara() {
+  // 1. Возвращаем личные имена всех котиков и зверюшек (кнопку «Создать» не трогаем!)
+  const FIRST_10_NAMES = 'Снежок|Уголёк|Персик|Шоколадик|Дымок|Карамелька|Лаванда|Мятлик|Лимончик|Зефирка'.split('|');
+  const BASE_NAMES = 'Барсик|Пушок|Мурзик|Буся|Рыжик|Симба|Кузя|Тишка|Васька|Боня|Кекс|Пончик|Батон|Лео|Оскар|Марс|Чарли|Луна|Белла|Клео|Амур|Багира|Зефир|Каспер|Лаки|Арчи|Макс|Гарфилд|Пломбир|Изюм|Финик|Кокос|Граф|Барон|Герцог|Алмаз|Изумруд|Сапфир|Рубин|Янтарь|Топаз|Оникс|Аметист|Жемчуг|Комета|Орион|Альтаир|Сириус|Феникс|Титан'.split('|');
+  const TITLES = 'Пушистый|Сонный|Смелый|Сладкий|Хитрый|Звёздный|Ледяной|Огненный|Золотой|Королевский|Небесный|Лунный|Солнечный|Изумрудный|Кристальный|Морозный|Вихревой|Громовой|Великий|Легендарный'.split('|');
+  const SPECIAL_10 = {
+    741: '❄️ Ледяной Пегас', 742: '🔥 Огненный Цербер', 743: '🐋 Небесный Кит',
+    744: '🏺 Золотой Сфинкс', 745: '🐍 Изумрудный Василиск', 746: '🌌 Космический Манул',
+    747: '🦄 Астральный Единорог', 748: '⚡ Громовой Дракон', 749: '🦅 Императорский Грифон',
+    750: '🌈 Высший Радужный Феникс'
+  };
+
+  window.getCatName = function(lvl) {
+    if (SPECIAL_10[lvl]) return SPECIAL_10[lvl];
+    if (lvl <= 10) return '🐱 ' + FIRST_10_NAMES.at(lvl - 1);
+    const base = BASE_NAMES.at((lvl * 7) % BASE_NAMES.length);
+    const title = TITLES.at(Math.floor(lvl / 11) % TITLES.length);
+    const fullName = (lvl <= 35) ? base : (title + ' ' + base);
+    if (lvl >= 500) return '👑 Император ' + fullName;
+    if (lvl >= 251) return (lvl % 2 === 1 ? '🦊 Кицунэ ' : '🐆 Барс ') + fullName;
+    if (lvl >= 121) return (lvl % 2 === 0 ? '🐺 Волк ' : '🐼 Панда ') + fullName;
+    if (lvl >= 61) return (lvl % 2 === 0 ? '🦄 Единорог ' : '🐉 Дракон ') + fullName;
+    if (lvl >= 36) return '🧡 Гарфилд ' + fullName;
+    if (lvl >= 21) return '🦁 Толстячок ' + fullName;
+    return '🐾 ' + fullName;
+  };
+  // 2. Мультяшные векторные SVG-иконки: сундучок для Спина, парашютик с ящиком ? и сочное мясо на косточке
+  window.getCartoonChestSvg = function() {
+    return '<svg class="cartoon-chest-svg" viewBox="0 0 64 56" width="46" height="40">' +
+      '<rect x="6" y="18" width="52" height="32" rx="7" fill="#b45309" stroke="#451a03" stroke-width="2.5"/>' +
+      '<path d="M6,22 Q6,8 32,8 Q58,8 58,22 Z" fill="#d97706" stroke="#451a03" stroke-width="2.5"/>' +
+      '<rect x="12" y="8" width="6" height="42" fill="#fbbf24" stroke="#451a03" stroke-width="1.5"/>' +
+      '<rect x="46" y="8" width="6" height="42" fill="#fbbf24" stroke="#451a03" stroke-width="1.5"/>' +
+      '<rect x="6" y="21" width="52" height="5" fill="#fbbf24" stroke="#451a03" stroke-width="1.5"/>' +
+      '<rect x="26" y="18" width="12" height="12" rx="3" fill="#fef08a" stroke="#451a03" stroke-width="2"/>' +
+      '<circle cx="32" cy="24" r="2.2" fill="#451a03"/>' +
+    '</svg>';
+  };
+
+  window.getCartoonParaSvg = function(sz) {
+    sz = sz || 46;
+    return '<svg viewBox="0 0 64 68" width="' + sz + '" height="' + sz + '">' +
+      '<path d="M10,26 Q10,6 32,6 Q54,6 54,26 Z" fill="#ef4444" stroke="#451a03" stroke-width="2.2"/>' +
+      '<path d="M21,26 Q21,6 32,6 Q43,6 43,26 Z" fill="#ffffff" stroke="#451a03" stroke-width="1.8"/>' +
+      '<line x1="12" y1="26" x2="25" y2="42" stroke="#78350f" stroke-width="1.6"/>' +
+      '<line x1="32" y1="26" x2="32" y2="42" stroke="#78350f" stroke-width="1.6"/>' +
+      '<line x1="52" y1="26" x2="39" y2="42" stroke="#78350f" stroke-width="1.6"/>' +
+      '<rect x="20" y="41" width="24" height="21" rx="4" fill="#d97706" stroke="#451a03" stroke-width="2.2"/>' +
+      '<line x1="20" y1="48" x2="44" y2="48" stroke="#fbbf24" stroke-width="2.5"/>' +
+      '<text x="32" y="59" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a">?</text>' +
+    '</svg>';
+  };
+
+  window.getCartoonMeatSvg = function(sz) {
+    sz = sz || 26;
+    return '<svg viewBox="0 0 64 52" width="' + sz + '" height="' + sz + '" style="vertical-align:middle">' +
+      '<rect x="6" y="21" width="52" height="10" rx="5" fill="#fef3c7" stroke="#451a03" stroke-width="2"/>' +
+      '<circle cx="7" cy="21" r="4.5" fill="#fef3c7" stroke="#451a03" stroke-width="2"/>' +
+      '<circle cx="7" cy="31" r="4.5" fill="#fef3c7" stroke="#451a03" stroke-width="2"/>' +
+      '<circle cx="57" cy="21" r="4.5" fill="#fef3c7" stroke="#451a03" stroke-width="2"/>' +
+      '<circle cx="57" cy="31" r="4.5" fill="#fef3c7" stroke="#451a03" stroke-width="2"/>' +
+      '<ellipse cx="32" cy="26" rx="19" ry="14" fill="#ea580c" stroke="#451a03" stroke-width="2.2"/>' +
+      '<ellipse cx="32" cy="26" rx="14" ry="9" fill="#fb923c"/>' +
+      '<circle cx="32" cy="26" r="3.5" fill="#fef3c7" stroke="#451a03" stroke-width="1.5"/>' +
+    '</svg>';
+  };
+
+  // 3. Обновлённый Магазин: 24-часовые сделки + Эксклюзив дня (maxLvl + 1 за 120 рыбок) + Счастливый Спин 1 раз в 24ч
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const shopWin = document.getElementById('shopWin');
+  if (shopWin) {
+    shopWin.innerHTML =
+      '<div class="win-box" style="background:linear-gradient(180deg,#fffbeb,#fef3c7)">' +
+        '<div class="win-head"><b>🛒 Магазин Кафе</b><button class="btn-x" onclick="closeWin(\'shopWin\')">✖</button></div>' +
+        '<div id="shopBody" style="max-height:75vh;overflow-y:auto;padding-right:2px"></div>' +
+      '</div>';
+  }
+
+  function getDailyGiftMeta() {
+    const dow = new Date().getDay();
+    if (dow === 1 || dow === 3 || dow === 5) return { ico: '🐟', title: '+2 Рыбки', kind: 'fish', val: 2 };
+    if (dow === 2 || dow === 4) return { ico: '🐾', title: '+10 000 🐾', kind: 'paws', val: 10000 };
+    return { ico: '⚡', title: 'Турбо 5 мин', kind: 'turbo', val: 300000 };
+  }
+
+  window.buyShop24hOffer = function(slotNum) {
+    if (typeof st === 'undefined') return;
+    const key = 'psygame_shop24_exp_' + slotNum;
+    const now = Date.now();
+    if (Number(localStorage.getItem(key) || '0') > now) return;
+
+    if (slotNum === 1) {
+      const g = getDailyGiftMeta();
+      if (g.kind === 'fish') st.fish += g.val;
+      else if (g.kind === 'paws') { st.bal += g.val; st.totalEarned += g.val; }
+      else st.feedEnd = Math.max(st.feedEnd || 0, now) + g.val;
+      localStorage.setItem(key, String(now + DAY_MS));
+      if (typeof toast === 'function') toast('🎁 Подарок дня получен: ' + g.title + '!');
+    } else if (slotNum === 2) {
+      if (st.fish < 12) { if (typeof toast === 'function') toast('❌ Нужно 12 🐟!'); return; }
+      const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
+      if (emptyIdx === -1) { if (typeof toast === 'function') toast('❌ Освободи хотя бы 1 лежанку!'); return; }
+      const lvl = Math.max(2, st.maxLvl - 1);
+      st.fish -= 12;
+      st.grid[emptyIdx] = lvl;
+      localStorage.setItem(key, String(now + DAY_MS));
+      if (typeof renderBoard === 'function') renderBoard();
+      if (typeof toast === 'function') toast('🐾 ' + window.getCatName(lvl) + ' доставлен на лежанку!');
+    } else if (slotNum === 3) {
+      if (st.fish < 8) { if (typeof toast === 'function') toast('❌ Нужно 8 🐟!'); return; }
+      st.fish -= 8;
+      st.feedEnd = Math.max(st.feedEnd || 0, now) + 900000;
+      localStorage.setItem(key, String(now + DAY_MS));
+      if (typeof toast === 'function') toast('⚡ Турбо x2 на 15 мин активировано!');
+    } else if (slotNum === 4) {
+      if (st.fish < 120) { if (typeof toast === 'function') toast('❌ Нужно 120 🐟!'); return; }
+      const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
+      if (emptyIdx === -1) { if (typeof toast === 'function') toast('❌ Освободи хотя бы 1 лежанку!'); return; }
+      const nextLvl = Math.min(750, st.maxLvl + 1);
+      st.fish -= 120;
+      st.grid[emptyIdx] = nextLvl;
+      if (nextLvl > st.maxLvl) st.maxLvl = nextLvl;
+      localStorage.setItem(key, String(now + DAY_MS));
+      if (typeof renderBoard === 'function') renderBoard();
+      if (typeof toast === 'function') toast('🌟 ЭКСКЛЮЗИВ! ' + window.getCatName(nextLvl) + ' уже на доске!');
+    }
+
+    if (typeof save === 'function') save();
+    if (typeof updUI === 'function') updUI();
+    renderShopWin();
+  };
+  let isSpinning = false;
+  window.getFreeSpinsTodayCount = function() {
+    const exp = Number(localStorage.getItem('psygame_spin24_exp') || '0');
+    return exp > Date.now() ? 1 : 0;
+  };
+
+  window.runCafeShopSpin = function() {
+    if (isSpinning || typeof st === 'undefined' || getFreeSpinsTodayCount() >= 1) return;
+    localStorage.setItem('psygame_spin24_exp', String(Date.now() + DAY_MS));
+
+    isSpinning = true;
+    const cells = document.querySelectorAll('#shopBody .spin-cell');
+    const r = Math.random();
+    const winIdx = r < 0.45 ? 1 : (r < 0.75 ? 0 : (r < 0.90 ? 2 : (r < 0.98 ? 3 : 4)));
+    let step = 0;
+    const totalSteps = 18 + winIdx;
+
+    function tickSpin() {
+      cells.forEach(function(c) { c.classList.remove('lit'); });
+      const cur = cells.item(step % 5);
+      if (cur) cur.classList.add('lit');
+      step++;
+      if (step <= totalSteps) {
+        setTimeout(tickSpin, step > totalSteps - 5 ? 190 : 75);
+      } else {
+        isSpinning = false;
+        const inc = typeof getTotalInc === 'function' ? getTotalInc() : 20;
+        const f = typeof fmt === 'function' ? fmt : function(n) { return n; };
+        let msg = '';
+        if (winIdx === 1) { const p = Math.max(800, inc * 300); st.bal += p; st.totalEarned += p; msg = '🎰 Выпало: +' + f(p) + ' 🐾!'; }
+        else if (winIdx === 0) { st.fish += 2; msg = '🎰 Выпало: +2 🐟!'; }
+        else if (winIdx === 2) { st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 600000; msg = '🎰 Выпало: Турбо x2 на 10 мин!'; }
+        else if (winIdx === 3) { st.fish += 6; msg = '🎰 Редкий приз: +6 🐟!'; }
+        else { st.fish += 20; msg = '🎉 СУПЕР-ДЖЕКПОТ (2%): +20 🐟!'; }
+
+        if (typeof save === 'function') save();
+        if (typeof updUI === 'function') updUI();
+        renderShopWin();
+        if (typeof toast === 'function') toast(msg);
+      }
+    }
+    tickSpin();
+  };
+
+  window.renderShopWin = function() {
+    const sb = document.getElementById('shopBody');
+    if (!sb) return;
+    const now = Date.now();
+    const sold1 = Number(localStorage.getItem('psygame_shop24_exp_1') || '0') > now;
+    const sold2 = Number(localStorage.getItem('psygame_shop24_exp_2') || '0') > now;
+    const sold3 = Number(localStorage.getItem('psygame_shop24_exp_3') || '0') > now;
+    const hideExcl = Number(localStorage.getItem('psygame_shop24_exp_4') || '0') > now;
+    const hideSpin = getFreeSpinsTodayCount() >= 1;
+
+    const gift = getDailyGiftMeta();
+    const curMax = typeof st !== 'undefined' ? st.maxLvl : 1;
+    const offerLvl = Math.max(2, curMax - 1);
+    const exclLvl = Math.min(750, curMax + 1);
+    const offerName = window.getCatName(offerLvl);
+    const exclName = window.getCatName(exclLvl);
+    const offerSvg = typeof window.getCatSvg === 'function' ? window.getCatSvg(offerLvl, 40) : '🐱';
+    const exclSvg = typeof window.getCatSvg === 'function' ? window.getCatSvg(exclLvl, 54) : '👑';
+
+    const exclBlock = hideExcl ? '' : (
+      '<div class="cr-shop-sec"><span>🌟 Эксклюзив дня (+1 ур. выше рекорда!)</span></div>' +
+      '<div class="cr-excl-card">' +
+        '<div style="flex-shrink:0">' + exclSvg + '</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:10px;font-weight:900;color:#fde047">НОВЫЙ ЗВЕРЬ • Ур. ' + exclLvl + '</div>' +
+          '<div style="font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + exclName + '</div>' +
+          '<div style="font-size:9px;color:#cbd5e1">Исчезнет на 24ч после покупки</div>' +
+        '</div>' +
+        '<button class="btn-buy" style="background:#eab308;color:#451a03;padding:7px 10px;font-size:11px;flex-shrink:0" onclick="buyShop24hOffer(4)">120 🐟</button>' +
+      '</div>'
+    );
+
+    const spinBlock = hideSpin ? '' : (
+      '<div class="spin-box">' +
+        '<div style="display:flex;align-items:center;justify-content:center;gap:8px">' +
+          window.getCartoonChestSvg() +
+          '<div style="text-align:left"><b style="font-size:12px;color:#0c4a6e;display:block">🎰 Счастливый Спин Кафе</b><span style="font-size:10px;font-weight:800;color:#0369a1">1 бесплатный прокрут в 24 часа</span></div>' +
+        '</div>' +
+        '<div class="spin-strip">' +
+          '<div class="spin-cell">+2 🐟</div>' +
+          '<div class="spin-cell">+5 мин 🐾</div>' +
+          '<div class="spin-cell">' + window.getCartoonMeatSvg(20) + ' x2</div>' +
+          '<div class="spin-cell">+6 🐟</div>' +
+          '<div class="spin-cell" style="border-color:#eab308;background:#fefce8">👑 +20 🐟</div>' +
+        '</div>' +
+        '<button class="btn-buy" style="width:100%;padding:7px;font-size:12px;background:#0284c7" onclick="runCafeShopSpin()">Крутить бесплатно!</button>' +
+      '</div>'
+    );
+
+    sb.innerHTML =
+      '<div class="cr-shop-sec"><span>🔥 Ежедневные сделки (1 раз в 24ч)</span></div>' +
+      '<div class="cr-deals-grid">' +
+        '<div class="cr-deal-card free ' + (sold1 ? 'sold' : '') + '">' +
+          '<div style="font-size:9px;font-weight:900;color:#854d0e">Подарок дня</div>' +
+          '<div style="font-size:28px;margin:4px 0">' + gift.ico + '</div>' +
+          '<div style="font-size:10px;font-weight:900">' + gift.title + '</div>' +
+          '<button class="btn-buy" style="margin-top:5px;padding:4px 2px;font-size:10px;width:100%;background:#16a34a" ' + (sold1 ? 'disabled' : '') + ' onclick="buyShop24hOffer(1)">' + (sold1 ? 'Забрано ✅' : 'Бесплатно!') + '</button>' +
+        '</div>' +
+        '<div class="cr-deal-card ' + (sold2 ? 'sold' : '') + '">' +
+          '<div style="font-size:8.5px;font-weight:900;color:#0369a1;line-height:1.1">' + offerName + ' (Ур.' + offerLvl + ')</div>' +
+          '<div style="margin:2px auto">' + offerSvg + '</div>' +
+          '<div style="font-size:9px;font-weight:800;color:#64748b">Сразу на доску</div>' +
+          '<button class="btn-buy" style="margin-top:5px;padding:4px 2px;font-size:10px;width:100%" ' + (sold2 ? 'disabled' : '') + ' onclick="buyShop24hOffer(2)">' + (sold2 ? 'Куплено ✅' : '12 🐟') + '</button>' +
+        '</div>' +
+        '<div class="cr-deal-card ' + (sold3 ? 'sold' : '') + '">' +
+          '<div style="font-size:9px;font-weight:900;color:#7e22ce">Турбо x2</div>' +
+          '<div style="margin:2px auto">' + window.getCartoonMeatSvg(32) + '</div>' +
+          '<div style="font-size:10px;font-weight:900">На 15 минут</div>' +
+          '<button class="btn-buy" style="margin-top:5px;padding:4px 2px;font-size:10px;width:100%;background:#9333ea" ' + (sold3 ? 'disabled' : '') + ' onclick="buyShop24hOffer(3)">' + (sold3 ? 'Куплено ✅' : '8 🐟') + '</button>' +
+        '</div>' +
+      '</div>' +
+      exclBlock +
+      spinBlock +
+      '<div class="cr-shop-sec"><span>🐟 Пакеты рыбок (Telegram Stars)</span></div>' +
+      '<div class="item-card" style="background:#f0f9ff;border-color:#0284c7"><div><b style="color:#0369a1">🐟 Горсть рыбок (+25 🐟)</b><div style="font-size:10px;color:#0c4a6e">Начальный набор</div></div><button class="btn-buy" style="background:#0284c7" onclick="if(typeof buyStarsPack===\'function\')buyStarsPack(25,15)">15 ⭐</button></div>' +
+      '<div class="item-card" style="background:#f0f9ff;border-color:#0284c7"><div><b style="color:#0369a1">🐟 Мешок рыбок (+70 🐟)</b><div style="font-size:10px;color:#0c4a6e">Популярный выбор</div></div><button class="btn-buy" style="background:#0284c7" onclick="if(typeof buyStarsPack===\'function\')buyStarsPack(70,35)">35 ⭐</button></div>' +
+      '<div class="item-card" style="background:#fefce8;border-color:#eab308"><div><b style="color:#854d0e">🐟 Сундук рыбок (+180 🐟)</b><div style="font-size:10px;color:#713f12">Выгодно! +30 🐟 бонус</div></div><button class="btn-buy" style="background:#ca8a04" onclick="if(typeof buyStarsPack===\'function\')buyStarsPack(180,75)">75 ⭐</button></div>' +
+      '<div class="item-card" style="background:#faf5ff;border-color:#9333ea"><div><b style="color:#6b21a8">👑 Сокровищница (+450 🐟)</b><div style="font-size:10px;color:#581c87">Максимум для лиг!</div></div><button class="btn-buy" style="background:#9333ea" onclick="if(typeof buyStarsPack===\'function\')buyStarsPack(450,150)">150 ⭐</button></div>' +
+      '<div class="item-card" style="margin-top:6px;flex-direction:column;align-items:stretch">' +
+        '<b style="font-size:11px;color:#78350f;margin-bottom:4px">🎟️ Промокод / Ваучер:</b>' +
+        '<div style="display:flex;gap:6px"><input id="promoCodeInp" type="text" placeholder="Код (например, PSY-...)" style="flex:1;padding:7px 9px;border:2px solid #f59e0b;border-radius:10px;font-weight:800;font-size:12px"><button class="btn-buy" onclick="if(typeof redeemPromoCode===\'function\')redeemPromoCode()">OK</button></div>' +
+      '</div>';
+  };
+  // 4. Строгий 15-минутный парашют + некликабельный мини-таймер в углу + мультяшное мясо и шанс 0.1%
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+  const PARA_STEP = 15 * 60 * 1000;
+  let validParaSlots = {};
+
+  if (!localStorage.getItem(PARA_KEY)) {
+    localStorage.setItem(PARA_KEY, String(Date.now() + PARA_STEP));
+  }
+
+  function getOrCreateTimerPill() {
+    let pill = document.getElementById('miniParaTimerBadge');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = 'miniParaTimerBadge';
+      document.body.appendChild(pill);
+    }
+    pill.style.cssText = 'position:fixed;top:52px;right:10px;z-index:90;background:rgba(15,23,42,0.85);color:#f8fafc;border:1.5px solid #38bdf8;border-radius:12px;padding:3px 8px;font-size:10px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,0.25);pointer-events:none;display:flex;align-items:center;gap:4px';
+    pill.onclick = null;
+    return pill;
+  }
+
+  setInterval(function() {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const now = Date.now();
+    const target = Number(localStorage.getItem(PARA_KEY) || '0');
+    window.nextParaTs = target;
+
+    for (let i = 0; i < st.grid.length; i++) {
+      if (st.grid[i] >= 0) {
+        delete validParaSlots[i];
+        continue;
+      }
+      if (validParaSlots[i]) continue;
+
+      if (now < target - 2000) {
+        st.grid[i] = 0;
+        if (typeof renderBoard === 'function') renderBoard();
+      } else {
+        validParaSlots[i] = true;
+        const nextTs = now + PARA_STEP;
+        localStorage.setItem(PARA_KEY, String(nextTs));
+        window.nextParaTs = nextTs;
+      }
+    }
+
+    const pill = getOrCreateTimerPill();
+    const diff = Math.max(0, Number(localStorage.getItem(PARA_KEY) || '0') - now);
+    const hasBox = st.grid.some(function(v) { return v < 0; });
+
+    if (hasBox) {
+      pill.style.borderColor = '#22c55e';
+      pill.style.background = 'rgba(20,83,45,0.92)';
+      pill.innerHTML = window.getCartoonParaSvg(18) + '<span>Посылка ??? на доске!</span>';
+    } else {
+      pill.style.borderColor = '#38bdf8';
+      pill.style.background = 'rgba(15,23,42,0.85)';
+      const m = String(Math.floor(diff / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      pill.innerHTML = window.getCartoonParaSvg(18) + '<span>??? • ' + m + ':' + s + '</span>';
+    }
+  }, 500);
+
+  window.openMysteryDropBox = function(slotIdx) {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const stackCnt = (window.paraStacks && window.paraStacks[slotIdx]) ? window.paraStacks[slotIdx] : 1;
+    if (window.paraStacks && stackCnt > 1) {
+      window.paraStacks[slotIdx] = stackCnt - 1;
+      localStorage.setItem('psygame_para_stacks', JSON.stringify(window.paraStacks));
+    } else {
+      if (window.paraStacks) delete window.paraStacks[slotIdx];
+      st.grid[slotIdx] = 0;
+      delete validParaSlots[slotIdx];
+    }
+
+    const r = Math.random();
+    const inc = typeof getTotalInc === 'function' ? getTotalInc() : 20;
+    const f = typeof fmt === 'function' ? fmt : function(n) { return n; };
+    let msg = '';
+
+    if (r < 0.001) {
+      const nextLvl = Math.min(750, st.maxLvl + 1);
+      st.grid[slotIdx] = nextLvl;
+      if (nextLvl > st.maxLvl) st.maxLvl = nextLvl;
+      msg = '🌌 ШАНС 0.1%! Выпал новый зверь: ' + window.getCatName(nextLvl) + '!';
+    } else if (r < 0.10) {
+      if (Math.random() < 0.5) {
+        st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 600000;
+        msg = '🍖 Сочное мясо из посылки! Турбо x2 на 10 минут!';
+      } else {
+        st.fish += 5;
+        msg = '🐟 Редкий улов из посылки: +5 🐟!';
+      }
+    } else if (r < 0.40) {
+      if (Math.random() < 0.5 || st.maxLvl < 4) {
+        st.fish += 2;
+        msg = '🐟 Из посылки выпало: +2 🐟!';
+      } else {
+        const dropLvl = Math.max(1, st.maxLvl - 2);
+        st.grid[slotIdx] = dropLvl;
+        msg = '🐾 Из посылки выпрыгнул ' + window.getCatName(dropLvl) + '!';
+      }
+    } else {
+      if (Math.random() < 0.6) {
+        const p = Math.max(300, inc * 180);
+        st.bal += p;
+        st.totalEarned += p;
+        msg = '💰 Мешочек из посылки: +' + f(p) + ' 🐾!';
+      } else {
+        st.grid[slotIdx] = 1;
+        msg = '🐱 В коробке прятался ' + window.getCatName(1) + '!';
+      }
+    }
+
+    if (typeof save === 'function') save();
+    if (typeof updUI === 'function') updUI();
+    if (typeof renderBoard === 'function') renderBoard();
+    if (typeof toast === 'function') toast(msg);
+  };
+
+  const prevRenderB = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof prevRenderB === 'function') prevRenderB();
+    if (typeof st === 'undefined') return;
+    const slots = document.querySelectorAll('.bed-slot');
+    st.grid.forEach(function(v, i) {
+      if (v < 0) {
+        const slot = slots.item(i);
+        if (slot) {
+          const oldBox = slot.querySelector('.para-box, svg');
+          if (oldBox) oldBox.outerHTML = window.getCartoonParaSvg(48);
+          slot.onclick = function() { window.openMysteryDropBox(i); };
+        }
+      }
+    });
+  };
+
+  const prevTab = window.switchTabletTab;
+  window.switchTabletTab = function(tab, arg) {
+    if (tab !== 'para') { if (typeof prevTab === 'function') prevTab(tab, arg); return; }
+    document.getElementById('tabPadPara')?.classList.add('act');
+    document.getElementById('tabPadAlbum')?.classList.remove('act');
+    document.getElementById('tabPadWardrobe')?.classList.remove('act');
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    body.innerHTML =
+      '<div style="background:#fff;border:2px solid #38bdf8;border-radius:14px;padding:8px;text-align:center;margin-bottom:6px">' +
+        window.getCartoonParaSvg(54) +
+        '<div style="font-size:12px;font-weight:900;color:#0c4a6e;margin-top:2px">Воздушная почта (строго раз в 15 мин)</div>' +
+      '</div>' +
+      '<div class="item-card"><span>💰 Мешочек лапок (+3 мин) или Котёнок</span><b style="color:#64748b">60%</b></div>' +
+      '<div class="item-card"><span>🐟 +2 Рыбки или Зверь (Ур. макс − 2)</span><b style="color:#0284c7">30%</b></div>' +
+      '<div class="item-card"><span>' + window.getCartoonMeatSvg(24) + ' Сочное мясо (x2) или +5 🐟</span><b style="color:#9333ea">9.9%</b></div>' +
+      '<div class="item-card" style="background:linear-gradient(90deg,#1e1b4b,#312e81);color:#fde047;border-color:#fde047"><span>🌌 1 Новый зверь (+1 ур. выше рекорда!)</span><b>0.1%</b></div>';
+  };
+
+  // Принудительно наполняем Магазин при его открытии
+  const origOpenWin = window.openWin;
+  window.openWin = function(id) {
+    if (typeof origOpenWin === 'function') origOpenWin(id);
+    if (id === 'shopWin') renderShopWin();
+  };
+  const shopBtn = document.querySelector('.bottom-dock .dock-btn');
+  if (shopBtn) shopBtn.addEventListener('click', renderShopWin);
+
+  if (typeof renderBoard === 'function') renderBoard();
+  renderShopWin();
+})();
+</script>
 </body>
 </html>
 
