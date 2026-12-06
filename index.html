@@ -5637,10 +5637,66 @@ setInterval(() => {
   if (typeof renderBoard === 'function') renderBoard();
 })();
 </script>
+  <style>
+@keyframes paraDropDescend {
+  0% { transform: translateY(-75px) scale(0.75); opacity: 0; }
+  75% { transform: translateY(4px) scale(1.05); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.para-drop-anim { animation: paraDropDescend 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+</style>
+
+<script>
+(function fixParachuteErasingAndAddDropAnim() {
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+  const PARA_STEP = 15 * 60 * 1000;
+
+  // Перехватываем и защищаем парашюты от стирания старым фильтром
+  setInterval(function() {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const now = Date.now();
+    const target = Number(localStorage.getItem(PARA_KEY) || '0');
+
+    // Если таймер дошёл до 00:00 — сажаем парашют с анимацией спуска
+    if (target <= now) {
+      const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
+      if (emptyIdx !== -1) {
+        const nextTs = now + PARA_STEP;
+        localStorage.setItem(PARA_KEY, String(nextTs));
+        window.nextParaTs = nextTs;
+
+        // Ставим посылку и сохраняем её редкость
+        st.grid[emptyIdx] = -1;
+        if (typeof save === 'function') save();
+        if (typeof renderBoard === 'function') renderBoard();
+
+        // Добавляем плавную анимацию спуска сверху вниз на нужную лежанку
+        const slot = document.querySelectorAll('.bed-slot').item(emptyIdx);
+        const svg = slot?.querySelector('svg');
+        if (svg) svg.classList.add('para-drop-anim');
+
+        if (typeof window.playParaLandSound === 'function') window.playParaLandSound();
+        if (typeof toast === 'function') toast('Воздушная посылка приземлилась на лежанку.');
+      }
+    } else {
+      // Восстанавливаем посылку, если старый интервал попытался её обнулить
+      if (window.paraTiers) {
+        Object.keys(window.paraTiers).forEach(function(idxStr) {
+          const i = Number(idxStr);
+          if (st.grid[i] === 0 && window.paraTiers[i]) {
+            st.grid[i] = -1;
+            if (typeof renderBoard === 'function') renderBoard();
+          }
+        });
+      }
+    }
+  }, 250);
+})();
+</script>
 </body>
 </html>
-</body>
-</html>
+
+
 
 
 
