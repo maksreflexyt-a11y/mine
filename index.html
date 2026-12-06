@@ -7994,6 +7994,222 @@ setInterval(() => {
   };
 })();
 </script>
+  <style>
+@keyframes mammothStompBody {
+  0%, 70%, 100% { transform: translateY(0px) rotate(0deg); }
+  80% { transform: translateY(-7px) rotate(-3deg); }
+  90% { transform: translateY(3px) rotate(1.5deg); }
+}
+@keyframes mammothFrontLegStomp {
+  0%, 70%, 100% { transform: translateY(0px); }
+  80% { transform: translateY(-10px); }
+  90% { transform: translateY(2px); }
+}
+@keyframes mammothEarthCrackPulse {
+  0%, 75% { opacity: 0.15; transform: scaleX(0.75); }
+  90% { opacity: 1; transform: scaleX(1.2); filter: drop-shadow(0 0 8px #38bdf8); }
+  100% { opacity: 0.25; transform: scaleX(0.85); }
+}
+@keyframes mammoth750RoyalGlow {
+  0%, 100% { border-color: #38bdf8; box-shadow: 0 0 16px #0284c7, inset 0 0 14px rgba(253,224,71,0.35); }
+  50% { border-color: #fde047; box-shadow: 0 0 26px #38bdf8, inset 0 0 18px rgba(56,189,248,0.55); }
+}
+.mammoth-body-stomp { transform-origin: 68px 65px; animation: mammothStompBody 2.2s ease-in-out infinite; }
+.mammoth-leg-stomp { transform-origin: 92px 66px; animation: mammothFrontLegStomp 2.2s ease-in-out infinite; }
+.mammoth-cracks-wave { transform-origin: 70px 105px; animation: mammothEarthCrackPulse 2.2s ease-in-out infinite; }
+.hero-mammoth-750-card {
+  background: radial-gradient(circle at 50% 25%, #0c4a6e 0%, #1e1b4b 58%, #090d16 100%) !important;
+  animation: mammoth750RoyalGlow 2.4s ease-in-out infinite !important;
+  color: #e0f2fe !important;
+}
+</style>
+
+<script>
+(function addSmilodon475AndStompingMammoth750() {
+  if (Array.isArray(window.ROYAL_HEROES_DB)) {
+    window.ROYAL_HEROES_DB.forEach(function(h) {
+      if (h.id === 'leviathan') {
+        h.name = 'Древний Мамонт';
+        h.unlockLvl = 750;
+        h.glow = '#38bdf8';
+        h.baseBonus = 65;
+        h.ultName = 'Землетрясение Эпох';
+        h.ultDesc = 'Включает доход x5 на 2 минуты, дарит +7 рыбок, посылку и +1 ур. старшему коту!';
+        h.lore = 'Титан ледниковой эпохи. От его тяжёлой поступи трескается земля, а небеса осыпают Кафе золотом.';
+      }
+    });
+
+    if (!window.ROYAL_HEROES_DB.some(function(h) { return h.id === 'smilodon'; })) {
+      const idx550 = window.ROYAL_HEROES_DB.findIndex(function(h) { return h.id === 'kitsune'; });
+      const smilodonObj = {
+        id: 'smilodon',
+        name: 'Саблезубый Смилодон',
+        unlockLvl: 475,
+        glow: '#22d3ee',
+        baseBonus: 34,
+        ultName: 'Ледниковый Период',
+        ultDesc: 'Дарит +12 минут мгновенного дохода и призывает 2 редких питомцев на лежанки.',
+        lore: 'Древний саблезубый хищник вечной мерзлоты. Его ледяные клыки вселяют трепет и приносят щедрую добычу.',
+        svg: ''
+      };
+      if (idx550 !== -1) window.ROYAL_HEROES_DB.splice(idx550, 0, smilodonObj);
+      else window.ROYAL_HEROES_DB.push(smilodonObj);
+    }
+  }
+  // 3. Отрисовка Саблезубого Смилодона (475 ур.) и ГИГАНТСКОГО Древнего Мамонта (750 ур.)
+  const prevRenderer = window.renderFullBodyArmedHero;
+  if (typeof prevRenderer === 'function') {
+    window.renderFullBodyArmedHero = function(heroId, size) {
+      if (heroId !== 'smilodon' && heroId !== 'leviathan') {
+        return prevRenderer(heroId, size);
+      }
+
+      if (heroId === 'smilodon') {
+        const smilodonSvg =
+          '<svg viewBox="0 0 130 104" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+            '<ellipse cx="62" cy="93" rx="44" ry="7" fill="rgba(34,211,238,0.34)"/>' +
+            '<path d="M22,56 Q6,48 12,34 Q18,44 26,50 Z" fill="#cbd5e1" stroke="#164e63" stroke-width="2.3"/>' +
+            '<path d="M28,64 L22,90 L33,90 L38,66 Z" fill="#94a3b8" stroke="#164e63" stroke-width="2.1"/>' +
+            '<path d="M74,64 L71,90 L82,90 L84,66 Z" fill="#94a3b8" stroke="#164e63" stroke-width="2.1"/>' +
+            '<path d="M20,54 Q26,38 56,40 L84,38 Q95,48 88,68 Q58,76 22,66 Z" fill="#e2e8f0" stroke="#164e63" stroke-width="2.6"/>' +
+            '<path d="M64,38 Q82,40 90,56 Q78,68 62,64 Z" fill="#ffffff"/>' +
+            '<path d="M34,62 L30,91 L43,91 L46,63 Z" fill="#f1f5f9" stroke="#164e63" stroke-width="2.4"/>' +
+            '<path d="M78,60 L81,91 L94,91 L90,60 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.4"/>' +
+            '<path d="M68,34 Q70,16 88,16 Q102,17 104,28 L116,33 Q116,42 103,44 L84,44 Q69,43 68,34 Z" fill="#f8fafc" stroke="#164e63" stroke-width="2.5"/>' +
+            '<polygon points="74,17 72,5 82,15" fill="#cbd5e1" stroke="#164e63" stroke-width="2.2"/>' +
+            '<polygon points="94,16 100,4 103,18" fill="#cbd5e1" stroke="#164e63" stroke-width="2.2"/>' +
+            '<polygon points="78,16 83,6 89,14 95,6 100,16 96,19 82,19" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/>' +
+            '<path d="M101,41 L104,58 L108,41 Z" fill="#67e8f9" stroke="#0e7490" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<path d="M110,40 L113,56 L116,39 Z" fill="#a5f3fc" stroke="#0e7490" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<polygon points="87,24 98,26 95,31 87,30" fill="#22d3ee" stroke="#164e63" stroke-width="1.4"/>' +
+            '<ellipse cx="114" cy="34" rx="3.5" ry="2.5" fill="#0f172a"/>' +
+          '</svg>';
+
+        return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+          smilodonSvg +
+        '</div>';
+      }
+
+      // 750 УР.: ГИГАНТСКИЙ ДРЕВНИЙ ЛЕДЯНОЙ МАМОНТ (крупнее остальных Героев на 28%, топает и пускает трещины земли!)
+      const giantSize = Math.round(size * 1.28);
+      const uid = 'mam3d_' + Math.floor(Math.random() * 100000);
+      const giantMammothSvg =
+        '<svg viewBox="0 0 155 125" width="' + giantSize + '" height="' + giantSize + '" style="overflow:visible">' +
+          '<defs>' +
+            '<linearGradient id="' + uid + '_fur" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#92400e"/>' +
+              '<stop offset="55%" stop-color="#78350f"/>' +
+              '<stop offset="100%" stop-color="#451a03"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="' + uid + '_tusk" x1="0%" y1="100%" x2="100%" y2="0%">' +
+              '<stop offset="0%" stop-color="#fef3c7"/>' +
+              '<stop offset="60%" stop-color="#ffffff"/>' +
+              '<stop offset="100%" stop-color="#bae6fd"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+
+          '<ellipse cx="74" cy="108" rx="58" ry="9" fill="rgba(2,132,199,0.42)"/>' +
+          '<g class="mammoth-cracks-wave">' +
+            '<polyline points="18,108 38,103 54,111 76,104 98,112 118,105 138,110" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<polyline points="46,113 64,108 82,115 104,109" fill="none" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>' +
+          '</g>' +
+
+          '<g class="mammoth-body-stomp">' +
+            '<path d="M22,64 Q6,72 8,88 Q14,86 18,78 Q22,86 26,84 Q24,72 26,66 Z" fill="#451a03" stroke="#1c1917" stroke-width="2"/>' +
+            '<rect x="30" y="72" width="16" height="33" rx="6" fill="#451a03" stroke="#1c1917" stroke-width="2.2"/>' +
+            '<rect x="78" y="72" width="16" height="33" rx="6" fill="#451a03" stroke="#1c1917" stroke-width="2.2"/>' +
+            '<path d="M20,66 Q22,30 62,28 Q96,26 106,52 Q108,82 86,86 L34,86 Q18,84 20,66 Z" fill="url(#' + uid + '_fur)" stroke="#1c1917" stroke-width="2.8" stroke-linejoin="round"/>' +
+            '<polygon points="44,31 52,16 62,29 72,14 82,30 92,20 96,35" fill="#38bdf8" stroke="#0369a1" stroke-width="2" stroke-linejoin="round"/>' +
+            '<rect x="38" y="74" width="18" height="34" rx="7" fill="url(#' + uid + '_fur)" stroke="#1c1917" stroke-width="2.5"/>' +
+            '<path d="M40,106 A2.5,2.5 0 0,1 45,106 M46,106 A2.5,2.5 0 0,1 51,106 M51,106 A2.5,2.5 0 0,1 55,106" fill="#fef3c7" stroke="#78350f" stroke-width="1.4"/>' +
+            '<g class="mammoth-leg-stomp">' +
+              '<rect x="84" y="72" width="19" height="36" rx="7" fill="url(#' + uid + '_fur)" stroke="#1c1917" stroke-width="2.6"/>' +
+              '<path d="M86,106 A2.8,2.8 0 0,1 91,106 M92,106 A2.8,2.8 0 0,1 97,106 M98,106 A2.8,2.8 0 0,1 102,106" fill="#fef3c7" stroke="#78350f" stroke-width="1.5"/>' +
+            '</g>' +
+            '<path d="M84,48 Q84,22 106,22 Q124,22 126,42 Q134,58 148,52 Q152,62 138,68 Q122,72 114,56 Q102,64 84,48 Z" fill="url(#' + uid + '_fur)" stroke="#1c1917" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<ellipse cx="86" cy="42" rx="9" ry="13" fill="#78350f" stroke="#1c1917" stroke-width="2.2"/>' +
+            '<polygon points="94,22 99,9 107,18 115,9 120,22 116,26 98,26" fill="#fde047" stroke="#0369a1" stroke-width="2"/>' +
+            '<polygon points="105,33 117,35 114,41 105,40" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>' +
+            '<circle cx="111.5" cy="37" r="1.6" fill="#ffffff"/>' +
+            '<path d="M112,56 Q136,68 152,32 Q144,58 114,50 Z" fill="url(#' + uid + '_tusk)" stroke="#0369a1" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<path d="M104,58 Q126,74 146,42 Q136,64 106,52 Z" fill="url(#' + uid + '_tusk)" stroke="#0284c7" stroke-width="2.2" stroke-linejoin="round"/>' +
+          '</g>' +
+        '</svg>';
+
+      return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+        giantMammothSvg +
+      '</div>';
+    };
+  }
+  // 4. Особая ледниково-золотая подсветка для Древнего Мамонта (750 ур.) в Альбоме
+  const prevAlbumRender = window.renderHeroesInAlbum;
+  if (typeof prevAlbumRender === 'function') {
+    window.renderHeroesInAlbum = function() {
+      prevAlbumRender();
+      const body = document.getElementById('tabletBody');
+      if (!body) return;
+      const cards = body.querySelectorAll('.hero-album-glow-card');
+      const lastCard = cards.item(cards.length - 1);
+      if (lastCard) {
+        lastCard.classList.remove('hero-cosmic-holo-card');
+        lastCard.classList.add('hero-mammoth-750-card');
+      }
+    };
+  }
+
+  // 5. Мега-Ульт Мамонта («Землетрясение Эпох») и Ульт Смилодона («Ледниковый Период»)
+  const prevUltAction = window.triggerHeroUlt;
+  if (typeof prevUltAction === 'function') {
+    window.triggerHeroUlt = function() {
+      const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || { activeId: 'alchemist', mergesCharged: 0, lastUltTs: 0 };
+      const cdLeft = (45 * 60 * 1000) - (Date.now() - (saved.lastUltTs || 0));
+
+      if ((saved.mergesCharged || 0) >= 35 && cdLeft <= 0 && typeof st !== 'undefined') {
+        if (saved.activeId === 'leviathan') {
+          saved.mergesCharged = 0;
+          saved.lastUltTs = Date.now();
+          saved.boostEnd = Date.now() + 120000;
+          saved.boostMult = 5;
+          localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+          st.fish += 7;
+          localStorage.setItem('psygame_clean_meat_para_ts', String(Date.now() + 1000));
+          let maxIdx = -1, maxVal = 0;
+          st.grid.forEach(function(v, i) { if (v > maxVal && v < 750) { maxVal = v; maxIdx = i; } });
+          if (maxIdx !== -1) {
+            st.grid[maxIdx] += 1;
+            if (st.grid[maxIdx] > st.maxLvl) st.maxLvl = st.grid[maxIdx];
+          }
+          if (typeof window.playParaOpenSound === 'function') window.playParaOpenSound(1);
+          if (typeof save === 'function') save();
+          if (typeof updUI === 'function') updUI();
+          if (typeof renderBoard === 'function') renderBoard();
+          if (typeof toast === 'function') toast('МЕГА-УЛЬТ: Землетрясение Эпох (x5 доход +7 рыбок + посылка +1 ур. коту)!');
+          return;
+        }
+        if (saved.activeId === 'smilodon') {
+          saved.mergesCharged = 0;
+          saved.lastUltTs = Date.now();
+          localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+          const inc = typeof getTotalInc === 'function' ? getTotalInc() : 20;
+          st.bal += inc * 720;
+          st.totalEarned += inc * 720;
+          for (let k = 0; k < 2; k++) {
+            const eIdx = st.grid.findIndex(function(v) { return v === 0; });
+            if (eIdx !== -1) st.grid[eIdx] = Math.max(1, st.maxLvl - 2);
+          }
+          if (typeof window.playParaOpenSound === 'function') window.playParaOpenSound(1);
+          if (typeof save === 'function') save();
+          if (typeof updUI === 'function') updUI();
+          if (typeof renderBoard === 'function') renderBoard();
+          if (typeof toast === 'function') toast('УЛЬТ: Ледниковый Период (+12 мин дохода и 2 редких питомца)!');
+          return;
+        }
+      }
+      prevUltAction();
+    };
+  }
+})();
+</script>
 </body>
 </html>
 
