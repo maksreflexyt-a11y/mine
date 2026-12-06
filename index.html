@@ -5975,9 +5975,34 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function forceTabletHomeOnVisible() {
+  const tabletWin = document.getElementById('tabletWin');
+  if (!tabletWin) return;
+
+  let wasOpen = false;
+  const obs = new MutationObserver(function() {
+    const isOpen = getComputedStyle(tabletWin).display !== 'none' && tabletWin.classList.contains('open') || tabletWin.style.display === 'flex' || tabletWin.style.display === 'block';
+    if (isOpen && !wasOpen) {
+      if (typeof window.renderTabletHomeMenu === 'function') {
+        window.renderTabletHomeMenu();
+      }
+    }
+    wasOpen = isOpen;
+  });
+
+  obs.observe(tabletWin, { attributes: true, attributeFilter: ['style', 'class'] });
+
+  // Перехватываем встроенную функцию openTablet, если она есть в базе
+  const prevOpenTablet = window.openTablet;
+  window.openTablet = function() {
+    if (typeof prevOpenTablet === 'function') prevOpenTablet();
+    if (typeof window.renderTabletHomeMenu === 'function') window.renderTabletHomeMenu();
+  };
+})();
+</script>
 </body>
 </html>
-
 
 
 
