@@ -6046,5 +6046,96 @@ setInterval(() => {
   }, 500);
 })();
 </script>
+    const HEROES_LIST = [
+    {
+      id: 'alchemist',
+      name: 'Кот-Алхимик',
+      unlockLvl: 25,
+      fishCost: 0,
+      bonusPct: 15,
+      desc: 'Варит золотые эликсиры и усиливает пассивный доход Кафе на +15%.',
+      svg: '<svg viewBox="0 0 64 64" width="54" height="54"><circle cx="32" cy="36" r="20" fill="#fb923c" stroke="#7c2d12" stroke-width="2.5"/><polygon points="15,24 18,10 28,20" fill="#fb923c" stroke="#7c2d12" stroke-width="2.5"/><polygon points="49,24 46,10 36,20" fill="#fb923c" stroke="#7c2d12" stroke-width="2.5"/><polygon points="22,12 27,4 32,10 37,4 42,12" fill="#fde047" stroke="#b45309" stroke-width="2"/><circle cx="25" cy="34" r="3" fill="#1e293b"/><circle cx="39" cy="34" r="3" fill="#1e293b"/><path d="M28,41 Q32,45 36,41" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/><circle cx="48" cy="48" r="8" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/></svg>'
+    },
+    {
+      id: 'knight',
+      name: 'Кот-Рыцарь',
+      unlockLvl: 75,
+      fishCost: 150,
+      bonusPct: 25,
+      desc: 'Охраняет Кафе сияющим клинком и даёт +25% к доходу лапок.',
+      svg: '<svg viewBox="0 0 64 64" width="54" height="54"><circle cx="32" cy="36" r="20" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/><polygon points="15,24 18,10 28,20" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/><polygon points="49,24 46,10 36,20" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/><polygon points="22,12 27,4 32,10 37,4 42,12" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/><path d="M28,41 Q32,45 36,41" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/><rect x="11" y="38" width="5" height="18" rx="2" fill="#fde047" stroke="#92400e" stroke-width="1.8"/></svg>'
+    }
+  ];
+
+  // Подключаем пассивный бонус выбранного Героя к общему доходу лапок
+  const origGetTotalInc = window.getTotalInc;
+  if (typeof origGetTotalInc === 'function') {
+    window.getTotalInc = function() {
+      const base = origGetTotalInc();
+      const activeObj = HEROES_LIST.find(function(h) { return h.id === heroState.activeHero; });
+      if (!activeObj) return base;
+      return Math.round(base * (1 + activeObj.bonusPct / 100));
+    };
+  }
+
+  window.selectOrUnlockHero = function(id) {
+    const h = HEROES_LIST.find(function(item) { return item.id === id; });
+    if (!h || typeof st === 'undefined') return;
+
+    const isUnlocked = heroState.unlocked.includes(id) || st.maxLvl >= h.unlockLvl;
+    if (!isUnlocked) {
+      if (h.fishCost > 0 && st.fish >= h.fishCost) {
+        st.fish -= h.fishCost;
+        heroState.unlocked.push(id);
+        if (typeof save === 'function') save();
+        if (typeof updUI === 'function') updUI();
+        if (typeof toast === 'function') toast('Герой «' + h.name + '» открыт!');
+      } else {
+        if (typeof toast === 'function') toast('Нужен ' + h.unlockLvl + ' ур. питомца' + (h.fishCost > 0 ? (' или ' + h.fishCost + ' рыбок') : ''));
+        return;
+      }
+    }
+
+    if (!heroState.unlocked.includes(id)) heroState.unlocked.push(id);
+    heroState.activeHero = id;
+    saveHeroState();
+    if (typeof updUI === 'function') updUI();
+    if (typeof toast === 'function') toast(h.name + ' выбран на Трон (+' + h.bonusPct + '% дохода)!');
+    renderHeroesHallPage();
+  };
+
+  window.renderHeroesHallPage = function() {
+    const curMax = typeof st !== 'undefined' ? st.maxLvl : 1;
+    const activeObj = HEROES_LIST.find(function(h) { return h.id === heroState.activeHero; });
+
+    let cardsHtml = '';
+    HEROES_LIST.forEach(function(h) {
+      const unlocked = heroState.unlocked.includes(h.id) || curMax >= h.unlockLvl;
+      const isEquipped = heroState.activeHero === h.id;
+      let btnText = isEquipped ? 'На Троне' : (unlocked ? 'Посадить на Трон' : ('Открыть (' + h.unlockLvl + ' ур.' + (h.fishCost ? ' / ' + h.fishCost + ' 🐟' : '') + ')'));
+      let btnBg = isEquipped ? '#16a34a' : (unlocked ? '#d97706' : '#64748b');
+
+      cardsHtml +=
+        '<div class="hero-hall-card">' +
+          '<div style="flex-shrink:0">' + h.svg + '</div>' +
+          '<div style="flex:1;text-align:left">' +
+            '<div style="font-size:14px;font-weight:900;color:#78350f">' + h.name + ' <span style="background:#fef08a;color:#92400e;border:1px solid #d97706;border-radius:6px;padding:1px 5px;font-size:10px">+' + h.bonusPct + '%</span></div>' +
+            '<div style="font-size:11px;color:#92400e;margin:3px 0 6px;line-height:1.25">' + h.desc + '</div>' +
+            '<button onclick="selectOrUnlockHero(\'' + h.id + '\')" style="background:' + btnBg + ';color:#fff;border:2px solid #451a03;border-radius:10px;padding:5px 10px;font-size:11px;font-weight:900;cursor:pointer">' + btnText + '</button>' +
+          '</div>' +
+        '</div>';
+    });
+
+    panel.innerHTML =
+      '<button id="slideLeftEdgeBtn" onclick="document.getElementById(\'rightCafeSlidePanel\').classList.remove(\'slide-open\')">⬅️<div style="font-size:8px;margin-top:2px">КАФЕ</div></button>' +
+      '<div style="text-align:center;margin-bottom:12px">' +
+        '<div style="font-size:18px;font-weight:900;color:#78350f">Зал Героев-Котов</div>' +
+        '<div style="font-size:11px;font-weight:800;color:#92400e">' + (activeObj ? ('Активен: ' + activeObj.name + ' (+' + activeObj.bonusPct + '% дохода)') : 'Выберите Героя для усиления Кафе') + '</div>' +
+      '</div>' +
+      '<div style="padding-left:22px">' + cardsHtml + '</div>';
+  };
+})();
+</script>
 </body>
 </html>
+
