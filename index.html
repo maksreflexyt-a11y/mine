@@ -6764,23 +6764,38 @@ setInterval(() => {
     };
   }
 })();
-</script>
-  <script>
-(function fullHeroAndMenuPolish() {
-  // 1. Жёсткая замена "20 лиг" и "1-20" в главном меню и везде по игре без мигания
-  function force50LeaguesText() {
+<style>
+@keyframes imperialLockedGlow {
+  0%, 100% { border-color: #f43f5e; box-shadow: 0 0 12px rgba(244,63,94,0.65), inset 0 0 14px rgba(251,191,36,0.25); }
+  50% { border-color: #fbbf24; box-shadow: 0 0 20px rgba(251,191,36,0.85), inset 0 0 18px rgba(244,63,94,0.45); }
+}
+.hero-locked-imperial-card {
+  background: radial-gradient(circle at 50% 25%, #3b0764 0%, #1e1b4b 55%, #090d16 100%) !important;
+  border: 2.5px solid #f43f5e !important;
+  animation: imperialLockedGlow 2.4s ease-in-out infinite !important;
+  color: #fde047 !important;
+}
+.hero-locked-silhouette {
+  filter: brightness(0.18) drop-shadow(0 0 6px #f43f5e) !important;
+}
+</style>
+
+<script>
+(function safeUnifiedHeroesWithWeaponsAnd50Leagues() {
+  function safeFix50Leagues() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     let node;
     while ((node = walker.nextNode())) {
-      if (node.nodeValue && (node.nodeValue.includes('20 лиг') || /1\s*[–-]\s*20/.test(node.nodeValue))) {
-        node.nodeValue = node.nodeValue.replace(/20 лиг/g, '50 лиг').replace(/1\s*[–-]\s*20/g, '1–50');
+      const val = node.nodeValue;
+      if (val && (val.includes('20 лиг') || /1\s*[–-]\s*20/.test(val))) {
+        node.nodeValue = val.replace(/20 лиг/g, '50 лиг').replace(/1\s*[–-]\s*20/g, '1–50');
       }
     }
   }
-  force50LeaguesText();
-  new MutationObserver(force50LeaguesText).observe(document.body, { childList: true, subtree: true, characterData: true });
+  setTimeout(safeFix50Leagues, 600);
+  setInterval(safeFix50Leagues, 1200);
 
-  // 2. Убираем покупку за рыбки у всех Героев — открытие СТРОГО за достижение уровня
+  window.playInspectCreatureVoice = function() {};
   if (Array.isArray(window.ROYAL_HEROES_DB)) {
     window.ROYAL_HEROES_DB.forEach(function(h) {
       h.fishCost = 0;
@@ -6791,14 +6806,12 @@ setInterval(() => {
     if (typeof toast === 'function') toast('Герой открывается только при достижении нужного уровня!');
   };
 
-  // 3. Отрисовка Героев через родной движок питомцев (getCatSvg / getPetSvg) + крутые плащи, броня и короны
-  function buildEpicNativeHeroHtml(heroId, size) {
+  window.renderUnifiedArmedHero = function(heroId, size) {
     const refLevels = { alchemist: 45, knight: 140, sphinx: 320, kitsune: 540, phoenix: 748 };
     const lvl = refLevels[heroId] || 100;
     const nativeFn = window.getCatSvg || window.getPetSvg || window.renderCatSvg;
     let baseCat = typeof nativeFn === 'function' ? nativeFn(lvl, size) : '';
 
-    // Находим существующий SVG кота из Альбома или сетки, если функция имеет локальное имя
     if (!baseCat) {
       const sampleSvg = document.querySelector('.bed-slot svg, #tabletBody svg');
       baseCat = sampleSvg
@@ -6806,65 +6819,101 @@ setInterval(() => {
         : '<svg viewBox="0 0 80 80" width="' + size + '" height="' + size + '"><circle cx="40" cy="45" r="22" fill="#fb923c" stroke="#431407" stroke-width="2.5"/></svg>';
     }
 
-    const armorLayers = {
+    const gearAndWeapons = {
       alchemist:
         '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
-          '<path d="M16,54 Q4,82 18,92 L82,92 Q96,82 84,54 Q50,64 16,54 Z" fill="rgba(5,150,105,0.72)" stroke="#064e3b" stroke-width="2.5"/>' +
-          '<path d="M22,56 Q50,68 78,56" fill="none" stroke="#fde047" stroke-width="3"/>' +
+          '<path d="M16,54 Q4,82 18,92 L82,92 Q96,82 84,54 Q50,64 16,54 Z" fill="rgba(5,150,105,0.75)" stroke="#064e3b" stroke-width="2.5"/>' +
           '<polygon points="32,16 39,3 46,13 50,2 54,13 61,3 68,16 64,22 36,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
-          '<circle cx="50" cy="14" r="3" fill="#10b981"/>' +
-          '<circle cx="85" cy="64" r="9" fill="#34d399" stroke="#064e3b" stroke-width="2.2"/>' +
-          '<circle cx="85" cy="64" r="3.5" fill="#fef08a"/>' +
+          '<line x1="86" y1="16" x2="82" y2="94" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>' +
+          '<circle cx="86" cy="15" r="8" fill="#10b981" stroke="#064e3b" stroke-width="2.2"/>' +
+          '<circle cx="86" cy="15" r="3.5" fill="#fef08a"/>' +
         '</svg>',
       knight:
         '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
-          '<path d="M12,50 L4,92 L96,92 L88,50 Q50,62 12,50 Z" fill="rgba(29,78,216,0.78)" stroke="#1e3a8a" stroke-width="2.5"/>' +
-          '<path d="M16,52 L32,64 L24,74 L12,60 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>' +
-          '<path d="M84,52 L68,64 L76,74 L88,60 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>' +
+          '<path d="M12,50 L4,92 L96,92 L88,50 Q50,62 12,50 Z" fill="rgba(29,78,216,0.8)" stroke="#1e3a8a" stroke-width="2.5"/>' +
           '<polygon points="31,16 38,3 46,13 50,2 54,13 62,3 69,16 65,22 35,22" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.2"/>' +
-          '<polygon points="88,18 93,72 83,72" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>' +
-          '<rect x="79" y="70" width="18" height="5" rx="2" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/>' +
+          '<polygon points="88,10 94,68 82,68" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>' +
+          '<rect x="77" y="67" width="22" height="5" rx="2" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/>' +
+          '<rect x="85" y="72" width="6" height="12" rx="2" fill="#78350f"/>' +
         '</svg>',
       sphinx:
         '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
-          '<path d="M15,52 L8,92 L92,92 L85,52 Q50,64 15,52 Z" fill="rgba(126,34,206,0.75)" stroke="#3b0764" stroke-width="2.5"/>' +
-          '<ellipse cx="50" cy="66" rx="44" ry="10" fill="none" stroke="#fde047" stroke-width="2.8" stroke-dasharray="10 5"/>' +
+          '<path d="M15,52 L8,92 L92,92 L85,52 Q50,64 15,52 Z" fill="rgba(126,34,206,0.78)" stroke="#3b0764" stroke-width="2.5"/>' +
           '<polygon points="31,15 39,2 46,12 50,1 54,12 61,2 69,15 64,22 36,22" fill="#fde047" stroke="#581c87" stroke-width="2.2"/>' +
-          '<circle cx="14" cy="30" r="5" fill="#c084fc" stroke="#fde047" stroke-width="1.8"/>' +
-          '<circle cx="86" cy="28" r="5.5" fill="#38bdf8" stroke="#fde047" stroke-width="1.8"/>' +
+          '<line x1="87" y1="18" x2="85" y2="94" stroke="#fde047" stroke-width="3.8" stroke-linecap="round"/>' +
+          '<circle cx="87" cy="16" r="7" fill="#a855f7" stroke="#fde047" stroke-width="2"/>' +
+          '<ellipse cx="87" cy="16" rx="13" ry="3.5" fill="none" stroke="#fde047" stroke-width="1.8"/>' +
         '</svg>',
       kitsune:
         '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
           '<path d="M22,78 Q-4,54 8,30 Q20,46 26,64 Z" fill="#fde047" stroke="#78350f" stroke-width="2.4"/>' +
           '<path d="M78,78 Q104,54 92,30 Q80,46 74,64 Z" fill="#fde047" stroke="#78350f" stroke-width="2.4"/>' +
-          '<path d="M16,54 L10,92 L90,92 L84,54 Q50,65 16,54 Z" fill="rgba(220,38,38,0.78)" stroke="#450a0a" stroke-width="2.5"/>' +
+          '<path d="M16,54 L10,92 L90,92 L84,54 Q50,65 16,54 Z" fill="rgba(220,38,38,0.8)" stroke="#450a0a" stroke-width="2.5"/>' +
           '<polygon points="31,15 39,2 46,12 50,1 54,12 61,2 69,15 64,22 36,22" fill="#ef4444" stroke="#78350f" stroke-width="2.2"/>' +
+          '<line x1="88" y1="20" x2="86" y2="94" stroke="#78350f" stroke-width="3.8" stroke-linecap="round"/>' +
+          '<polygon points="88,6 81,22 88,22 84,36 97,18 90,18" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.6"/>' +
         '</svg>',
       phoenix:
         '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
           '<path d="M24,56 Q-6,18 4,74 Q16,78 28,72 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>' +
           '<path d="M76,56 Q106,18 96,74 Q84,78 72,72 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>' +
-          '<path d="M15,52 L8,92 L92,92 L85,52 Q50,65 15,52 Z" fill="rgba(185,28,28,0.8)" stroke="#450a0a" stroke-width="2.5"/>' +
+          '<path d="M15,52 L8,92 L92,92 L85,52 Q50,65 15,52 Z" fill="rgba(185,28,28,0.82)" stroke="#450a0a" stroke-width="2.5"/>' +
           '<polygon points="29,15 38,1 46,12 50,0 54,12 62,1 71,15 66,22 34,22" fill="#fde047" stroke="#7c2d12" stroke-width="2.4"/>' +
+          '<line x1="88" y1="18" x2="88" y2="94" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>' +
+          '<path d="M81,8 L81,20 Q88,24 95,20 L95,8 M88,4 L88,22" fill="none" stroke="#fde047" stroke-width="2.8" stroke-linecap="round"/>' +
         '</svg>'
     };
 
     return '<div class="native-hero-wrap" style="position:relative;width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">' +
       '<div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:center">' + baseCat + '</div>' +
-      '<div style="position:absolute;inset:0;z-index:3">' + (armorLayers[heroId] || armorLayers.alchemist) + '</div>' +
+      '<div style="position:absolute;inset:0;z-index:3">' + (gearAndWeapons[heroId] || gearAndWeapons.alchemist) + '</div>' +
     '</div>';
-  }
-
-  function refreshHeroSkinsNow() {
+  };
+  function syncArmedHeroesEverywhere() {
     if (!Array.isArray(window.ROYAL_HEROES_DB)) return;
     window.ROYAL_HEROES_DB.forEach(function(h) {
-      h.svg = buildEpicNativeHeroHtml(h.id, 72);
+      h.svg = window.renderUnifiedArmedHero(h.id, 70);
     });
   }
-  refreshHeroSkinsNow();
-  setInterval(refreshHeroSkinsNow, 2000);
+  syncArmedHeroesEverywhere();
+  setInterval(syncArmedHeroesEverywhere, 2000);
 
-  // 4. Убираем надпись "Нажмите на питомца, чтобы услышать его голос" в окне осмотра обычных котов
+  window.renderHeroesInAlbum = function() {
+    syncArmedHeroesEverywhere();
+    const body = document.getElementById('tabletBody');
+    if (!body || !Array.isArray(window.ROYAL_HEROES_DB)) return;
+    const curMax = typeof st !== 'undefined' ? st.maxLvl : 1;
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || { unlocked: [], levels: {} };
+
+    let cards = '';
+    window.ROYAL_HEROES_DB.forEach(function(h) {
+      const unlocked = (saved.unlocked && saved.unlocked.includes(h.id)) || curMax >= h.unlockLvl;
+      const hLvl = (saved.levels && saved.levels[h.id]) || 1;
+
+      if (unlocked) {
+        cards +=
+          '<div class="hero-album-glow-card" style="--hero-glow:' + h.glow + '" onclick="openHeroInspectModal(\'' + h.id + '\')">' +
+            '<div style="font-size:9px;font-weight:900;color:#92400e">Ур. ' + hLvl + ' / 50</div>' +
+            '<div style="margin:4px 0;display:flex;justify-content:center">' + window.renderUnifiedArmedHero(h.id, 66) + '</div>' +
+            '<div style="font-size:11px;font-weight:900;color:#78350f">' + h.name + '</div>' +
+            '<div style="font-size:9px;font-weight:800;color:#15803d">+' + (h.baseBonus + hLvl - 1) + '% дохода</div>' +
+          '</div>';
+      } else {
+        cards +=
+          '<div class="hero-album-glow-card hero-locked-imperial-card" onclick="openHeroInspectModal(\'' + h.id + '\')">' +
+            '<div style="font-size:9px;font-weight:900;color:#fda4af">Откроется на ' + h.unlockLvl + ' ур.</div>' +
+            '<div class="hero-locked-silhouette" style="margin:4px 0;display:flex;justify-content:center">' + window.renderUnifiedArmedHero(h.id, 66) + '</div>' +
+            '<div style="font-size:11px;font-weight:900;color:#fde047">??? • Герой</div>' +
+            '<div style="font-size:9px;font-weight:800;color:#fecdd3">Императорский ранг</div>' +
+          '</div>';
+      }
+    });
+
+    body.innerHTML =
+      '<div class="pad-back-bar" onclick="openTabletSection(\'album\')"><span>← Ко всем питомцам</span><span style="color:#b45309">Зал Героев</span></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:4px">' + cards + '</div>';
+  };
+
   setInterval(function() {
     const modal = document.getElementById('creatureInspectOverlay');
     if (!modal) return;
@@ -6873,11 +6922,12 @@ setInterval(() => {
         d.style.display = 'none';
       }
     });
-  }, 150);
+  }, 200);
 })();
 </script>
 </body>
 </html>
+
 
 
 
