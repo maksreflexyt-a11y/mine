@@ -6877,6 +6877,140 @@ setInterval(() => {
   };
 })();
 </script>
+  <style>
+@keyframes phoenixWingFlapLeft {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(-14deg) translateY(-4px); }
+}
+@keyframes phoenixWingFlapRight {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(14deg) translateY(-4px); }
+}
+@keyframes phoenixFlameTail {
+  0%, 100% { transform: scaleY(1) skewX(0deg); }
+  50% { transform: scaleY(1.08) skewX(-3deg); }
+}
+@keyframes ultMedalReadyGlow {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 10px #fde047, 0 3px 0 #78350f; }
+  50% { transform: scale(1.07); box-shadow: 0 0 22px #f59e0b, 0 3px 0 #78350f; }
+}
+.phoenix-wing-l { transform-origin: 42px 48px; animation: phoenixWingFlapLeft 1.4s ease-in-out infinite; }
+.phoenix-wing-r { transform-origin: 68px 48px; animation: phoenixWingFlapRight 1.4s ease-in-out infinite; }
+.phoenix-tail-anim { transform-origin: 55px 78px; animation: phoenixFlameTail 1.6s ease-in-out infinite; }
+.ult-medal-ready { animation: ultMedalReadyGlow 1.2s ease-in-out infinite !important; }
+.throne-ult-short-desc { display: none !important; }
+</style>
+
+<script>
+(function upgradePhoenixAndCleanUltButton() {
+  const prevRenderer = window.renderFullBodyArmedHero;
+  if (typeof prevRenderer === 'function') {
+    window.renderFullBodyArmedHero = function(heroId, size) {
+      if (heroId !== 'phoenix') {
+        return prevRenderer(heroId, size);
+      }
+
+      const phoenixBirdSvg =
+        '<svg viewBox="0 0 115 108" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="55" cy="98" rx="34" ry="7" fill="rgba(239,68,68,0.32)"/>' +
+          '<g class="phoenix-tail-anim">' +
+            '<path d="M42,74 Q14,96 4,84 Q18,74 34,68 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2.2"/>' +
+            '<path d="M46,78 Q22,104 14,98 Q26,84 40,74 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2"/>' +
+            '<path d="M52,80 Q36,108 28,104 Q38,90 48,76 Z" fill="#fde047" stroke="#b45309" stroke-width="1.8"/>' +
+          '</g>' +
+          '<g class="phoenix-wing-l">' +
+            '<path d="M44,48 Q12,12 2,34 Q14,38 18,46 Q8,48 10,58 Q22,56 26,62 Q18,66 22,72 Q34,66 42,62 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.3" stroke-linejoin="round"/>' +
+            '<path d="M40,50 Q18,24 10,36 Q20,42 26,52 Z" fill="#fde047"/>' +
+          '</g>' +
+          '<g class="phoenix-wing-r">' +
+            '<path d="M66,48 Q98,12 108,34 Q96,38 92,46 Q102,48 100,58 Q88,56 84,62 Q92,66 88,72 Q76,66 68,62 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.3" stroke-linejoin="round"/>' +
+            '<path d="M70,50 Q92,24 100,36 Q90,42 84,52 Z" fill="#fde047"/>' +
+          '</g>' +
+          '<path d="M42,82 Q38,56 48,40 L62,40 Q72,56 68,82 Q55,88 42,82 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.4"/>' +
+          '<path d="M48,46 Q55,44 62,46 Q65,64 55,80 Q45,64 48,46 Z" fill="#fde047"/>' +
+          '<path d="M47,82 L44,93 M44,93 L39,95 M44,93 L44,97 M44,93 L49,95" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M63,82 L66,93 M66,93 L61,95 M66,93 L66,97 M66,93 L71,95" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M48,20 Q40,4 34,8 Q42,14 45,22 Z" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>' +
+          '<path d="M54,18 Q55,2 50,4 Q51,12 52,20 Z" fill="#f97316" stroke="#7c2d12" stroke-width="1.8"/>' +
+          '<path d="M60,20 Q68,5 73,10 Q65,15 62,22 Z" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>' +
+          '<circle cx="55" cy="31" r="15" fill="#ef4444" stroke="#450a0a" stroke-width="2.4"/>' +
+          '<polygon points="43,16 49,6 55,14 61,6 67,16 63,20 47,20" fill="#fde047" stroke="#7c2d12" stroke-width="2"/>' +
+          '<circle cx="49" cy="29" r="3.4" fill="#fef08a"/><circle cx="49.5" cy="29" r="1.6" fill="#0f172a"/>' +
+          '<circle cx="61" cy="29" r="3.4" fill="#fef08a"/><circle cx="61.5" cy="29" r="1.6" fill="#0f172a"/>' +
+          '<polygon points="51,33 59,33 55,42" fill="#fbbf24" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<line x1="96" y1="18" x2="96" y2="96" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>' +
+          '<path d="M89,8 L89,20 Q96,24 103,20 L103,8 M96,4 L96,22" fill="none" stroke="#fde047" stroke-width="2.8" stroke-linecap="round"/>' +
+        '</svg>';
+
+      return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+        phoenixBirdSvg +
+      '</div>';
+    };
+  }
+  // Красивая кнопка Ульта без лишнего текста на плашке Трона
+  setInterval(function() {
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (!bar || bar.style.display === 'none') return;
+
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || { mergesCharged: 0, lastUltTs: 0 };
+    const ultBtn = bar.querySelector('.hero-ult-btn');
+    if (ultBtn) {
+      const cdLeft = (45 * 60 * 1000) - (Date.now() - (saved.lastUltTs || 0));
+      const isReady = (saved.mergesCharged || 0) >= 35 && cdLeft <= 0;
+      ultBtn.style.width = '52px';
+      ultBtn.style.height = '52px';
+      ultBtn.style.borderRadius = '15px';
+      if (isReady) ultBtn.classList.add('ult-medal-ready');
+      else ultBtn.classList.remove('ult-medal-ready');
+
+      const inner = ultBtn.querySelector('div');
+      if (inner) {
+        inner.style.width = '44px';
+        inner.style.height = '44px';
+        inner.style.borderRadius = '12px';
+        inner.style.background = isReady
+          ? 'linear-gradient(180deg, #f59e0b, #dc2626)'
+          : 'linear-gradient(180deg, #1e293b, #0f172a)';
+        const labelSpan = inner.querySelector('span');
+        if (labelSpan) {
+          labelSpan.style.fontSize = '7.5px';
+          labelSpan.style.fontWeight = '900';
+          labelSpan.style.color = isReady ? '#ffffff' : '#fde047';
+          labelSpan.textContent = isReady ? 'ЖМИ УЛЬТ' : ((saved.mergesCharged || 0) + '/35');
+        }
+      }
+    }
+  }, 450);
+
+  // При нажатии на кнопку Ульта показываем название и описание способности, если он ещё заряжается
+  const prevTrigger = window.triggerHeroUlt;
+  window.triggerHeroUlt = function() {
+    if (typeof st === 'undefined' || st.maxLvl < 100 || !Array.isArray(window.ROYAL_HEROES_DB)) {
+      if (typeof prevTrigger === 'function') prevTrigger();
+      return;
+    }
+
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || { activeId: 'alchemist', mergesCharged: 0, lastUltTs: 0 };
+    const active = window.ROYAL_HEROES_DB.find(function(h) { return h.id === saved.activeId; }) || window.ROYAL_HEROES_DB[0];
+    const cdLeft = (45 * 60 * 1000) - (Date.now() - (saved.lastUltTs || 0));
+
+    if ((saved.mergesCharged || 0) < 35) {
+      if (typeof toast === 'function') {
+        toast('Ульт «' + active.ultName + '» (' + (saved.mergesCharged || 0) + '/35): ' + active.ultDesc);
+      }
+      return;
+    }
+    if (cdLeft > 0) {
+      if (typeof toast === 'function') {
+        toast('Ульт «' + active.ultName + '» (осталось ' + Math.ceil(cdLeft / 60000) + ' мин): ' + active.ultDesc);
+      }
+      return;
+    }
+
+    if (typeof prevTrigger === 'function') prevTrigger();
+  };
+})();
+</script>
 </body>
 </html>
 
