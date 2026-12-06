@@ -6782,9 +6782,103 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function upgradeWolfAndDragonRealAnatomy() {
+  const prevRenderer = window.renderFullBodyArmedHero;
+  if (typeof prevRenderer !== 'function') return;
+
+  window.renderFullBodyArmedHero = function(heroId, size) {
+    // Оставляем 1-го (Алхимика), 3-го (Филина) и 5-го (Феникса) без изменений
+    if (heroId !== 'knight' && heroId !== 'kitsune') {
+      return prevRenderer(heroId, size);
+    }
+
+    let dynamicBeastSvg = '';
+
+    if (heroId === 'knight') {
+      // ВОЛК-ПАЛАДИН: мощный хищный силуэт в 3/4, пышный волчий хвост, вытянутая пасть, грудная грива и рунный клинок
+      dynamicBeastSvg =
+        '<svg viewBox="0 0 110 105" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="52" cy="95" rx="34" ry="7" fill="rgba(0,0,0,0.28)"/>' +
+          // Пышный изогнутый волчий хвост с тёмным кончиком
+          '<path d="M26,76 Q-2,72 4,42 Q12,34 18,48 Q16,64 30,68 Z" fill="#475569" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>' +
+          '<path d="M4,42 Q9,35 15,43 Q11,48 5,47 Z" fill="#f1f5f9"/>' +
+          // Развивающийся королевский плащ за спиной
+          '<path d="M32,46 Q10,64 14,91 L68,91 Q62,64 52,46 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2.3"/>' +
+          // Мускулистый торс и задняя лапа в сидячей стойке хищника
+          '<path d="M28,88 Q24,62 36,46 L62,48 Q70,68 62,88 Z" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>' +
+          '<path d="M26,89 Q22,74 34,70 Q42,76 38,89 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="2.3"/>' +
+          // Мощные передние лапы с когтями
+          '<path d="M46,58 L44,91 L55,91 L56,60 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="2.3"/>' +
+          '<path d="M58,56 L61,91 L71,91 L68,58 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.3"/>' +
+          '<ellipse cx="49" cy="92" rx="7" ry="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>' +
+          '<ellipse cx="66" cy="92" rx="7" ry="4" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>' +
+          // Пышная белая волчья грива на груди
+          '<polygon points="40,42 46,64 54,56 60,66 67,44" fill="#f8fafc" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>' +
+          // Хищная голова волка с вытянутой мордой и острыми ушами
+          '<polygon points="34,26 30,5 45,18" fill="#475569" stroke="#0f172a" stroke-width="2.4"/>' +
+          '<polygon points="56,24 63,4 68,20" fill="#64748b" stroke="#0f172a" stroke-width="2.4"/>' +
+          '<path d="M32,32 Q34,15 52,15 Q66,16 68,28 L82,33 Q83,41 72,43 L56,44 Q36,44 32,32 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>' +
+          // Светлая нижняя челюсть и чёрный волчий нос
+          '<path d="M56,35 L81,34 Q81,42 70,43 L55,42 Z" fill="#f1f5f9"/>' +
+          '<ellipse cx="81" cy="34" rx="3.5" ry="2.6" fill="#0f172a"/>' +
+          // Выразительный ледяной глаз и брови
+          '<polygon points="50,24 61,26 58,31 50,30" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>' +
+          '<circle cx="56" cy="27.5" r="1.5" fill="#fff"/>' +
+          // Корона паладина
+          '<polygon points="38,15 43,4 50,12 57,4 62,15 59,19 41,19" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/>' +
+          // Рунный двуручный клинок с живым бликом
+          '<polygon points="92,6 99,68 85,68" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>' +
+          '<line class="hero-knight-glint" x1="92" y1="12" x2="92" y2="65" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>' +
+          '<rect x="80" y="67" width="24" height="5.5" rx="2.5" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/>' +
+          '<rect x="89" y="72.5" width="6" height="14" rx="2" fill="#78350f"/>' +
+        '</svg>';
+    } else {
+      // ГРОМОВОЙ ДРАКОН: настоящая анатомия дракона — расправленные перепончатые крылья, длинный гибкий хвост с пикой, рога и когтистые лапы
+      dynamicBeastSvg =
+        '<svg viewBox="0 0 115 105" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="56" cy="95" rx="35" ry="7" fill="rgba(0,0,0,0.28)"/>' +
+          // Длинный изогнутый драконий хвост со спинными шипами и грозовой пикой
+          '<path d="M36,78 Q6,86 2,60 Q0,44 12,48 Q10,68 38,68 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2.4" stroke-linejoin="round"/>' +
+          '<polygon points="12,48 4,38 18,43 16,52" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
+          // Мощные перепончатые крылья дракона (левое и правое)
+          '<path d="M42,46 Q12,10 4,36 Q16,38 20,48 Q28,44 34,54 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2.3" stroke-linejoin="round"/>' +
+          '<path d="M64,46 Q94,10 102,36 Q90,38 86,48 Q78,44 72,54 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2.3" stroke-linejoin="round"/>' +
+          // Мускулистое тело дракона с ребристым золотым брюшком
+          '<path d="M36,88 Q32,60 44,42 L64,42 Q76,60 70,88 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.5"/>' +
+          '<path d="M47,48 Q55,46 61,48 Q64,68 59,86 L49,86 Q44,68 47,48 Z" fill="#fde047" stroke="#b45309" stroke-width="1.6"/>' +
+          '<line x1="48" y1="58" x2="60" y2="58" stroke="#b45309" stroke-width="1.6"/>' +
+          '<line x1="47" y1="68" x2="61" y2="68" stroke="#b45309" stroke-width="1.6"/>' +
+          '<line x1="48" y1="78" x2="60" y2="78" stroke="#b45309" stroke-width="1.6"/>' +
+          // Когтистые драконьи лапы
+          '<path d="M40,66 L36,90 L47,90 L49,68 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2.2"/>' +
+          '<path d="M62,66 L64,90 L75,90 L70,68 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.2"/>' +
+          '<path d="M34,91 L48,91 L46,94 L35,94 Z" fill="#fef08a" stroke="#78350f" stroke-width="1.5"/>' +
+          '<path d="M63,91 L77,91 L75,94 L64,94 Z" fill="#fef08a" stroke="#78350f" stroke-width="1.5"/>' +
+          // Изогнутая шея и рельефная голова дракона с рогами и мордой
+          '<path d="M44,24 Q34,8 28,12 Q36,22 42,28 Z" fill="#fde047" stroke="#78350f" stroke-width="2"/>' +
+          '<path d="M62,24 Q72,8 78,12 Q70,22 64,28 Z" fill="#fde047" stroke="#78350f" stroke-width="2"/>' +
+          '<path d="M40,32 Q42,16 58,17 Q70,18 72,28 L85,33 Q84,42 72,43 L56,43 Q41,42 40,32 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.5" stroke-linejoin="round"/>' +
+          // Ноздря с искрой и хищный золотой глаз дракона
+          '<circle cx="80" cy="31" r="1.8" fill="#450a0a"/>' +
+          '<polygon points="55,23 66,25 63,31 55,30" fill="#fde047" stroke="#450a0a" stroke-width="1.5"/>' +
+          '<line x1="60.5" y1="24" x2="60.5" y2="30" stroke="#0f172a" stroke-width="2"/>' +
+          // Корона Громового Дракона
+          '<polygon points="44,16 49,4 55,12 61,4 66,16 63,20 47,20" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/>' +
+          // Грозовой жезл с разрядом молнии
+          '<line x1="94" y1="22" x2="92" y2="94" stroke="#78350f" stroke-width="3.8" stroke-linecap="round"/>' +
+          '<polygon class="hero-kitsune-spark" points="94,4 86,21 94,21 89,37 104,17 96,17" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.6"/>' +
+        '</svg>';
+    }
+
+    return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+      dynamicBeastSvg +
+    '</div>';
+  };
+})();
+</script>
 </body>
 </html>
-
 
 
 
