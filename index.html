@@ -5326,8 +5326,54 @@ setInterval(() => {
   }, 300);
 })();
 </script>
+  <script>
+(function pinParaTimerUnderTabletStatic() {
+  function attachStatic() {
+    const pill = document.getElementById('miniParaTimerBadge');
+    const tabletBtn = document.querySelector('[onclick*="tabletWin"]') || document.getElementById('tabletBtn');
+    if (!pill || !tabletBtn || !tabletBtn.parentElement) return false;
+
+    const parent = tabletBtn.parentElement;
+    if (getComputedStyle(parent).position === 'static') {
+      parent.style.position = 'relative';
+    }
+
+    // Переносим плашку внутрь контейнера Планшета и задаём жёсткие координаты без пересчёта
+    if (pill.parentElement !== parent) {
+      parent.appendChild(pill);
+    }
+
+    pill.style.cssText =
+      'position:absolute !important;' +
+      'left:' + tabletBtn.offsetLeft + 'px !important;' +
+      'top:' + (tabletBtn.offsetTop + tabletBtn.offsetHeight + 4) + 'px !important;' +
+      'right:auto !important;' +
+      'bottom:auto !important;' +
+      'z-index:90 !important;' +
+      'background:rgba(15,23,42,0.88);' +
+      'color:#f8fafc;' +
+      'border:1.5px solid #38bdf8;' +
+      'border-radius:10px;' +
+      'padding:2px 7px;' +
+      'font-size:10px;' +
+      'font-weight:900;' +
+      'white-space:nowrap;' +
+      'pointer-events:none;' +
+      'display:flex;' +
+      'align-items:center;' +
+      'gap:4px;';
+    return true;
+  }
+
+  // Прикрепляем один раз при загрузке и обновляем только текст внутри, не трогая координаты!
+  const waitInit = setInterval(function() {
+    if (attachStatic()) clearInterval(waitInit);
+  }, 200);
+})();
+</script>
 </body>
 </html>
+
 
 
 
