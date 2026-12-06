@@ -7296,6 +7296,195 @@ setInterval(() => {
   }
 })();
 </script>
+  <style>
+@keyframes raccoonBodyBreath {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-3px) scaleY(1.03); }
+}
+@keyframes raccoonTailWag {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes owlWingBob {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-14deg); }
+}
+@keyframes owlHeadTilt {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes tigerProwlFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-4px) scale(1.02); }
+}
+@keyframes tigerTailSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(12deg); }
+}
+@keyframes tigerNeonStripesPulse {
+  0%, 100% { opacity: 0.75; filter: drop-shadow(0 0 2px #06b6d4); }
+  50% { opacity: 1; filter: drop-shadow(0 0 7px #f472b6); }
+}
+@keyframes tigerStarOrbit {
+  0%, 100% { transform: translateY(0) scale(0.9); opacity: 0.6; }
+  50% { transform: translateY(-7px) scale(1.25); opacity: 1; }
+}
+.raccoon-body-anim { transform-origin: 52px 88px; animation: raccoonBodyBreath 1.5s ease-in-out infinite; }
+.raccoon-tail-anim { transform-origin: 32px 74px; animation: raccoonTailWag 1.3s ease-in-out infinite; }
+.owl-wing-anim { transform-origin: 34px 48px; animation: owlWingBob 1.1s ease-in-out infinite; }
+.owl-head-anim { transform-origin: 55px 38px; animation: owlHeadTilt 2.2s ease-in-out infinite; }
+.tiger-prowl-anim { transform-origin: 56px 65px; animation: tigerProwlFloat 1.4s ease-in-out infinite; }
+.tiger-tail-anim { transform-origin: 26px 76px; animation: tigerTailSway 1.2s ease-in-out infinite; }
+.tiger-neon-stripes { animation: tigerNeonStripesPulse 1.6s ease-in-out infinite; }
+.tiger-star-1 { animation: tigerStarOrbit 1.7s ease-in-out infinite; }
+.tiger-star-2 { animation: tigerStarOrbit 2.1s ease-in-out infinite 0.5s; }
+</style>
+
+<script>
+(function upgradeRaccoonOwlAndWhiteTiger() {
+  if (Array.isArray(window.ROYAL_HEROES_DB)) {
+    window.ROYAL_HEROES_DB.forEach(function(h) {
+      if (h.id === 'alchemist') {
+        h.name = 'Лесной Енот';
+        h.lore = 'Хитрый полосатый знахарь из Изумрудного Леса. Варит зелья удачи, наполняющие миски золотыми лапками.';
+      } else if (h.id === 'sphinx') {
+        h.name = 'Ночной Филин';
+        h.lore = 'Мудрый звёздный филин-предсказатель. Видит сквозь облака и притягивает редкие воздушные посылки.';
+      } else if (h.id === 'leviathan') {
+        h.name = 'Астральный Тигр';
+        h.lore = 'Белый космический тигр с неоновыми полосами. Покоряется только тем, кто собрал все 750 уровней.';
+        h.ultName = 'Звёздный Прыжок';
+        h.ultDesc = 'Включает доход x4 на 2 минуты, дарит +5 рыбок и вызывает воздушную посылку.';
+      }
+    });
+  }
+
+  const prevRenderer = window.renderFullBodyArmedHero;
+  if (typeof prevRenderer === 'function') {
+    window.renderFullBodyArmedHero = function(heroId, size) {
+      if (heroId !== 'alchemist' && heroId !== 'sphinx' && heroId !== 'leviathan') {
+        return prevRenderer(heroId, size);
+      }
+
+      if (heroId === 'alchemist') {
+        const raccoonSvg =
+          '<svg viewBox="0 0 110 105" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+            '<ellipse cx="54" cy="95" rx="32" ry="6.5" fill="rgba(16,185,129,0.28)"/>' +
+            '<g class="raccoon-tail-anim">' +
+              '<path d="M32,76 Q2,76 4,46 Q12,34 22,46 Q20,64 34,68 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>' +
+              '<path d="M8,64 Q15,61 21,64" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>' +
+              '<path d="M6,52 Q13,49 19,52" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>' +
+            '</g>' +
+            '<g class="raccoon-body-anim">' +
+              '<path d="M30,88 Q26,62 38,44 L64,44 Q74,62 68,88 Z" fill="#64748b" stroke="#1e293b" stroke-width="2.4"/>' +
+              '<ellipse cx="52" cy="68" rx="13" ry="16" fill="#cbd5e1"/>' +
+              '<ellipse cx="41" cy="90" rx="7.5" ry="4.5" fill="#1e293b"/>' +
+              '<ellipse cx="63" cy="90" rx="7.5" ry="4.5" fill="#1e293b"/>' +
+              '<circle cx="52" cy="31" r="19" fill="#94a3b8" stroke="#1e293b" stroke-width="2.4"/>' +
+              '<polygon points="34,20 33,5 45,15" fill="#64748b" stroke="#1e293b" stroke-width="2.2"/>' +
+              '<polygon points="70,20 71,5 59,15" fill="#64748b" stroke="#1e293b" stroke-width="2.2"/>' +
+              '<polygon points="40,14 45,4 52,11 59,4 64,14 60,18 44,18" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>' +
+              '<ellipse cx="44" cy="30" rx="7.5" ry="5.5" fill="#1e293b"/>' +
+              '<ellipse cx="60" cy="30" rx="7.5" ry="5.5" fill="#1e293b"/>' +
+              '<ellipse cx="52" cy="38" rx="9" ry="7" fill="#f8fafc"/>' +
+              '<circle cx="44" cy="30" r="2.8" fill="#fde047"/><circle cx="44.5" cy="29.5" r="1.2" fill="#0f172a"/>' +
+              '<circle cx="60" cy="30" r="2.8" fill="#fde047"/><circle cx="60.5" cy="29.5" r="1.2" fill="#0f172a"/>' +
+              '<ellipse cx="52" cy="35" rx="3.2" ry="2.2" fill="#0f172a"/>' +
+              '<path d="M47,40 Q52,44 57,40" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>' +
+              '<circle cx="84" cy="64" r="9.5" fill="#10b981" stroke="#064e3b" stroke-width="2.2"/>' +
+              '<circle cx="84" cy="64" r="4" fill="#fef08a"/>' +
+              '<rect x="81" y="51" width="6" height="5" rx="1.5" fill="#fde047" stroke="#78350f" stroke-width="1.6"/>' +
+            '</g>' +
+          '</svg>';
+
+        return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+          raccoonSvg +
+        '</div>';
+      }
+
+      if (heroId === 'sphinx') {
+        const realOwlSvg =
+          '<svg viewBox="0 0 110 105" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+            '<ellipse cx="55" cy="96" rx="30" ry="6" fill="rgba(168,85,247,0.3)"/>' +
+            '<path d="M16,84 Q55,80 94,85" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round"/>' +
+            '<path d="M84,84 L96,76" fill="none" stroke="#b45309" stroke-width="3.5" stroke-linecap="round"/>' +
+            '<polygon points="44,82 55,97 66,82" fill="#581c87" stroke="#2e1065" stroke-width="2"/>' +
+            '<ellipse cx="55" cy="56" rx="23" ry="29" fill="#6b21a8" stroke="#2e1065" stroke-width="2.4"/>' +
+            '<ellipse cx="55" cy="62" rx="15" ry="20" fill="#e9d5ff"/>' +
+            '<path d="M47,54 Q50,58 53,54 M57,54 Q60,58 63,54 M45,63 Q48,67 51,63 M55,63 Q58,67 61,63 M63,63 Q66,67 68,63" fill="none" stroke="#7e22ce" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<g class="owl-wing-anim">' +
+              '<path d="M35,44 Q18,56 26,78 Q36,74 38,56 Z" fill="#4c1d95" stroke="#2e1065" stroke-width="2.2"/>' +
+            '</g>' +
+            '<path d="M75,44 Q92,56 84,78 Q74,74 72,56 Z" fill="#4c1d95" stroke="#2e1065" stroke-width="2.2"/>' +
+            '<g class="owl-head-anim">' +
+              '<polygon points="36,32 28,14 45,25" fill="#581c87" stroke="#2e1065" stroke-width="2.2"/>' +
+              '<polygon points="74,32 82,14 65,25" fill="#581c87" stroke="#2e1065" stroke-width="2.2"/>' +
+              '<polygon points="43,23 48,13 55,20 62,13 67,23 64,26 46,26" fill="#fde047" stroke="#581c87" stroke-width="1.8"/>' +
+              '<circle cx="46" cy="36" r="8.5" fill="#fef08a" stroke="#2e1065" stroke-width="2"/>' +
+              '<circle cx="64" cy="36" r="8.5" fill="#fef08a" stroke="#2e1065" stroke-width="2"/>' +
+              '<circle cx="46" cy="36" r="4" fill="#0f172a"/><circle cx="47.5" cy="34.5" r="1.4" fill="#fff"/>' +
+              '<circle cx="64" cy="36" r="4" fill="#0f172a"/><circle cx="65.5" cy="34.5" r="1.4" fill="#fff"/>' +
+              '<polygon points="52,41 58,41 55,48" fill="#f59e0b" stroke="#78350f" stroke-width="1.6"/>' +
+            '</g>' +
+            '<path d="M44,80 L44,86 M48,80 L48,86 M62,80 L62,86 M66,80 L66,86" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>' +
+          '</svg>';
+
+        return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+          realOwlSvg +
+        '</div>';
+      }
+      // 6-й Герой (750 ур.): АСТРАЛЬНЫЙ БЕЛЫЙ ТИГР с неоново-бирюзовыми полосами, парящими звёздами и хищной стойкой в 3/4
+      const astralTigerSvg =
+        '<svg viewBox="0 0 115 105" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="56" cy="96" rx="35" ry="7" fill="rgba(6,182,212,0.35)"/>' +
+          // Парящие звёздные частицы вокруг Тигра
+          '<polygon class="tiger-star-1" points="14,26 16,31 21,31 17,34 18,39 14,36 10,39 11,34 7,31 12,31" fill="#fde047"/>' +
+          '<polygon class="tiger-star-2" points="96,22 98,27 103,27 99,30 100,35 96,32 92,35 93,30 89,27 94,27" fill="#38bdf8"/>' +
+          // Длинный изогнутый полосатый хвост Белого Тигра
+          '<g class="tiger-tail-anim">' +
+            '<path d="M26,76 Q-2,78 2,48 Q8,36 16,46 Q14,66 30,70 Z" fill="#f8fafc" stroke="#164e63" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M5,60 L13,58 M4,50 L12,48 M12,70 L18,65" stroke="#06b6d4" stroke-width="3" stroke-linecap="round"/>' +
+          '</g>' +
+          '<g class="tiger-prowl-anim">' +
+            // Мощный мускулистый корпус белого тигра в стойке хищника
+            '<path d="M26,88 Q24,58 40,44 L68,46 Q78,64 70,88 Z" fill="#f8fafc" stroke="#164e63" stroke-width="2.5"/>' +
+            // Пышная снежная грудка
+            '<polygon points="44,44 52,66 60,58 66,67 72,46" fill="#e0f2fe" stroke="#0891b2" stroke-width="1.8" stroke-linejoin="round"/>' +
+            // Сильные тигриные лапы с когтями
+            '<path d="M44,60 L42,91 L54,91 L55,62 Z" fill="#f8fafc" stroke="#164e63" stroke-width="2.3"/>' +
+            '<path d="M60,58 L64,91 L75,91 L71,60 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.3"/>' +
+            '<ellipse cx="48" cy="92" rx="7.5" ry="4" fill="#cffafe" stroke="#164e63" stroke-width="2"/>' +
+            '<ellipse cx="69" cy="92" rx="7.5" ry="4" fill="#cffafe" stroke="#164e63" stroke-width="2"/>' +
+            // Светящиеся неоново-бирюзовые полосы на теле и лапах
+            '<g class="tiger-neon-stripes">' +
+              '<path d="M30,62 L40,60 M29,72 L39,70 M44,74 L51,73 M63,72 L70,71" stroke="#06b6d4" stroke-width="3.2" stroke-linecap="round"/>' +
+            '</g>' +
+            // Выразительная голова Белого Тигра с бакенбардами, тигриной мордой и короной
+            '<polygon points="36,26 32,7 47,18" fill="#f8fafc" stroke="#164e63" stroke-width="2.4"/>' +
+            '<polygon points="62,24 68,6 73,20" fill="#f8fafc" stroke="#164e63" stroke-width="2.4"/>' +
+            '<path d="M33,33 Q36,15 55,15 Q72,16 74,29 L86,34 Q86,43 74,45 L56,45 Q36,45 33,33 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.5" stroke-linejoin="round"/>' +
+            // Тигриные неоновые полосы на лбу и щеках
+            '<g class="tiger-neon-stripes">' +
+              '<path d="M51,17 L51,23 M56,17 L56,23 M38,32 L45,33 M39,38 L46,38" stroke="#06b6d4" stroke-width="2.6" stroke-linecap="round"/>' +
+            '</g>' +
+            // Звёздная корона 750-го уровня
+            '<polygon points="41,15 46,3 54,12 62,3 67,15 63,19 45,19" fill="#fde047" stroke="#b45309" stroke-width="2"/>' +
+            '<circle cx="54" cy="11" r="2.6" fill="#ec4899"/>' +
+            // Светящиеся бирюзово-розовые глаза тигра и розовый нос
+            '<polygon points="53,25 65,27 62,32 53,31" fill="#22d3ee" stroke="#164e63" stroke-width="1.5"/>' +
+            '<circle cx="59.5" cy="28.5" r="1.6" fill="#fff"/>' +
+            '<ellipse cx="84" cy="35" rx="3.6" ry="2.6" fill="#f472b6" stroke="#831843" stroke-width="1.4"/>' +
+            '<path d="M62,40 Q73,44 83,39" fill="none" stroke="#164e63" stroke-width="2.2" stroke-linecap="round"/>' +
+          '</g>' +
+        '</svg>';
+
+      return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+        astralTigerSvg +
+      '</div>';
+    };
+  }
+})();
+</script>
 </body>
 </html>
 
