@@ -6665,6 +6665,123 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function fixLeagueFlickerAndCartoonBeastHeroes() {
+  // 1. Убираем мерцание "1-50" в Лигах: перехватываем запись innerHTML до отрисовки кадра
+  const origInnerHtmlDesc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  if (origInnerHtmlDesc && origInnerHtmlDesc.set) {
+    Object.defineProperty(Element.prototype, 'innerHTML', {
+      set: function(val) {
+        if (typeof val === 'string' && (val.includes('20 лиг') || /1\s*[–-]\s*20/.test(val))) {
+          val = val.replace(/20 лиг/g, '50 лиг').replace(/1\s*[–-]\s*20/g, '1–50');
+        }
+        return origInnerHtmlDesc.set.call(this, val);
+      },
+      get: origInnerHtmlDesc.get
+    });
+  }
+
+  // 2. Обновляем имена и описания 2-го, 3-го и 4-го Героев под крутых мультяшных зверьков
+  if (Array.isArray(window.ROYAL_HEROES_DB)) {
+    window.ROYAL_HEROES_DB.forEach(function(h) {
+      if (h.id === 'knight') {
+        h.name = 'Волк-Паладин';
+        h.lore = 'Могучий северный волк в сияющих доспехах. Одним взмахом рунного меча призывает редких питомцев.';
+      } else if (h.id === 'sphinx') {
+        h.name = 'Звёздный Филин';
+        h.lore = 'Мудрый космический филин из туманности Андромеды. Притягивает редкие посылки и звёздную удачу.';
+      } else if (h.id === 'kitsune') {
+        h.name = 'Громовой Дракон';
+        h.lore = 'Золотой дракончик небесных молний. Заряжает лежанки энергией грозы и усиливает питомцев.';
+      }
+    });
+  }
+
+  // 3. Крутая мультяшная отрисовка 2-го, 3-го и 4-го Героев (1-й Алхимик и 5-й Феникс остаются без изменений)
+  const prevRenderer = window.renderFullBodyArmedHero;
+  window.renderFullBodyArmedHero = function(heroId, size) {
+    if (heroId === 'alchemist' || heroId === 'phoenix') {
+      return typeof prevRenderer === 'function' ? prevRenderer(heroId, size) : '';
+    }
+
+    let beastSvg = '';
+
+    if (heroId === 'knight') {
+      // Волк-Паладин: мультяшный стальной волк с пышной гривой, сапфировым плащом, короной и сияющим мечом
+      beastSvg =
+        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="50" cy="91" rx="29" ry="7" fill="rgba(0,0,0,0.24)"/>' +
+          '<path d="M22,76 Q4,66 10,44 Q18,54 26,66 Z" fill="#64748b" stroke="#0f172a" stroke-width="2.4"/>' +
+          '<path d="M12,50 L4,92 L96,92 L88,50 Q50,62 12,50 Z" fill="rgba(29,78,216,0.85)" stroke="#1e3a8a" stroke-width="2.5"/>' +
+          '<rect x="30" y="48" width="40" height="38" rx="16" fill="#94a3b8" stroke="#1e293b" stroke-width="2.6"/>' +
+          '<polygon points="38,49 50,68 62,49" fill="#f1f5f9"/>' +
+          '<ellipse cx="38" cy="87" rx="8" ry="5.5" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.4"/>' +
+          '<ellipse cx="62" cy="87" rx="8" ry="5.5" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.4"/>' +
+          '<circle cx="50" cy="34" r="21" fill="#94a3b8" stroke="#1e293b" stroke-width="2.6"/>' +
+          '<polygon points="29,24 31,4 44,17" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>' +
+          '<polygon points="71,24 69,4 56,17" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>' +
+          '<ellipse cx="50" cy="40" rx="12" ry="9" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>' +
+          '<polygon points="36,14 43,2 50,11 57,2 64,14 60,19 40,19" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/>' +
+          '<circle cx="42" cy="31" r="3.6" fill="#0ea5e9"/><circle cx="43" cy="30" r="1.2" fill="#fff"/>' +
+          '<circle cx="58" cy="31" r="3.6" fill="#0ea5e9"/><circle cx="59" cy="30" r="1.2" fill="#fff"/>' +
+          '<ellipse cx="50" cy="37" rx="3.5" ry="2.5" fill="#0f172a"/>' +
+          '<path d="M44,43 Q50,47 56,43" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<polygon points="88,8 95,68 81,68" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>' +
+          '<line class="hero-knight-glint" x1="88" y1="14" x2="88" y2="65" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>' +
+          '<rect x="76" y="67" width="24" height="5.5" rx="2.5" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/>' +
+          '<rect x="85" y="72.5" width="6" height="13" rx="2" fill="#78350f"/>' +
+        '</svg>';
+    } else if (heroId === 'sphinx') {
+      // Звёздный Филин: крупный мультяшный космический совёнок с большими золотыми глазами, кольцом Сатурна и скипетром
+      beastSvg =
+        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="50" cy="91" rx="28" ry="7" fill="rgba(0,0,0,0.24)"/>' +
+          '<path d="M24,52 Q6,56 12,76 Q22,74 28,64 Z" fill="#7e22ce" stroke="#3b0764" stroke-width="2.4"/>' +
+          '<path d="M76,52 Q94,56 88,76 Q78,74 72,64 Z" fill="#7e22ce" stroke="#3b0764" stroke-width="2.4"/>' +
+          '<ellipse cx="50" cy="54" rx="25" ry="33" fill="#9333ea" stroke="#3b0764" stroke-width="2.6"/>' +
+          '<ellipse cx="50" cy="64" rx="16" ry="19" fill="#e9d5ff"/>' +
+          '<polygon points="30,26 26,11 40,21" fill="#7e22ce" stroke="#3b0764" stroke-width="2.3"/>' +
+          '<polygon points="70,26 74,11 60,21" fill="#7e22ce" stroke="#3b0764" stroke-width="2.3"/>' +
+          '<polygon points="36,16 43,4 50,13 57,4 64,16 60,21 40,21" fill="#fde047" stroke="#581c87" stroke-width="2"/>' +
+          '<circle cx="41" cy="36" r="8.5" fill="#fef08a" stroke="#3b0764" stroke-width="2"/>' +
+          '<circle cx="59" cy="36" r="8.5" fill="#fef08a" stroke="#3b0764" stroke-width="2"/>' +
+          '<circle cx="41" cy="36" r="4" fill="#0f172a"/><circle cx="42.5" cy="34.5" r="1.4" fill="#fff"/>' +
+          '<circle cx="59" cy="36" r="4" fill="#0f172a"/><circle cx="60.5" cy="34.5" r="1.4" fill="#fff"/>' +
+          '<polygon points="47,42 53,42 50,48" fill="#f59e0b" stroke="#78350f" stroke-width="1.6"/>' +
+          '<ellipse cx="50" cy="68" rx="44" ry="9" fill="none" stroke="#fde047" stroke-width="2.4" stroke-dasharray="10 4"/>' +
+          '<circle class="hero-sphinx-orbit" cx="12" cy="28" r="5" fill="#c084fc" stroke="#fde047" stroke-width="1.8"/>' +
+          '<line x1="87" y1="20" x2="85" y2="94" stroke="#fde047" stroke-width="3.8" stroke-linecap="round"/>' +
+          '<circle cx="87" cy="17" r="7.5" fill="#a855f7" stroke="#fde047" stroke-width="2"/>' +
+        '</svg>';
+    } else {
+      // Громовой Дракон: мультяшный золотисто-алый дракончик с крыльями, рожками, короной и грозовым жезлом
+      beastSvg =
+        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="50" cy="91" rx="28" ry="7" fill="rgba(0,0,0,0.24)"/>' +
+          '<path d="M26,52 Q4,26 10,64 Q20,66 28,62 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2.4"/>' +
+          '<path d="M74,52 Q96,26 90,64 Q80,66 72,62 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2.4"/>' +
+          '<rect x="31" y="48" width="38" height="38" rx="16" fill="#ef4444" stroke="#450a0a" stroke-width="2.6"/>' +
+          '<ellipse cx="50" cy="69" rx="12" ry="14" fill="#fde047"/>' +
+          '<ellipse cx="38" cy="87" rx="8" ry="5.5" fill="#ef4444" stroke="#450a0a" stroke-width="2.4"/>' +
+          '<ellipse cx="62" cy="87" rx="8" ry="5.5" fill="#ef4444" stroke="#450a0a" stroke-width="2.4"/>' +
+          '<circle cx="50" cy="34" r="21" fill="#ef4444" stroke="#450a0a" stroke-width="2.6"/>' +
+          '<polygon points="32,20 26,5 41,16" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
+          '<polygon points="68,20 74,5 59,16" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
+          '<polygon points="36,14 43,2 50,11 57,2 64,14 60,19 40,19" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/>' +
+          '<circle cx="42" cy="32" r="3.6" fill="#fef08a"/><circle cx="42.5" cy="32" r="1.8" fill="#0f172a"/>' +
+          '<circle cx="58" cy="32" r="3.6" fill="#fef08a"/><circle cx="58.5" cy="32" r="1.8" fill="#0f172a"/>' +
+          '<path d="M43,41 Q50,46 57,41" fill="none" stroke="#450a0a" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<line x1="88" y1="22" x2="86" y2="94" stroke="#78350f" stroke-width="3.8" stroke-linecap="round"/>' +
+          '<polygon class="hero-kitsune-spark" points="88,4 80,21 88,21 83,37 98,17 90,17" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.6"/>' +
+        '</svg>';
+    }
+
+    return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+      beastSvg +
+    '</div>';
+  };
+})();
+</script>
 </body>
 </html>
 
