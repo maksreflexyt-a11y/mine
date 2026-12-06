@@ -6518,6 +6518,180 @@ setInterval(() => {
   if (typeof renderBoard === 'function') renderBoard();
 })();
 </script>
+  <script>
+(function standaloneSafeParachuteController() {
+  const PARA_KEY = 'psygame_strict_next_para_ts';
+  const SAVE_KEY = 'psygame_persistent_para_deadline';
+  const SLOT_KEY = 'psygame_active_para_slot';
+  const STEP_15M = 15 * 60 * 1000;
+
+  // 1. Восстанавливаем слот и лежанку, если предыдущий код затёр её разметку
+  if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
+    for (let i = 0; i < st.grid.length; i++) {
+      if (st.grid[i] < 0) st.grid[i] = 0;
+    }
+    if (typeof save === 'function') save();
+  }
+  localStorage.setItem(SLOT_KEY, '-1');
+
+  // Удаляем зависшие искусственные элементы с лежанок и перерисовываем чистую доску
+  document.querySelectorAll('.landed-emoji-para, .clean-para-svg').forEach(function(el) { el.remove(); });
+  if (typeof renderBoard === 'function') renderBoard();
+
+  let landedSlot = -1;
+  let isAnimating = false;
+
+  // Функция выдачи награды при клике по приземлившейся посылке
+  function claimParachuteReward(idx) {
+    landedSlot = -1;
+    localStorage.setItem(SLOT_KEY, '-1');
+    const overlay = document.getElementById('safeParaClickOverlay');
+    if (overlay) overlay.remove();
+
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const inc = typeof getTotalInc === 'function' ? getTotalInc() : 20;
+    const f = typeof fmt === 'function' ? fmt : function(n) { return n; };
+    const r = Math.random();
+    let msg = '';
+
+    if (r < 0.001) {
+      const nextLvl = Math.min(750, st.maxLvl + 1);
+      st.grid[idx] = nextLvl;
+      if (nextLvl > st.maxLvl) st.maxLvl = nextLvl;
+      const pName = typeof window.getCatName === 'function' ? window.getCatName(nextLvl) : ('Ур.' + nextLvl);
+      msg = 'Редчайший шанс 0.1%: выпал новый зверь ' + pName + '!';
+    } else if (r < 0.10) {
+      if (Math.random() < 0.5) {
+        st.feedEnd = Math.max(st.feedEnd || 0, Date.now()) + 600000;
+        msg = 'Из посылки выпало ускорение Турбо x2 на 10 мин.';
+      } else {
+        st.fish += 5;
+        msg = 'Из посылки выпало +5 рыбок.';
+      }
+    } else if (r < 0.40) {
+      if (Math.random() < 0.5 || st.maxLvl < 4) {
+        st.fish += 2;
+        msg = 'Из посылки выпало +2 рыбки.';
+      } else {
+        const dropLvl = Math.max(1, st.maxLvl - 2);
+        st.grid[idx] = dropLvl;
+        const dName = typeof window.getCatName === 'function' ? window.getCatName(dropLvl) : ('Ур.' + dropLvl);
+        msg = 'Из посылки выпрыгнул ' + dName + '.';
+      }
+    } else {
+      if (Math.random() < 0.6) {
+        const p = Math.max(300, inc * 180);
+        st.bal += p;
+        st.totalEarned += p;
+        msg = 'Из посылки получено +' + f(p) + ' лапок.';
+      } else {
+        st.grid[idx] = 1;
+        const bName = typeof window.getCatName === 'function' ? window.getCatName(1) : 'Малыш';
+        msg = 'В посылке сидел ' + bName + '.';
+      }
+    }
+
+    if (typeof window.playParaOpenSound === 'function') window.playParaOpenSound(1);
+    if (typeof save === 'function') save();
+    if (typeof updUI === 'function') updUI();
+    if (typeof renderBoard === 'function') renderBoard();
+    if (typeof toast === 'function') toast(msg);
+  }
+
+  // Размещаем кликабельный смайл 🪂 поверх лежанки без изменения её HTML-структуры
+  function mountSafeParaOnSlot(idx) {
+    const slot = document.querySelectorAll('.bed-slot').item(idx);
+    if (!slot) return;
+    if (getComputedStyle(slot).position === 'static') slot.style.position = 'relative';
+
+    let overlay = document.getElementById('safeParaClickOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'safeParaClickOverlay';
+      overlay.innerText = '🪂';
+      overlay.style.cssText =
+        'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
+        'font-size:38px;line-height:1;z-index:25;cursor:pointer;user-select:none;';
+      overlay.onclick = function(e) {
+        e.stopPropagation();
+        claimParachuteReward(idx);
+      };
+      slot.appendChild(overlay);
+    }
+  }
+
+  // Плавный спуск сверху вниз к выбранной лежанке
+  function launchSmoothParaDrop(idx) {
+    const slot = document.querySelectorAll('.bed-slot').item(idx);
+    if (!slot) {
+      landedSlot = idx;
+      mountSafeParaOnSlot(idx);
+      return;
+    }
+
+    isAnimating = true;
+    const rect = slot.getBoundingClientRect();
+    const endX = rect.left + rect.width / 2;
+    const endY = rect.top + rect.height / 2;
+
+    const flyer = document.createElement('div');
+    flyer.innerText = '🪂';
+    flyer.style.cssText =
+      'position:fixed;left:' + endX + 'px;top:-60px;transform:translate(-50%,-50%) scale(0.75);' +
+      'font-size:42px;line-height:1;z-index:9999;pointer-events:none;' +
+      'transition:top 1.3s cubic-bezier(0.22, 1, 0.36, 1), transform 1.3s ease-out;';
+    document.body.appendChild(flyer);
+
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        flyer.style.top = endY + 'px';
+        flyer.style.transform = 'translate(-50%,-50%) scale(1)';
+      });
+    });
+
+    setTimeout(function() {
+      flyer.remove();
+      isAnimating = false;
+      landedSlot = idx;
+      if (typeof window.playParaLandSound === 'function') window.playParaLandSound();
+      if (typeof toast === 'function') toast('Воздушная посылка приземлилась на лежанку.');
+      mountSafeParaOnSlot(idx);
+    }, 1320);
+  }
+
+  // Единый независимый наблюдатель за таймером (не трогает renderBoard и лежанки)
+  setInterval(function() {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const now = Date.now();
+    const deadline = Number(localStorage.getItem(SAVE_KEY) || localStorage.getItem(PARA_KEY) || '0');
+
+    // Если посылка уже приземлилась — следим, чтобы её кликабельный слой оставался на лежанке
+    if (landedSlot >= 0) {
+      if (st.grid[landedSlot] !== 0) {
+        // Если игрок поставил туда кота — переносим посылку на другое свободное место
+        const alt = st.grid.findIndex(function(v) { return v === 0; });
+        const oldOv = document.getElementById('safeParaClickOverlay');
+        if (oldOv) oldOv.remove();
+        landedSlot = alt;
+      }
+      if (landedSlot >= 0) mountSafeParaOnSlot(landedSlot);
+      return;
+    }
+
+    // Когда 15-минутный таймер дошёл до нуля — запускаем плавный спуск на свободную лежанку
+    if (!isAnimating && deadline > 0 && deadline <= now) {
+      const emptyIdx = st.grid.findIndex(function(v) { return v === 0; });
+      if (emptyIdx !== -1) {
+        const nextDeadline = now + STEP_15M;
+        localStorage.setItem(SAVE_KEY, String(nextDeadline));
+        localStorage.setItem(PARA_KEY, String(nextDeadline));
+        window.nextParaTs = nextDeadline;
+        launchSmoothParaDrop(emptyIdx);
+      }
+    }
+  }, 500);
+})();
+</script>
 </body>
 </html>
 
