@@ -7699,9 +7699,105 @@ setInterval(() => {
   }, 14000);
 })();
 </script>
+  <script>
+(function bulkyWhiteTigerAndRemoveHeroLevels() {
+  // 1. Делаем Астрального Белого Тигра (750 ур.) массивным, коренастым и мускулистым
+  const prevRenderer = window.renderFullBodyArmedHero;
+  if (typeof prevRenderer === 'function') {
+    window.renderFullBodyArmedHero = function(heroId, size) {
+      if (heroId !== 'leviathan') {
+        return prevRenderer(heroId, size);
+      }
+
+      const bulkyTigerSvg =
+        '<svg viewBox="0 0 134 106" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="62" cy="95" rx="48" ry="7.5" fill="rgba(6,182,212,0.38)"/>' +
+          '<polygon class="tiger-star-1" points="14,20 16,25 21,25 17,28 18,33 14,30 10,33 11,28 7,25 12,25" fill="#fde047"/>' +
+          '<polygon class="tiger-star-2" points="114,16 116,21 121,21 117,24 118,29 114,26 110,29 111,24 107,21 112,21" fill="#38bdf8"/>' +
+          // Толстый, мощный полосатый хвост
+          '<g class="tiger-4leg-tail">' +
+            '<path d="M22,56 Q-6,62 -3,32 Q2,20 13,28 Q10,48 26,50 Z" fill="#f8fafc" stroke="#164e63" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<path d="M0,45 L9,44 M1,34 L10,33 M11,51 L17,46" stroke="#06b6d4" stroke-width="3.2" stroke-linecap="round"/>' +
+          '</g>' +
+          // Дальние широкие лапы
+          '<path d="M26,64 L19,91 L33,91 L38,66 Z" fill="#cbd5e1" stroke="#164e63" stroke-width="2.3"/>' +
+          '<path d="M74,64 L71,91 L85,91 L87,66 Z" fill="#cbd5e1" stroke="#164e63" stroke-width="2.3"/>' +
+          // Массивный, мускулистый корпус Тигра с широкой грудной клеткой
+          '<path d="M18,54 Q24,33 56,36 L88,34 Q100,46 92,70 Q58,80 20,69 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.8"/>' +
+          '<path d="M68,36 Q88,38 95,56 Q82,72 64,68 Z" fill="#e0f2fe"/>' +
+          // Яркие неоново-бирюзовые полосы по спине, бокам и лапам
+          '<g class="tiger-neon-stripes">' +
+            '<path d="M32,37 L30,54 M44,36 L42,56 M56,36 L54,56 M68,36 L67,54 M32,76 L41,75 M82,76 L92,75" stroke="#06b6d4" stroke-width="3.6" stroke-linecap="round"/>' +
+          '</g>' +
+          // Ближние толстые, когтистые тигриные лапы
+          '<path d="M31,61 L27,92 L43,92 L46,63 Z" fill="#f8fafc" stroke="#164e63" stroke-width="2.6"/>' +
+          '<path d="M78,59 L81,92 L97,92 L93,59 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.6"/>' +
+          '<ellipse cx="35" cy="93" rx="9" ry="4.5" fill="#cffafe" stroke="#164e63" stroke-width="2.1"/>' +
+          '<ellipse cx="89" cy="93" rx="9" ry="4.5" fill="#cffafe" stroke="#164e63" stroke-width="2.1"/>' +
+          // Широкая, тяжёлая голова Тигра с пышными бакенбардами и короной
+          '<circle cx="75" cy="21" r="7.5" fill="#f8fafc" stroke="#164e63" stroke-width="2.4"/>' +
+          '<circle cx="99" cy="20" r="7.5" fill="#f8fafc" stroke="#164e63" stroke-width="2.4"/>' +
+          '<path d="M66,33 Q68,14 88,14 Q104,15 107,27 L120,33 Q120,44 105,46 L84,46 Q67,45 66,33 Z" fill="#ffffff" stroke="#164e63" stroke-width="2.7" stroke-linejoin="round"/>' +
+          '<path d="M65,34 L57,38 L66,41 L59,45 L70,45" fill="#e0f2fe" stroke="#164e63" stroke-width="2" stroke-linejoin="round"/>' +
+          '<g class="tiger-neon-stripes">' +
+            '<path d="M84,16 L84,23 M90,16 L90,23 M71,32 L78,33 M71,38 L78,38" stroke="#06b6d4" stroke-width="2.8" stroke-linecap="round"/>' +
+          '</g>' +
+          '<polygon points="75,14 81,3 88,11 95,3 101,14 97,18 79,18" fill="#fde047" stroke="#b45309" stroke-width="2"/>' +
+          '<circle cx="88" cy="10" r="2.5" fill="#ec4899"/>' +
+          '<polygon points="87,23 99,25 96,31 87,30" fill="#22d3ee" stroke="#164e63" stroke-width="1.5"/>' +
+          '<circle cx="93.5" cy="27" r="1.5" fill="#fff"/>' +
+          '<ellipse cx="117" cy="34" rx="4" ry="2.8" fill="#f472b6" stroke="#831843" stroke-width="1.5"/>' +
+          '<path d="M95,40 Q106,45 116,39" fill="none" stroke="#164e63" stroke-width="2.3" stroke-linecap="round"/>' +
+        '</svg>';
+
+      return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+        bulkyTigerSvg +
+      '</div>';
+    };
+  }
+
+  // 2. Убираем уровни 1-50 и кнопку улучшения за рыбки из окна осмотра, плашки Трона и Альбома
+  window.upgradeHeroLevel = function() {};
+
+  const prevOpenInspect = window.openHeroInspectModal;
+  if (typeof prevOpenInspect === 'function') {
+    window.openHeroInspectModal = function(heroId) {
+      prevOpenInspect(heroId);
+      const modal = document.getElementById('creatureInspectOverlay');
+      if (!modal) return;
+
+      // Убираем строку с рангом "Ученик Трона • Ур. 1 / 50"
+      const topRank = modal.querySelector('div[style*="text-transform:uppercase"]');
+      if (topRank) topRank.style.display = 'none';
+
+      // Убираем кнопку прокачки уровня за рыбки
+      modal.querySelectorAll('button').forEach(function(btn) {
+        if (btn.textContent && btn.textContent.includes('🐟') && btn.textContent.includes('Ур.')) {
+          btn.remove();
+        }
+      });
+    };
+  }
+
+  // Убираем бейдж "Ур.1" с 13-го Трона и подписи "Ур. 1/50" с карточек Героев в Альбоме
+  setInterval(function() {
+    const throneSpan = document.querySelector('.royal-throne-pedestal span');
+    if (throneSpan) throneSpan.style.display = 'none';
+
+    const body = document.getElementById('tabletBody');
+    if (body) {
+      body.querySelectorAll('.hero-album-glow-card').forEach(function(card) {
+        const firstLine = card.firstElementChild;
+        if (firstLine && firstLine.textContent && firstLine.textContent.includes('/ 50')) {
+          firstLine.textContent = 'Герой Трона';
+        }
+      });
+    }
+  }, 300);
+})();
+</script>
 </body>
 </html>
-
 
 
 
