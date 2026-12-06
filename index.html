@@ -7011,8 +7011,129 @@ setInterval(() => {
   };
 })();
 </script>
+  <style>
+@keyframes realBirdHover {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+@keyframes realWingUpperFlap {
+  0%, 100% { transform: rotate(0deg) scaleY(1); }
+  50% { transform: rotate(-28deg) scaleY(0.76); }
+}
+@keyframes realWingLowerFlap {
+  0%, 100% { transform: rotate(0deg) scaleY(1); }
+  50% { transform: rotate(24deg) scaleY(0.8); }
+}
+.real-phoenix-hover { transform-origin: 55px 54px; animation: realBirdHover 1.15s ease-in-out infinite; }
+.real-wing-top { transform-origin: 54px 48px; animation: realWingUpperFlap 0.58s ease-in-out infinite; }
+.real-wing-bottom { transform-origin: 60px 52px; animation: realWingLowerFlap 0.58s ease-in-out infinite; }
+</style>
+
+<script>
+(function makeTrueBirdPhoenixAndUltPopup() {
+  const prevRenderer = window.renderFullBodyArmedHero;
+  if (typeof prevRenderer === 'function') {
+    window.renderFullBodyArmedHero = function(heroId, size) {
+      if (heroId !== 'phoenix') {
+        return prevRenderer(heroId, size);
+      }
+
+      // НАСТОЯЩАЯ ПТИЦА ФЕНИКС В ПОЛЁТЕ (природный птичий силуэт, два машущих крыла, веер хвоста, хищный клюв)
+      const trueBirdSvg =
+        '<svg viewBox="0 0 120 105" width="' + size + '" height="' + size + '" style="overflow:visible">' +
+          '<ellipse cx="56" cy="96" rx="30" ry="5.5" fill="rgba(220,38,38,0.32)"/>' +
+          '<g class="real-phoenix-hover">' +
+            // Дальнее крыло птицы (поднято вверх за спиной)
+            '<g class="real-wing-bottom">' +
+              '<path d="M58,46 Q78,10 106,16 Q96,26 88,30 Q100,32 95,40 Q82,40 70,48 Z" fill="#b91c1c" stroke="#450a0a" stroke-width="2.1" stroke-linejoin="round"/>' +
+              '<path d="M62,45 Q80,18 98,21 Q86,29 72,44 Z" fill="#f97316"/>' +
+            '</g>' +
+            // Длинный струящийся птичий хвост из огненных перьев
+            '<path d="M36,60 Q10,66 2,52 Q16,50 28,53 Q6,78 2,74 Q18,68 35,63 Q14,90 12,88 Q26,78 40,66 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M35,61 Q14,76 10,73 Q22,66 37,63 Z" fill="#fde047"/>' +
+            // Обтекаемое горизонтальное тело птицы с грудкой и поджатыми птичьими лапками
+            '<path d="M34,60 Q46,45 68,43 Q80,43 84,38 Q88,46 80,56 Q66,68 34,60 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M54,55 Q68,53 79,48 Q73,60 54,60 Z" fill="#fde047"/>' +
+            '<path d="M46,62 L41,69 L36,69 M41,69 L39,72 M53,63 L49,70 L44,70" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>' +
+            // Изящная птичья голова, хохолок из трёх перьев, зловещий глаз и крючковатый орлиный клюв
+            '<path d="M74,32 Q62,16 54,20 Q64,25 69,34 Z" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>' +
+            '<path d="M79,30 Q71,12 64,14 Q71,22 74,31 Z" fill="#f97316" stroke="#7c2d12" stroke-width="1.8"/>' +
+            '<path d="M70,38 Q72,27 83,27 Q92,28 93,36 Q90,44 78,44 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.3"/>' +
+            // Корона на птичьей голове
+            '<polygon points="73,26 77,17 82,23 87,17 90,26 87,29 76,29" fill="#fde047" stroke="#7c2d12" stroke-width="1.8"/>' +
+            // Хищный загнутый орлиный клюв
+            '<path d="M92,33 L107,38 Q101,45 91,41 Z" fill="#fbbf24" stroke="#78350f" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M92,39 L100,41 Q96,45 90,42 Z" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>' +
+            // Зловещий прищуренный глаз с нахмуренной бровью
+            '<polygon points="79,32 90,34 88,38 79,37" fill="#fef08a" stroke="#450a0a" stroke-width="1.5"/>' +
+            '<circle cx="85.5" cy="35.2" r="1.9" fill="#dc2626"/>' +
+            '<line x1="77" y1="30.5" x2="91" y2="33.5" stroke="#450a0a" stroke-width="2.6" stroke-linecap="round"/>' +
+            // Ближнее широкое крыло птицы (активно машет в полёте)
+            '<g class="real-wing-top">' +
+              '<path d="M56,49 Q30,10 6,22 Q18,30 22,36 Q8,40 12,48 Q26,48 30,54 Q18,60 24,66 Q40,60 56,55 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.4" stroke-linejoin="round"/>' +
+              '<path d="M52,50 Q32,20 14,26 Q26,34 36,48 Z" fill="#fde047"/>' +
+            '</g>' +
+          '</g>' +
+        '</svg>';
+
+      return '<div class="native-hero-wrap" style="width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+        trueBirdSvg +
+      '</div>';
+    };
+  }
+  // Убираем лишний текст с плашки 13-го Трона (оставляем только Имя Героя и Бонус)
+  setInterval(function() {
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (!bar || bar.style.display === 'none') return;
+    const infoCol = bar.children.item(1);
+    if (infoCol) {
+      while (infoCol.children.length > 2) {
+        infoCol.removeChild(infoCol.lastChild);
+      }
+    }
+  }, 300);
+
+  // При нажатии на кнопку Ульта открываем красивое окошко с описанием способности и шкалой заряда
+  const prevUltFn = window.triggerHeroUlt;
+  window.triggerHeroUlt = function() {
+    if (typeof st === 'undefined' || st.maxLvl < 100 || !Array.isArray(window.ROYAL_HEROES_DB)) return;
+
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || { activeId: 'alchemist', mergesCharged: 0, lastUltTs: 0 };
+    const active = window.ROYAL_HEROES_DB.find(function(h) { return h.id === saved.activeId; }) || window.ROYAL_HEROES_DB[0];
+    const cdLeft = (45 * 60 * 1000) - (Date.now() - (saved.lastUltTs || 0));
+    const isReady = (saved.mergesCharged || 0) >= 35 && cdLeft <= 0;
+
+    if (isReady && typeof prevUltFn === 'function') {
+      prevUltFn();
+      return;
+    }
+
+    let pop = document.getElementById('heroUltInfoModal');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'heroUltInfoModal';
+      pop.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);z-index:2100;display:flex;align-items:center;justify-content:center;padding:16px';
+      document.body.appendChild(pop);
+    }
+
+    const statusLine = (saved.mergesCharged || 0) < 35
+      ? ('Заряд от слияний: ' + (saved.mergesCharged || 0) + ' / 35')
+      : ('Перезарядка: осталось ' + Math.ceil(cdLeft / 60000) + ' мин.');
+
+    pop.innerHTML =
+      '<div style="background:linear-gradient(180deg,#1e293b,#0f172a);border:3px solid #fbbf24;box-shadow:0 0 24px rgba(251,191,36,0.5);border-radius:20px;padding:16px;max-width:295px;width:100%;text-align:center;color:#fff;position:relative">' +
+        '<button onclick="document.getElementById(\'heroUltInfoModal\').remove()" style="position:absolute;top:10px;right:10px;background:#ef4444;color:#fff;border:2px solid #7f1d1d;border-radius:8px;padding:2px 8px;font-weight:900;cursor:pointer">X</button>' +
+        '<div style="font-size:10px;font-weight:900;color:#fde047;text-transform:uppercase">Супер-способность Героя</div>' +
+        '<div style="font-size:16px;font-weight:900;color:#fff;margin:4px 0 8px">' + active.ultName + '</div>' +
+        '<div style="background:rgba(255,255,255,0.08);border:1.5px solid rgba(251,191,36,0.4);border-radius:12px;padding:10px;font-size:11.5px;color:#fef3c7;line-height:1.35;margin-bottom:10px">' + active.ultDesc + '</div>' +
+        '<div style="background:#78350f;color:#fde047;border-radius:10px;padding:6px;font-size:11px;font-weight:900">' + statusLine + '</div>' +
+      '</div>';
+  };
+})();
+</script>
 </body>
 </html>
+
 
 
 
