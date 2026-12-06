@@ -10625,6 +10625,86 @@ setInterval(() => {
   }, true);
 })();
 </script>
+  <script>
+(function fixTabletOpenAndStopBedClickFlicker() {
+  // 1. Восстанавливаем штатную работу Планшета и всех вкладок
+  const origOpenWin = window.openWin;
+  window.openWin = function(id) {
+    if (typeof origOpenWin === 'function') {
+      origOpenWin.apply(this, arguments);
+    } else {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'flex';
+    }
+    if (id === 'winTablet' && typeof window.openTabletMenu === 'function') {
+      window.openTabletMenu();
+    }
+  };
+
+  // Восстанавливаем штатный switchTabletTab, который вызывает родной рендер вкладок Планшета
+  window.switchTabletTab = function(tab, filterArg) {
+    const win = document.getElementById('winTablet');
+    if (win) win.style.display = 'flex';
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+
+    // Если в основном коде есть родной обработчик вкладок — передаём управление ему
+    if (typeof window.__origCoreSwitchTabletTab === 'function') {
+      window.__origCoreSwitchTabletTab(tab, filterArg);
+    } else if (typeof window.openTabletSection === 'function') {
+      window.openTabletSection(tab, filterArg);
+    }
+
+    // Аккуратно добавляем кнопку "Герои" только если открыт Альбом
+    if (tab === 'album') {
+      setTimeout(function() {
+        const b = document.getElementById('tabletBody');
+        if (!b) return;
+        const row = b.querySelector('div[style*="overflow-x"]') || b.children.item(1);
+        if (row && !row.querySelector('.album-heroes-tab-btn')) {
+          const hBtn = document.createElement('button');
+          hBtn.type = 'button';
+          hBtn.className = 'album-heroes-tab-btn';
+          hBtn.style.cssText = 'background:linear-gradient(180deg,#fde047,#f59e0b);color:#451a03;border:2px solid #78350f;border-radius:10px;padding:4px 9px;font-size:10px;font-weight:900;cursor:pointer;flex-shrink:0;box-shadow:0 0 8px #fbbf24';
+          hBtn.innerText = 'Герои';
+          hBtn.onclick = function() {
+            if (typeof window.renderHeroesInAlbum === 'function') window.renderHeroesInAlbum();
+          };
+          row.appendChild(hBtn);
+        }
+      }, 30);
+    }
+  };
+
+  // 2. Убираем мерцание питомцев на лежанках при нажатии (синхронная отрисовка без отката на старый SVG)
+  const prevRenderBoard = window.renderBoard;
+  if (typeof prevRenderBoard === 'function') {
+    window.renderBoard = function() {
+      const res = prevRenderBoard.apply(this, arguments);
+      if (typeof st !== 'undefined' && Array.isArray(st.grid) && typeof window.buildHeroGradePetSvg === 'function') {
+        const slots = document.querySelectorAll('.bed-slot');
+        slots.forEach(function(slot, idx) {
+          const lvl = st.grid[idx];
+          if (lvl > 60 && !slot.querySelector('[data-clean-para-slot]')) {
+            const oldSvg = slot.querySelector('svg');
+            if (oldSvg) {
+              const w = oldSvg.getAttribute('width') || 54;
+              const wrap = document.createElement('div');
+              wrap.innerHTML = window.buildHeroGradePetSvg(lvl, Number(w));
+              if (wrap.firstElementChild) {
+                wrap.firstElementChild.dataset.realBeastDone = '1';
+                wrap.firstElementChild.dataset.finalBeastLocked = '1';
+                oldSvg.replaceWith(wrap.firstElementChild);
+              }
+            }
+          }
+        });
+      }
+      return res;
+    };
+  }
+})();
+</script>
 </body>
 </html>
 
