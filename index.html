@@ -9093,9 +9093,74 @@ setInterval(() => {
   });
 })();
 </script>
+<script>
+(function bindSpritesByExactClassAndName() {
+  const prevCatSvg = window.getCatSvg;
+  if (typeof prevCatSvg !== 'function') return;
+
+  function detectClassByLevel(lvl) {
+    const n = Number(lvl) || 1;
+    if (n <= 60) return 'cat';
+    if (n >= 741) return 'special';
+
+    const rawName = (typeof window.getCatName === 'function' ? String(window.getCatName(n)) : '').toLowerCase();
+    if (rawName.includes('дракон') || rawName.includes('виверн') || rawName.includes('ящер') || rawName.includes('змей')) return 'dragon';
+    if (rawName.includes('волк') || rawName.includes('пёс') || rawName.includes('собак') || rawName.includes('койот')) return 'wolf';
+    if (rawName.includes('панд') || rawName.includes('медвед') || rawName.includes('мишк') || rawName.includes('енот')) return 'panda';
+    if (rawName.includes('кицун') || rawName.includes('лис') || rawName.includes('песец')) return 'kitsune';
+    if (rawName.includes('император') || rawName.includes('лев') || rawName.includes('тигр') || rawName.includes('корол') || rawName.includes('бог') || rawName.includes('титан')) return 'emperor';
+
+    // Резервное точное распределение по 750 уровням игры
+    if (n <= 150) return 'panda';
+    if (n <= 280) return 'wolf';
+    if (n <= 420) return 'kitsune';
+    if (n <= 580) return 'dragon';
+    return 'emperor';
+  }
+
+  window.getCatSvg = function(lvl, size) {
+    const n = Number(lvl) || 1;
+    const cls = detectClassByLevel(n);
+    if (cls === 'cat') return prevCatSvg(n, size);
+    if (cls === 'panda') return prevCatSvg(80 + (n % 10), size);
+    if (cls === 'wolf') return prevCatSvg(200 + (n % 10), size);
+    if (cls === 'kitsune') return prevCatSvg(350 + (n % 10), size);
+    if (cls === 'dragon') return prevCatSvg(500 + (n % 10), size);
+    if (cls === 'emperor') return prevCatSvg(680 + (n % 10), size);
+    return prevCatSvg(741 + (n % 10), size);
+  };
+
+  // Принудительно обновляем уже открытые карточки в Альбоме по их реальному классу
+  setInterval(function() {
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    body.querySelectorAll('div').forEach(function(card) {
+      if (card.classList.contains('hero-album-glow-card')) return;
+      const m = (card.textContent || '').match(/Ур\.\s*(\d+)/);
+      const svg = card.querySelector('svg');
+      if (m && svg && card.children.length <= 4) {
+        const lvl = Number(m[1]);
+        if (lvl > 60 && svg.dataset.boundClassLvl !== String(lvl)) {
+          const w = svg.getAttribute('width') || 48;
+          const oldFilter = svg.style.filter || '';
+          const oldClass = svg.getAttribute('class') || '';
+          const wrap = document.createElement('div');
+          wrap.innerHTML = window.getCatSvg(lvl, Number(w));
+          const newSvg = wrap.firstElementChild;
+          if (newSvg) {
+            newSvg.dataset.boundClassLvl = String(lvl);
+            if (oldFilter) newSvg.style.filter = oldFilter;
+            if (oldClass) newSvg.setAttribute('class', oldClass);
+            svg.replaceWith(newSvg);
+          }
+        }
+      }
+    });
+  }, 300);
+})();
+</script>
 </body>
 </html>
-
 
 
 
