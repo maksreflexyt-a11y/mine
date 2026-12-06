@@ -6662,6 +6662,58 @@ setInterval(() => {
   }, 100);
 })();
 </script>
+  <script>
+(function fixTabletTimerJumpCompletely() {
+  const MAIN_KEY = 'psygame_sky_para_deadline_v3';
+  const OLD_KEY = 'psygame_strict_next_para_ts';
+
+  // Синхронизируем старый ключ с основным, чтобы у всех скриптов было одно время
+  const syncKeys = function() {
+    const mainVal = Number(localStorage.getItem(MAIN_KEY) || '0');
+    if (mainVal > 0 && Number(localStorage.getItem(OLD_KEY) || '0') !== mainVal) {
+      localStorage.setItem(OLD_KEY, String(mainVal));
+      window.nextParaTs = mainVal;
+    }
+  };
+  syncKeys();
+
+  // Изолируем текстовые поля таймера в Планшете от старых скриптов
+  setInterval(function() {
+    syncKeys();
+    const target = Number(localStorage.getItem(MAIN_KEY) || '0');
+    if (target <= 0) return;
+
+    const diff = Math.max(0, target - Date.now());
+    const hasPara = Boolean(document.getElementById('skyLandedParaBadge'));
+    const m = String(Math.floor(diff / 60000)).padStart(2, '0');
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
+    // Меняем ID старого блока на новый, чтобы старые интервалы перестали его перезаписывать
+    const oldBox = document.getElementById('tabletParaCountdownBox');
+    if (oldBox) {
+      oldBox.id = 'cleanIsolatedParaBox';
+    }
+
+    const cleanBox = document.getElementById('cleanIsolatedParaBox');
+    if (cleanBox) {
+      const txt = hasPara ? 'Посылка уже ждёт на лежанке' : ('Следующая посылка через: ' + m + ':' + s);
+      if (cleanBox.textContent !== txt) cleanBox.textContent = txt;
+    }
+
+    const oldTile = document.getElementById('padTileParaStat');
+    if (oldTile) {
+      oldTile.id = 'cleanIsolatedTileStat';
+    }
+
+    const cleanTile = document.getElementById('cleanIsolatedTileStat');
+    if (cleanTile) {
+      const tileTxt = hasPara ? 'На лежанке' : ('Через ' + m + ':' + s);
+      cleanTile.style.color = hasPara ? '#16a34a' : '#0284c7';
+      if (cleanTile.textContent !== tileTxt) cleanTile.textContent = tileTxt;
+    }
+  }, 200);
+})();
+</script>
 </body>
 </html>
 
