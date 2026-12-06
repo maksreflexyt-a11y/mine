@@ -5306,8 +5306,29 @@ setInterval(() => {
   }, 400);
 })();
 </script>
+  <script>
+(function placeParaTimerRightUnderTablet() {
+  setInterval(function() {
+    const pill = document.getElementById('miniParaTimerBadge');
+    if (!pill) return;
+
+    // Ищем кнопку/иконку Планшета в верхнем левом углу
+    const tabletBtn = document.querySelector('[onclick*="tabletWin"]') || document.getElementById('tabletBtn');
+    if (tabletBtn) {
+      const rect = tabletBtn.getBoundingClientRect();
+      pill.style.position = 'fixed';
+      pill.style.left = Math.max(8, Math.round(rect.left)) + 'px';
+      pill.style.top = Math.round(rect.bottom + 4) + 'px';
+      pill.style.right = 'auto';
+      pill.style.bottom = 'auto';
+      pill.style.zIndex = '95';
+    }
+  }, 300);
+})();
+</script>
 </body>
 </html>
+
 
 
 
