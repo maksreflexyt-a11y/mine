@@ -6714,6 +6714,34 @@ setInterval(() => {
   }, 200);
 })();
 </script>
+  <script>
+(function blockNativeSecondParachuteCompletely() {
+  // 1. Очищаем второй нарисованный парашют прямо сейчас, если он уже стоит на доске
+  if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
+    let cleaned = false;
+    for (let i = 0; i < st.grid.length; i++) {
+      if (st.grid[i] < 0) {
+        st.grid[i] = 0;
+        cleaned = true;
+      }
+    }
+    if (cleaned && typeof save === 'function') save();
+  }
+
+  // 2. Перехватываем renderBoard так, чтобы нарисованный парашют из базы игры никогда не появлялся и не мерцал
+  const prevRender = window.renderBoard;
+  window.renderBoard = function() {
+    if (typeof st !== 'undefined' && Array.isArray(st.grid)) {
+      for (let i = 0; i < st.grid.length; i++) {
+        if (st.grid[i] < 0) st.grid[i] = 0;
+      }
+    }
+    if (typeof prevRender === 'function') prevRender();
+  };
+
+  if (typeof renderBoard === 'function') renderBoard();
+})();
+</script>
 </body>
 </html>
 
