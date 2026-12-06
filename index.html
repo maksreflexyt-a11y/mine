@@ -6575,8 +6575,100 @@ setInterval(() => {
   };
 })();
 </script>
+  <script>
+(function polishLeaguesNoBlinkAndNativeCatHeroes() {
+  // 1. Убираем мерцание "1-50" в Лигах: подменяем текст мгновенно при открытии и перерисовке окна Лиг
+  function replace20To50InElement(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const v = node.nodeValue;
+      if (v && (v.includes('20 лиг') || /1\s*[–-]\s*20/.test(v))) {
+        node.nodeValue = v.replace(/20 лиг/g, '50 лиг').replace(/1\s*[–-]\s*20/g, '1–50');
+      }
+    }
+  }
+
+  replace20To50InElement(document.body);
+
+  ['openWin', 'renderLeagues', 'switchLeagueTab', 'updUI'].forEach(function(fnName) {
+    const orig = window[fnName];
+    if (typeof orig === 'function') {
+      window[fnName] = function() {
+        const res = orig.apply(this, arguments);
+        replace20To50InElement(document.body);
+        return res;
+      };
+    }
+  });
+
+  // 2. Берём родного котика из движка игры (getCatSvg) и надеваем поверх него королевский плащ, корону и оружие
+  const prevHeroRenderer = window.renderFullBodyArmedHero;
+  window.renderFullBodyArmedHero = function(heroId, size) {
+    const nativeLevels = { alchemist: 38, knight: 115, sphinx: 290, kitsune: 520, phoenix: 745 };
+    const lvl = nativeLevels[heroId] || 50;
+    const nativeCatFn = window.getCatSvg || window.getPetSvg || window.renderCatSvg;
+
+    if (typeof nativeCatFn !== 'function') {
+      return typeof prevHeroRenderer === 'function' ? prevHeroRenderer(heroId, size) : '';
+    }
+
+    const nativeCatHtml = nativeCatFn(lvl, Math.round(size * 0.88));
+    const gearOverlays = {
+      alchemist:
+        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
+          '<path d="M16,56 Q4,82 18,92 L82,92 Q96,82 84,56 Q50,65 16,56 Z" fill="rgba(5,150,105,0.68)" stroke="#064e3b" stroke-width="2.4"/>' +
+          '<polygon points="32,14 39,2 46,11 50,1 54,11 61,2 68,14 64,19 36,19" fill="#fde047" stroke="#78350f" stroke-width="2"/>' +
+          '<line x1="87" y1="18" x2="83" y2="94" stroke="#78350f" stroke-width="3.8" stroke-linecap="round"/>' +
+          '<circle cx="87" cy="16" r="8" fill="#10b981" stroke="#064e3b" stroke-width="2"/>' +
+          '<circle cx="87" cy="16" r="3" fill="#fef08a"/>' +
+        '</svg>',
+      knight:
+        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
+          '<path d="M14,52 L6,92 L94,92 L86,52 Q50,62 14,52 Z" fill="rgba(29,78,216,0.72)" stroke="#1e3a8a" stroke-width="2.4"/>' +
+          '<polygon points="31,14 38,2 46,11 50,1 54,11 62,2 69,14 65,19 35,19" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/>' +
+          '<polygon points="88,10 94,68 82,68" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>' +
+          '<rect x="77" y="67" width="22" height="5" rx="2" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/>' +
+          '<rect x="85" y="72" width="6" height="12" rx="2" fill="#78350f"/>' +
+        '</svg>',
+      sphinx:
+        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
+          '<path d="M16,54 L8,92 L92,92 L84,54 Q50,64 16,54 Z" fill="rgba(126,34,206,0.7)" stroke="#3b0764" stroke-width="2.4"/>' +
+          '<polygon points="31,14 39,2 46,11 50,1 54,11 61,2 69,14 64,19 36,19" fill="#fde047" stroke="#581c87" stroke-width="2"/>' +
+          '<line x1="87" y1="18" x2="85" y2="94" stroke="#fde047" stroke-width="3.8" stroke-linecap="round"/>' +
+          '<circle cx="87" cy="16" r="7" fill="#a855f7" stroke="#fde047" stroke-width="2"/>' +
+          '<ellipse cx="87" cy="16" rx="13" ry="3.5" fill="none" stroke="#fde047" stroke-width="1.8"/>' +
+        '</svg>',
+      kitsune:
+        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
+          '<path d="M22,78 Q-4,54 8,30 Q20,46 26,64 Z" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
+          '<path d="M78,78 Q104,54 92,30 Q80,46 74,64 Z" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
+          '<polygon points="31,14 39,2 46,11 50,1 54,11 61,2 69,14 64,19 36,19" fill="#ef4444" stroke="#78350f" stroke-width="2"/>' +
+          '<line x1="88" y1="20" x2="86" y2="94" stroke="#78350f" stroke-width="3.8" stroke-linecap="round"/>' +
+          '<polygon points="88,6 81,22 88,22 84,36 97,18 90,18" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.6"/>' +
+        '</svg>',
+      phoenix:
+        '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="position:absolute;inset:0;pointer-events:none;overflow:visible">' +
+          '<path d="M24,56 Q-6,18 4,74 Q16,78 28,72 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.4"/>' +
+          '<path d="M76,56 Q106,18 96,74 Q84,78 72,72 Z" fill="#f97316" stroke="#7c2d12" stroke-width="2.4"/>' +
+          '<polygon points="29,14 38,1 46,11 50,0 54,11 62,1 71,14 66,19 34,19" fill="#fde047" stroke="#7c2d12" stroke-width="2.2"/>' +
+          '<line x1="88" y1="18" x2="88" y2="94" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>' +
+          '<path d="M81,8 L81,20 Q88,24 95,20 L95,8 M88,4 L88,22" fill="none" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>' +
+        '</svg>'
+    };
+
+    return '<div class="native-hero-wrap" style="position:relative;width:' + size + 'px;height:' + size + 'px;display:inline-flex;align-items:center;justify-content:center">' +
+      '<div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:center;transform:translateY(4px)">' + nativeCatHtml + '</div>' +
+      '<div style="position:absolute;inset:0;z-index:3">' + (gearOverlays[heroId] || gearOverlays.alchemist) + '</div>' +
+    '</div>';
+  };
+})();
+</script>
 </body>
 </html>
+
+
 
 
 
