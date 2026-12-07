@@ -11499,6 +11499,123 @@ setInterval(() => {
   }
 })();
 </script>
+  <script>
+(function finalSingleCleanRoyalThrone() {
+  // 1. Очищаем старые флаги скрытия
+  try {
+    const raw = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+    if (raw) {
+      raw.removedFromThrone = false;
+      if (!raw.activeId) raw.activeId = 'alchemist';
+      localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(raw));
+    }
+  } catch (e) {}
+
+  function getOrBuildSingleThrone() {
+    // Удаляем старые дубликаты, если их накопилось несколько
+    const allBars = document.querySelectorAll('#royalHeroThroneBar');
+    for (let i = 1; i < allBars.length; i++) allBars[i].remove();
+
+    let bar = document.getElementById('royalHeroThroneBar');
+    if (bar && bar.dataset.cleanSingleV2 === '1') return bar;
+    if (bar) bar.remove();
+
+    bar = document.createElement('div');
+    bar.id = 'royalHeroThroneBar';
+    bar.dataset.cleanSingleV2 = '1';
+    bar.style.cssText = 'display:flex !important;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#311042,#1e1b4b);border:2.5px solid #fbbf24;box-shadow:0 4px 18px rgba(251,191,36,0.5);border-radius:16px;padding:6px 12px;margin:4px auto 8px auto;max-width:340px;width:94%;color:#fff;position:relative;z-index:50;box-sizing:border-box';
+
+    bar.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+        '<div class="royal-throne-pedestal" style="width:52px;height:52px;border-radius:14px;background:radial-gradient(circle,#581c87,#0f172a);border:2px solid #fde047;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"></div>' +
+        '<div style="min-width:0">' +
+          '<div class="throne-hero-title" style="font-size:12.5px;font-weight:900;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Лесной Енот</div>' +
+          '<div class="throne-hero-sub" style="font-size:10px;font-weight:800;color:#bae6fd">+20% доход • Ульт</div>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" id="cleanThroneUltBtn" style="background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff;border:1.5px solid #fde047;border-radius:10px;padding:6px 10px;font-size:10.5px;font-weight:900;cursor:pointer;flex-shrink:0">⚡ УЛЬТ</button>';
+
+    // Вставляем строго перед игровым полем с лежанками, чтобы не перекрывать ни одну из 12 лежанок
+    const firstBed = document.querySelector('.bed-slot, .slot, [data-slot]');
+    const board = document.querySelector('.board-grid, #board') || (firstBed ? firstBed.parentElement : null);
+    if (board && board.parentElement) {
+      board.parentElement.insertBefore(bar, board);
+    } else {
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+
+    // Клик по Герою на Троне -> голос/рёв без исчезновения!
+    const ped = bar.querySelector('.royal-throne-pedestal');
+    if (ped) {
+      ped.onclick = function(e) {
+        e.stopPropagation();
+        const s = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+        const id = (s && s.activeId) || 'alchemist';
+        if (typeof window.playRoyalHeroVoice === 'function') window.playRoyalHeroVoice(id);
+      };
+    }
+
+    const ultBtn = bar.querySelector('#cleanThroneUltBtn');
+    if (ultBtn) {
+      ultBtn.onclick = function(e) {
+        e.stopPropagation();
+        if (typeof window.triggerHeroUlt === 'function') window.triggerHeroUlt();
+      };
+    }
+
+    return bar;
+  }
+
+  let currentRenderedHero = '';
+  function syncSingleThroneState() {
+    const curMax = typeof st !== 'undefined' ? (st.maxLvl || 1) : 1;
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+    const heroId = (saved && saved.activeId) ? saved.activeId : (curMax >= 100 ? 'alchemist' : '');
+
+    // Показываем Трон, если открыт хотя бы 1-й Герой (100 ур.) или выбран Герой через тест
+    if (!heroId && curMax < 100) return;
+
+    const bar = getOrBuildSingleThrone();
+    if (!bar) return;
+    bar.className = '';
+    bar.style.display = 'flex';
+
+    const targetId = heroId || 'alchemist';
+    if (currentRenderedHero !== targetId) {
+      currentRenderedHero = targetId;
+      const h = (window.ROYAL_HEROES_DB || []).find(function(x) { return x.id === targetId; }) || (window.ROYAL_HEROES_DB || [])[0];
+      if (h) {
+        const tEl = bar.querySelector('.throne-hero-title');
+        const sEl = bar.querySelector('.throne-hero-sub');
+        const ped = bar.querySelector('.royal-throne-pedestal');
+        if (tEl) tEl.textContent = h.name;
+        if (sEl) sEl.textContent = '+' + (h.baseBonus || 20) + '% доход • ' + (h.ultName || 'Ульт');
+        if (ped && typeof window.renderFullBodyArmedHero === 'function') {
+          ped.innerHTML = window.renderFullBodyArmedHero(h.id, 48);
+        }
+      }
+    }
+  }
+
+  // При выборе любого Героя сразу обновляем Трон
+  const prevSelect = window.selectRoyalHero;
+  window.selectRoyalHero = function(heroId) {
+    currentRenderedHero = '';
+    if (typeof prevSelect === 'function') prevSelect(heroId);
+    setTimeout(syncSingleThroneState, 30);
+  };
+
+  const prevAdminSel = window.adminSelectHero;
+  window.adminSelectHero = function(heroId) {
+    currentRenderedHero = '';
+    if (typeof prevAdminSel === 'function') prevAdminSel(heroId);
+    setTimeout(syncSingleThroneState, 30);
+  };
+
+  setInterval(syncSingleThroneState, 350);
+  setTimeout(syncSingleThroneState, 200);
+})();
+</script>
 </body>
 </html>
 
