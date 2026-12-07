@@ -12947,9 +12947,51 @@ setInterval(() => {
   }, 300);
 })();
 </script>
+  <script>
+(function fixPassMillionTicketsAndStopFlicker() {
+  // 1. Убираем старые таймеры размножения билетов через перехват отрисовки самого экрана Пасса
+  const prevOpenPass = window.openFull50CatPass;
+  if (typeof prevOpenPass === 'function') {
+    window.openFull50CatPass = function(tab) {
+      const body = document.getElementById('tabletBody');
+      if (body) body.dataset.insideCatPassScreen = '1';
+      prevOpenPass(tab);
+      // Помечаем все элементы внутри открытого Пасса, чтобы старый таймер их не трогал
+      if (body) {
+        body.querySelectorAll('div, button, span').forEach(function(el) {
+          el.dataset.passUnlocked = '1';
+        });
+      }
+    };
+  }
+
+  // 2. Блокируем подмену любых элементов внутри открытых вкладок (когда есть .pad-back-bar)
+  const cleanObs = new MutationObserver(function() {
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+
+    // Если мы внутри любого раздела Планшета (есть кнопка "← В Планшет") — запрещаем старому таймеру лезть в элементы
+    if (body.querySelector('.pad-back-bar')) {
+      body.querySelectorAll('div, button, span').forEach(function(el) {
+        if (el.dataset.passUnlocked !== '1') {
+          el.dataset.passUnlocked = '1';
+        }
+      });
+      return;
+    }
+
+    // Если мы в главном меню Планшета — оставляем РОВНО ОДНУ кнопку "Кото-Пасс", а лишние дубликаты удаляем
+    const passTiles = Array.from(body.querySelectorAll('[data-pass-unlocked="1"], #tabletCatPassBtn'));
+    for (let i = 1; i < passTiles.length; i++) {
+      passTiles[i].remove();
+    }
+  });
+
+  cleanObs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
-
 
 
 
