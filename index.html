@@ -10791,8 +10791,173 @@ setInterval(() => {
   }, 400);
 })();
 </script>
+  <style>
+@keyframes gorynychHoverAir {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-7px) rotate(1.5deg); }
+}
+@keyframes gorynychWingLeft {
+  0%, 100% { transform: rotate(0deg) scaleX(1); }
+  50% { transform: rotate(-16deg) scaleX(0.86); }
+}
+@keyframes gorynychWingRight {
+  0%, 100% { transform: rotate(0deg) scaleX(1); }
+  50% { transform: rotate(16deg) scaleX(0.86); }
+}
+@keyframes gorynychFireBlast {
+  0%, 55%, 100% { opacity: 0.15; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.35); filter: drop-shadow(0 0 8px #fde047); }
+  85% { opacity: 0.85; transform: scale(1.15); }
+}
+.gorynych-fly-wrap { transform-origin: 78px 75px; animation: gorynychHoverAir 1.6s ease-in-out infinite; }
+.gorynych-wing-l { transform-origin: 62px 62px; animation: gorynychWingLeft 0.8s ease-in-out infinite; }
+.gorynych-wing-r { transform-origin: 94px 62px; animation: gorynychWingRight 0.8s ease-in-out infinite; }
+.gorynych-flame-jet { animation: gorynychFireBlast 2.6s ease-in-out infinite; }
+</style>
+
+<script>
+(function gorynych750MasterSystem() {
+  // 1. Реалистичный звук вспышки огня + грудной рык трёхглавого Горыныча
+  window.playGorynychFireRoar = function() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!window.__heroAudioCtx) window.__heroAudioCtx = new AudioCtx();
+      const ctx = window.__heroAudioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const now = ctx.currentTime;
+
+      // Поток ревущего пламени (фильтрованный шум с нарастанием и затуханием)
+      const len = Math.floor(ctx.sampleRate * 1.15);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+
+      const fireFilter = ctx.createBiquadFilter();
+      fireFilter.type = 'bandpass';
+      fireFilter.frequency.setValueAtTime(260, now);
+      fireFilter.frequency.exponentialRampToValueAtTime(980, now + 0.28);
+      fireFilter.frequency.exponentialRampToValueAtTime(320, now + 1.1);
+      fireFilter.Q.value = 1.3;
+
+      const fireGain = ctx.createGain();
+      fireGain.gain.setValueAtTime(0.01, now);
+      fireGain.gain.linearRampToValueAtTime(0.36, now + 0.18);
+      fireGain.gain.exponentialRampToValueAtTime(0.001, now + 1.12);
+
+      noise.connect(fireFilter);
+      fireFilter.connect(fireGain);
+      fireGain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 1.15);
+
+      // Грудной рык Горыныча под звуком огня
+      const roar = ctx.createOscillator();
+      const roarGain = ctx.createGain();
+      roar.type = 'sawtooth';
+      roar.frequency.setValueAtTime(92, now);
+      roar.frequency.exponentialRampToValueAtTime(48, now + 0.85);
+      roarGain.gain.setValueAtTime(0.22, now);
+      roarGain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+      roar.connect(roarGain);
+      roarGain.connect(ctx.destination);
+      roar.start(now);
+      roar.stop(now + 0.9);
+    } catch (e) {}
+  };
+  // 2. Имя 750-го уровня -> Змей Горыныч
+  const prevName = window.getCatName;
+  window.getCatName = function(lvl) {
+    if (Number(lvl) === 750) return 'Змей Горыныч';
+    return typeof prevName === 'function' ? prevName(lvl) : ('Ур. ' + lvl);
+  };
+
+  // 3. Отрисовка КРУПНОГО летящего Красного Змея Горыныча (750 ур.) с тремя огнедышащими головами
+  const prevBeast = window.buildFinalClassBeastSvg;
+  if (typeof prevBeast === 'function') {
+    window.buildFinalClassBeastSvg = function(lvl, size) {
+      const n = Number(lvl) || 1;
+      const baseSize = size || 56;
+
+      if (n === 750) {
+        // На лежанке делаем Горыныча крупнее (+28%), а в Альбоме оставляем аккуратный размер карточки
+        const bigSize = baseSize >= 50 ? Math.round(baseSize * 1.28) : baseSize;
+        return '<svg data-final-beast-locked="1" data-c3d-lvl="750" viewBox="0 0 164 130" width="' + bigSize + '" height="' + bigSize + '" style="overflow:visible">' +
+          '<ellipse cx="82" cy="118" rx="54" ry="8" fill="rgba(239,68,68,0.42)"/>' +
+
+          '<g class="gorynych-fly-wrap">' +
+            // Длинный изогнутый хвост со стрелой-пикой
+            '<path d="M46,88 Q12,98 8,70 Q6,54 18,58 Q16,76 48,78 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2.5" stroke-linejoin="round"/>' +
+            '<polygon points="18,58 6,44 25,51 21,62" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
+
+            // Левое и правое перепончатые крылья в полёте
+            '<g class="gorynych-wing-l">' +
+              '<path d="M64,64 Q34,10 2,28 Q22,37 26,48 Q39,43 48,56 Q54,54 60,65 Z" fill="#f97316" stroke="#450a0a" stroke-width="2.5" stroke-linejoin="round"/>' +
+            '</g>' +
+            '<g class="gorynych-wing-r">' +
+              '<path d="M100,64 Q130,10 162,28 Q142,37 138,48 Q125,43 116,56 Q110,54 104,65 Z" fill="#f97316" stroke="#450a0a" stroke-width="2.5" stroke-linejoin="round"/>' +
+            '</g>' +
+
+            // Мощный красный корпус, золотое брюшко и когтистые лапы
+            '<path d="M52,96 Q48,66 68,60 L96,60 Q116,66 112,96 Q82,106 52,96 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2.7"/>' +
+            '<ellipse cx="82" cy="82" rx="18" ry="19" fill="#fde047" stroke="#b45309" stroke-width="1.6"/>' +
+            '<path d="M58,94 L52,112 L68,112 L70,96 Z M94,96 L96,112 L112,112 L106,94 Z" fill="#b91c1c" stroke="#450a0a" stroke-width="2.4"/>' +
+
+            // Три гибкие шеи Горыныча
+            '<path d="M66,64 Q44,45 36,34 L48,30 Q59,43 72,60 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2.4"/>' +
+            '<path d="M98,64 Q120,45 128,34 L116,30 Q105,43 92,60 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2.4"/>' +
+            '<path d="M75,62 L76,26 L88,26 L89,62 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.5"/>' +
+
+            // 1. Левая голова с огненной струёй
+            '<path d="M18,30 Q20,17 35,17 L48,24 Q47,35 34,36 L20,35 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.3" stroke-linejoin="round"/>' +
+            '<polygon points="33,17 38,6 42,18" fill="#fde047" stroke="#78350f" stroke-width="1.5"/>' +
+            '<circle cx="32" cy="24" r="3.4" fill="#fef08a"/><circle cx="31.5" cy="24" r="1.6" fill="#0f172a"/>' +
+            '<polygon class="gorynych-flame-jet" style="transform-origin:20px 32px" points="20,29 -2,22 7,31 -4,38 20,35" fill="#fb923c"/>' +
+
+            // 2. Правая голова с огненной струёй
+            '<path d="M146,30 Q144,17 129,17 L116,24 Q117,35 130,36 L144,35 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.3" stroke-linejoin="round"/>' +
+            '<polygon points="131,17 126,6 122,18" fill="#fde047" stroke="#78350f" stroke-width="1.5"/>' +
+            '<circle cx="132" cy="24" r="3.4" fill="#fef08a"/><circle cx="132.5" cy="24" r="1.6" fill="#0f172a"/>' +
+            '<polygon class="gorynych-flame-jet" style="transform-origin:144px 32px" points="144,29 166,22 157,31 168,38 144,35" fill="#fb923c"/>' +
+
+            // 3. Центральная главная голова в золотой короне с залпом пламени
+            '<path d="M66,24 Q68,10 82,10 Q96,10 98,24 L102,32 Q92,39 82,39 Q72,39 62,32 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<polygon points="69,11 74,0 82,9 90,0 95,11 91,15 73,15" fill="#fde047" stroke="#78350f" stroke-width="1.9"/>' +
+            '<circle cx="75" cy="22" r="4" fill="#fef08a"/><circle cx="75" cy="22" r="1.9" fill="#0f172a"/>' +
+            '<circle cx="89" cy="22" r="4" fill="#fef08a"/><circle cx="89" cy="22" r="1.9" fill="#0f172a"/>' +
+            '<polygon class="gorynych-flame-jet" style="transform-origin:82px 35px" points="76,34 82,54 88,34" fill="#fde047"/>' +
+          '</g>' +
+        '</svg>';
+      }
+
+      return prevBeast(n, baseSize);
+    };
+  }
+  // 4. Звук огня и рыка при клике на Горыныча (750 ур.) на лежанке и при его огненном залпе
+  document.addEventListener('click', function(e) {
+    const slot = e.target && e.target.closest ? e.target.closest('.bed-slot') : null;
+    if (!slot || typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const idx = Array.from(document.querySelectorAll('.bed-slot')).indexOf(slot);
+    if (idx !== -1 && st.grid[idx] === 750) {
+      window.playGorynychFireRoar();
+    }
+  }, true);
+
+  // Периодический звук огня, если Горыныч (750 ур.) стоит на лежанках
+  setInterval(function() {
+    if (typeof st !== 'undefined' && Array.isArray(st.grid) && st.grid.includes(750)) {
+      window.playGorynychFireRoar();
+    }
+  }, 18000);
+})();
+</script>
 </body>
 </html>
+
 
 
 
