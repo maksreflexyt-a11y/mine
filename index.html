@@ -12760,6 +12760,67 @@ setInterval(() => {
   }
 })();
 </script>
+  <style>
+.cz-duck, .cz-guest, .cafe-vip-duck, .cafe-guest-runner, #czHand, #catizenIdleHand, .cz-arrow {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+</style>
+
+<script>
+(function cleanKillDuckAndMountCatPassInTablet() {
+  // 1. Полностью вычищаем старую утку и бегающих котов со страницы и блокируем их создание
+  window.spawnCafeVipDuckNow = function() {};
+  window.spawnCafeGuestsNow = function() {};
+  setInterval(function() {
+    document.querySelectorAll('.cz-duck, .cz-guest, .cafe-vip-duck, .cafe-guest-runner, #czHand, #catizenIdleHand, .cz-arrow').forEach(function(el) {
+      el.remove();
+    });
+  }, 500);
+
+  // 2. Самодостаточный движок Кото-Пропуска (если предыдущий кусок не запустился из-за скобки)
+  const PASS_KEY = 'psygame_standoff_catpass_v3';
+  if (typeof window.getCatPassState !== 'function') {
+    window.getCatPassState = function() {
+      const today = new Date().toDateString();
+      let d = JSON.parse(localStorage.getItem(PASS_KEY) || 'null');
+      if (!d) {
+        d = { xp: 0, goldUnlocked: false, decorOwned: false, decorEquipped: false, claimedFree: [], claimedGold: [], qDay: today, mergesToday: 0, tapsToday: 0, boxesToday: 0, claimedQuests: [] };
+      }
+      if (d.qDay !== today) {
+        d.qDay = today; d.mergesToday = 0; d.tapsToday = 0; d.boxesToday = 0; d.claimedQuests = [];
+      }
+      return d;
+    };
+    window.saveCatPassState = function(d) { localStorage.setItem(PASS_KEY, JSON.stringify(d)); };
+  }
+
+  // 3. Гарантированное добавление золотой кнопки «🎫 Кото-Пасс» в меню Планшета
+  setInterval(function() {
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    // Проверяем, что открыто именно главное меню Планшета (есть сетка иконок и нет кнопки "← В Планшет")
+    if (body.querySelector('.pad-back-bar') || body.querySelector('#tabletCatPassBtn')) return;
+    const grid = body.querySelector('div');
+    if (grid && grid.children.length >= 4) {
+      const card = document.createElement('div');
+      card.id = 'tabletCatPassBtn';
+      card.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309);border:2px solid #fde047;border-radius:14px;padding:10px 6px;text-align:center;color:#fff;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 0 12px rgba(251,191,36,0.55)';
+      card.innerHTML = '<div style="font-size:20px;margin-bottom:2px">🎫</div><div>Кото-Пасс</div>';
+      card.onclick = function() {
+        if (typeof window.renderStandoffCatPass === 'function') {
+          window.renderStandoffCatPass('tracks');
+        } else {
+          alert('Обновите страницу игры (Ctrl+F5), чтобы загрузить экран Кото-Пропуска!');
+        }
+      };
+      grid.insertBefore(card, grid.firstChild);
+    }
+  }, 300);
+})();
+</script>
 </body>
 </html>
 
