@@ -11616,10 +11616,323 @@ setInterval(() => {
   setTimeout(syncSingleThroneState, 200);
 })();
 </script>
+  <style>
+@keyframes catizenBlueArrowBounce {
+  0%, 100% { transform: translate(-50%, 0px) scale(1); filter: drop-shadow(0 0 6px #38bdf8); }
+  50% { transform: translate(-50%, -8px) scale(1.15); filter: drop-shadow(0 0 12px #0ea5e9); }
+}
+@keyframes duckWaddleWalk {
+  0%, 100% { transform: rotate(-5deg) translateY(0px); }
+  50% { transform: rotate(5deg) translateY(-3px); }
+}
+@keyframes guestCatRun {
+  0%, 100% { transform: translateY(0px) scaleX(1); }
+  50% { transform: translateY(-4px) scaleX(1.04); }
+}
+.catizen-merge-arrow {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  pointer-events: none;
+  animation: catizenBlueArrowBounce 0.75s ease-in-out infinite;
+}
+#catizenIdleHand {
+  position: fixed;
+  z-index: 2500;
+  pointer-events: none;
+  font-size: 30px;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55));
+  transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+}
+.cafe-vip-duck {
+  position: fixed;
+  bottom: 92px;
+  z-index: 1200;
+  cursor: pointer;
+  animation: duckWaddleWalk 0.55s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
+}
+.cafe-guest-runner {
+  position: fixed;
+  bottom: 86px;
+  z-index: 1150;
+  cursor: pointer;
+  animation: guestCatRun 0.38s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+}
+</style>
+
+<script>
+(function initCatizenCafeFeatures() {
+  // 1. Плавная шкала цветов плашек уровней от 1 до 750
+  setInterval(function() {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const stars = Number(localStorage.getItem('psygame_750_stars') || '0');
+    document.querySelectorAll('.bed-slot').forEach(function(slot, idx) {
+      const lvl = st.grid[idx];
+      if (!lvl) return;
+      const badge = slot.querySelector('div:last-child, span:last-child');
+      if (!badge || badge.querySelector('svg')) return;
+
+      if (lvl === 750) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#ef4444,#7f1d1d) !important;color:#fde047 !important;border:2px solid #fde047 !important;box-shadow:0 0 12px #ef4444 !important;font-weight:900 !important';
+        badge.textContent = stars > 0 ? ('750 ★' + stars) : '750';
+      } else if (lvl >= 741) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#ec4899,#9d174d) !important;color:#fff !important;border:1.5px solid #f9a8d4 !important';
+      } else if (lvl >= 500) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#f59e0b,#b45309) !important;color:#fffbeb !important;border:1.5px solid #fde047 !important';
+      } else if (lvl >= 251) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#9333ea,#581c87) !important;color:#f3e8ff !important;border:1.5px solid #d8b4fe !important';
+      } else if (lvl >= 121) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#0284c7,#1e3a8a) !important;color:#e0f2fe !important;border:1.5px solid #7dd3fc !important';
+      } else if (lvl >= 61) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#10b981,#065f46) !important;color:#ecfdf5 !important;border:1.5px solid #6ee7b7 !important';
+      } else if (lvl >= 36) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#22c55e,#15803d) !important;color:#fff !important;border:1.5px solid #86efac !important';
+      } else if (lvl >= 11) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#38bdf8,#0369a1) !important;color:#fff !important;border:1.5px solid #bae6fd !important';
+      }
+    });
+  }, 400);
+<style>
+@keyframes catizenBlueArrowBounce {
+  0%, 100% { transform: translate(-50%, 0px) scale(1); filter: drop-shadow(0 0 6px #38bdf8); }
+  50% { transform: translate(-50%, -8px) scale(1.15); filter: drop-shadow(0 0 12px #0ea5e9); }
+}
+@keyframes duckWaddleWalk {
+  0%, 100% { transform: rotate(-5deg) translateY(0px); }
+  50% { transform: rotate(5deg) translateY(-3px); }
+}
+@keyframes guestCatRun {
+  0%, 100% { transform: translateY(0px) scaleX(1); }
+  50% { transform: translateY(-4px) scaleX(1.04); }
+}
+.catizen-merge-arrow {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  pointer-events: none;
+  animation: catizenBlueArrowBounce 0.75s ease-in-out infinite;
+}
+#catizenIdleHand {
+  position: fixed;
+  z-index: 2500;
+  pointer-events: none;
+  font-size: 30px;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55));
+  transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+}
+.cafe-vip-duck {
+  position: fixed;
+  bottom: 92px;
+  z-index: 1200;
+  cursor: pointer;
+  animation: duckWaddleWalk 0.55s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
+}
+.cafe-guest-runner {
+  position: fixed;
+  bottom: 86px;
+  z-index: 1150;
+  cursor: pointer;
+  animation: guestCatRun 0.38s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+}
+</style>
+
+<script>
+(function initCatizenCafeFeatures() {
+  // 1. Плавная шкала цветов плашек уровней от 1 до 750
+  setInterval(function() {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const stars = Number(localStorage.getItem('psygame_750_stars') || '0');
+    document.querySelectorAll('.bed-slot').forEach(function(slot, idx) {
+      const lvl = st.grid[idx];
+      if (!lvl) return;
+      const badge = slot.querySelector('div:last-child, span:last-child');
+      if (!badge || badge.querySelector('svg')) return;
+
+      if (lvl === 750) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#ef4444,#7f1d1d) !important;color:#fde047 !important;border:2px solid #fde047 !important;box-shadow:0 0 12px #ef4444 !important;font-weight:900 !important';
+        badge.textContent = stars > 0 ? ('750 ★' + stars) : '750';
+      } else if (lvl >= 741) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#ec4899,#9d174d) !important;color:#fff !important;border:1.5px solid #f9a8d4 !important';
+      } else if (lvl >= 500) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#f59e0b,#b45309) !important;color:#fffbeb !important;border:1.5px solid #fde047 !important';
+      } else if (lvl >= 251) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#9333ea,#581c87) !important;color:#f3e8ff !important;border:1.5px solid #d8b4fe !important';
+      } else if (lvl >= 121) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#0284c7,#1e3a8a) !important;color:#e0f2fe !important;border:1.5px solid #7dd3fc !important';
+      } else if (lvl >= 61) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#10b981,#065f46) !important;color:#ecfdf5 !important;border:1.5px solid #6ee7b7 !important';
+      } else if (lvl >= 36) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#22c55e,#15803d) !important;color:#fff !important;border:1.5px solid #86efac !important';
+      } else if (lvl >= 11) {
+        badge.style.cssText = 'background:linear-gradient(180deg,#38bdf8,#0369a1) !important;color:#fff !important;border:1.5px solid #bae6fd !important';
+      }
+    });
+  }, 400);
+  // 5. VIP-Утка в графике уровня Героя (раз в ~5 минут, строгий лимит 5 поимок в день без халявы)
+  function getTodayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function getDuckDailyStats() {
+    const key = getTodayKey();
+    const raw = JSON.parse(localStorage.getItem('psygame_vip_duck_stats') || 'null');
+    if (!raw || raw.day !== key) {
+      return { day: key, caught: 0, lastSpawn: 0 };
+    }
+    return raw;
+  }
+
+  function saveDuckDailyStats(obj) {
+    localStorage.setItem('psygame_vip_duck_stats', JSON.stringify(obj));
+  }
+
+  function playDuckQuackSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!window.__heroAudioCtx) window.__heroAudioCtx = new AudioCtx();
+      const ctx = window.__heroAudioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(210, now + 0.22);
+      filt.type = 'bandpass';
+      filt.frequency.value = 820;
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.26);
+    } catch (e) {}
+  }
+
+  function spawnCafeVipDuck() {
+    const stats = getDuckDailyStats();
+    if (stats.caught >= 5) return; // Лимит 5 раз в день
+    if (document.querySelector('.cafe-vip-duck')) return;
+
+    stats.lastSpawn = Date.now();
+    saveDuckDailyStats(stats);
+
+    const duck = document.createElement('div');
+    duck.className = 'cafe-vip-duck';
+    duck.style.left = '-75px';
+    duck.style.transition = 'left 8.5s linear';
+    duck.innerHTML =
+      '<svg width="64" height="68" viewBox="0 0 100 104">' +
+        '<ellipse cx="50" cy="96" rx="28" ry="6" fill="rgba(0,0,0,0.28)"/>' +
+        '<path d="M35,84 L31,96 M62,84 L66,96" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>' +
+        '<ellipse cx="48" cy="70" rx="25" ry="21" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/>' +
+        '<path d="M32,64 Q46,56 60,68 Q48,78 32,64 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.8"/>' +
+        '<circle cx="54" cy="36" r="18" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/>' +
+        '<polygon points="42,19 47,7 54,16 61,7 66,19 62,22 46,22" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
+        '<ellipse cx="70" cy="40" rx="12" ry="6" fill="#f97316" stroke="#7c2d12" stroke-width="2.1"/>' +
+        '<rect x="43" y="29" width="12" height="7" rx="2" fill="#0f172a"/><rect x="57" y="29" width="10" height="7" rx="2" fill="#0f172a"/>' +
+        '<line x1="55" y1="32" x2="57" y2="32" stroke="#fde047" stroke-width="2"/>' +
+      '</svg>';
+
+    duck.onclick = function() {
+      const cur = getDuckDailyStats();
+      if (cur.caught >= 5) { duck.remove(); return; }
+      cur.caught += 1;
+      saveDuckDailyStats(cur);
+      playDuckQuackSound();
+      duck.remove();
+
+      if (typeof st !== 'undefined') {
+        const inc = typeof getTotalInc === 'function' ? (Number(getTotalInc()) || 25) : 25;
+        if (Math.random() < 0.15) {
+          st.fish = (st.fish || 0) + 1;
+          if (typeof toast === 'function') toast('VIP-Утка (' + cur.caught + '/5): +1 рыбка 🐟!');
+        } else {
+          const bonus = inc * 45;
+          st.bal += bonus;
+          st.totalEarned = (st.totalEarned || 0) + bonus;
+          if (typeof toast === 'function') toast('VIP-Утка (' + cur.caught + '/5): +45 сек дохода!');
+        }
+        if (typeof save === 'function') save();
+        if (typeof updUI === 'function') updUI();
+      }
+    };
+
+    document.body.appendChild(duck);
+    requestAnimationFrame(function() {
+      duck.style.left = (window.innerWidth + 80) + 'px';
+    });
+    setTimeout(function() { if (duck.parentElement) duck.remove(); }, 8800);
+  }
+
+  // Проверка выхода VIP-Утки примерно каждые 5 минут (300 000 мс)
+  setInterval(function() {
+    const stats = getDuckDailyStats();
+    if (stats.caught < 5 && Date.now() - stats.lastSpawn >= 295000) {
+      spawnCafeVipDuck();
+    }
+  }, 15000);
+
+  // 6. Выбегающие котики-гости в кафе (2-3 пушистых гостя пробегают по залу раз в ~50 сек)
+  function spawnCafeGuestCats() {
+    if (document.querySelector('.cafe-guest-runner')) return;
+    const colors = ['#fb923c', '#94a3b8', '#fde047', '#f472b6', '#38bdf8'];
+    const count = 2 + Math.floor(Math.random() * 2);
+
+    for (let i = 0; i < count; i++) {
+      (function(idx) {
+        setTimeout(function() {
+          const col = colors[(idx + Math.floor(Math.random() * colors.length)) % colors.length];
+          const cat = document.createElement('div');
+          cat.className = 'cafe-guest-runner';
+          cat.style.left = '-55px';
+          cat.style.bottom = (82 + idx * 8) + 'px';
+          cat.style.transition = 'left 6.2s linear';
+          cat.innerHTML =
+            '<svg width="42" height="44" viewBox="0 0 80 80">' +
+              '<ellipse cx="40" cy="72" rx="20" ry="5" fill="rgba(0,0,0,0.25)"/>' +
+              '<path d="M24,68 Q20,44 32,34 L48,34 Q60,44 56,68 Z" fill="' + col + '" stroke="#1e293b" stroke-width="2.4"/>' +
+              '<circle cx="40" cy="26" r="15" fill="' + col + '" stroke="#1e293b" stroke-width="2.4"/>' +
+              '<polygon points="26,15 24,3 35,12" fill="' + col + '" stroke="#1e293b" stroke-width="2"/>' +
+              '<polygon points="54,15 56,3 45,12" fill="' + col + '" stroke="#1e293b" stroke-width="2"/>' +
+              '<circle cx="35" cy="25" r="2.5" fill="#0f172a"/><circle cx="45" cy="25" r="2.5" fill="#0f172a"/>' +
+            '</svg>';
+
+          cat.onclick = function() {
+            cat.remove();
+            if (typeof st !== 'undefined') {
+              const inc = typeof getTotalInc === 'function' ? (Number(getTotalInc()) || 15) : 15;
+              st.bal += inc * 10;
+              if (typeof updUI === 'function') updUI();
+              if (typeof toast === 'function') toast('Гость кафе оставил чаевые (+10 сек дохода)!');
+            }
+          };
+
+          document.body.appendChild(cat);
+          requestAnimationFrame(function() {
+            cat.style.left = (window.innerWidth + 60) + 'px';
+          });
+          setTimeout(function() { if (cat.parentElement) cat.remove(); }, 6500);
+        }, idx * 750);
+      })(i);
+    }
+  }
+
+  setInterval(spawnCafeGuestCats, 52000);
+  setTimeout(spawnCafeGuestCats, 12000);
+})();
+</script>
 </body>
 </html>
-
-
 
 
 
