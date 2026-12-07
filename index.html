@@ -12990,6 +12990,253 @@ setInterval(() => {
   cleanObs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+  <script>
+(function cleanMasterCatPassV5() {
+  const PASS_KEY = 'psygame_standoff_catpass_v3';
+
+  window.getP5 = function() {
+    const today = new Date().toDateString();
+    let d = JSON.parse(localStorage.getItem(PASS_KEY) || 'null');
+    if (!d) {
+      d = { xp: 0, goldUnlocked: false, sakuraOwned: false, sakuraOn: false, fountainOwned: false, fountainOn: false, claimedFree: [], claimedGold: [], qDay: today, mergesToday: 0, tapsToday: 0, boxesToday: 0, claimedQuests: [] };
+    }
+    if (d.qDay !== today) {
+      d.qDay = today; d.mergesToday = 0; d.tapsToday = 0; d.boxesToday = 0; d.claimedQuests = [];
+    }
+    return d;
+  };
+  window.saveP5 = function(d) { localStorage.setItem(PASS_KEY, JSON.stringify(d)); };
+
+  // 1. Рабочая кнопка возврата «← В Планшет» из любого экрана пропуска
+  window.exitCatPassToTablet = function() {
+    const body = document.getElementById('tabletBody');
+    if (body) {
+      delete body.dataset.insideCatPassScreen;
+      body.innerHTML = '';
+    }
+    if (typeof window.openTabletMenu === 'function') {
+      window.openTabletMenu();
+    } else {
+      const btn = document.querySelector('[onclick*="winTablet"], [onclick*="Tablet"]');
+      if (btn) btn.click();
+    }
+  };
+
+  // 2. Украшения кафе (Неоновая Сакура и Золотой Фонтан)
+  window.syncPassCafeDecor5 = function() {
+    const p = window.getP5();
+    let sEl = document.getElementById('passDecorSakuraLayer');
+    if (p.sakuraOwned && p.sakuraOn) {
+      if (!sEl) {
+        sEl = document.createElement('div');
+        sEl.id = 'passDecorSakuraLayer';
+        sEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:14;box-shadow:inset 0 0 24px rgba(244,114,182,0.5);border:2px solid rgba(244,114,182,0.45)';
+        sEl.innerHTML =
+          '<svg style="position:fixed;top:46px;left:4px" width="52" height="52" viewBox="0 0 64 64"><path d="M8,56 Q16,28 46,16" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="28" r="8" fill="#f472b6"/><circle cx="38" cy="20" r="9" fill="#fbcfe8"/><circle cx="46" cy="28" r="7" fill="#ec4899"/></svg>' +
+          '<svg style="position:fixed;top:46px;right:4px;transform:scaleX(-1)" width="52" height="52" viewBox="0 0 64 64"><path d="M8,56 Q16,28 46,16" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="28" r="8" fill="#f472b6"/><circle cx="38" cy="20" r="9" fill="#fbcfe8"/><circle cx="46" cy="28" r="7" fill="#ec4899"/></svg>';
+        document.body.appendChild(sEl);
+      }
+    } else if (sEl) sEl.remove();
+
+    let fEl = document.getElementById('passDecorFountainLayer');
+    if (p.fountainOwned && p.fountainOn) {
+      if (!fEl) {
+        fEl = document.createElement('div');
+        fEl.id = 'passDecorFountainLayer';
+        fEl.style.cssText = 'position:fixed;bottom:84px;right:8px;pointer-events:none;z-index:14';
+        fEl.innerHTML = '<svg width="46" height="46" viewBox="0 0 64 64"><ellipse cx="32" cy="52" rx="22" ry="8" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/><rect x="27" y="28" width="10" height="22" fill="#fde047" stroke="#78350f" stroke-width="2"/><path d="M32,28 Q16,14 14,34 M32,28 Q48,14 50,34" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="16" r="4" fill="#fde047"/></svg>';
+        document.body.appendChild(fEl);
+      }
+    } else if (fEl) fEl.remove();
+  };
+  setTimeout(window.syncPassCafeDecor5, 400);
+
+  // 3. Векторные 3D-иконки всех наград пропуска
+  window.passIconSvg5 = function(kind, size) {
+    const s = size || 34;
+    if (kind === 'paws_free' || kind === 'paws_gold') {
+      const g = kind === 'paws_gold';
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="' + (g ? '#fde047' : '#38bdf8') + '" stroke="' + (g ? '#b45309' : '#0369a1') + '" stroke-width="3.5"/><ellipse cx="32" cy="37" rx="8" ry="6" fill="' + (g ? '#b45309' : '#0369a1') + '"/><circle cx="22" cy="26" r="3.5" fill="' + (g ? '#b45309' : '#0369a1') + '"/><circle cx="32" cy="21" r="3.5" fill="' + (g ? '#b45309' : '#0369a1') + '"/><circle cx="42" cy="26" r="3.5" fill="' + (g ? '#b45309' : '#0369a1') + '"/></svg>';
+    }
+    if (kind === 'fish_free' || kind === 'fish_gold') {
+      const g = kind === 'fish_gold';
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><path d="M22,15H42L38,22H26Z" fill="#fde047" stroke="#0f172a" stroke-width="2"/><path d="M18,22Q12,48 22,56H42Q52,48 46,22Z" fill="' + (g ? '#f59e0b' : '#0284c7') + '" stroke="#0f172a" stroke-width="2.5"/><ellipse cx="33" cy="40" rx="10" ry="6" fill="#38bdf8" stroke="#0f172a" stroke-width="1.8"/><polygon points="22,40 16,35 16,45" fill="#38bdf8" stroke="#0f172a" stroke-width="1.6"/></svg>';
+    }
+    if (kind === 'sakura') {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><path d="M12,54Q20,28 50,16" fill="none" stroke="#78350f" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="28" r="9" fill="#f472b6"/><circle cx="42" cy="20" r="10" fill="#fbcfe8"/><circle cx="50" cy="30" r="8" fill="#ec4899"/></svg>';
+    }
+    if (kind === 'fountain') {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><ellipse cx="32" cy="50" rx="22" ry="8" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/><rect x="27" y="28" width="10" height="20" fill="#fde047" stroke="#78350f" stroke-width="2"/><path d="M32,28Q16,14 14,34M32,28Q48,14 50,34" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/></svg>';
+    }
+    if (kind === 'samurai') {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><line x1="12" y1="52" x2="54" y2="10" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="34" r="18" fill="#f8fafc" stroke="#1e1b4b" stroke-width="2.5"/><polygon points="16,22 14,8 26,18" fill="#1e1b4b"/><polygon points="48,22 50,8 38,18" fill="#1e1b4b"/><rect x="20" y="29" width="24" height="7" rx="3.5" fill="#38bdf8"/></svg>';
+    }
+    const c = { box_rare: ['#34d399', '#065f46'], box_epic: ['#c084fc', '#581c87'], box_mythic: ['#fb923c', '#9a3412'], box_legend: ['#ef4444', '#7f1d1d'] }[kind] || ['#38bdf8', '#0369a1'];
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="28" rx="5" fill="' + c[1] + '" stroke="#0f172a" stroke-width="2.5"/><path d="M8,26Q12,12 32,12Q52,12 56,26Z" fill="' + c[0] + '" stroke="#0f172a" stroke-width="2.5"/><rect x="27" y="13" width="10" height="40" fill="#fde047" stroke="#0f172a" stroke-width="1.8"/></svg>';
+  };
+
+  window.getTierData5 = function(lvl) {
+    let free = { type: 'sec', val: 15 + Math.floor(lvl * 0.5), icon: 'paws_free', lbl: '+' + (15 + Math.floor(lvl * 0.5)) + 'с 🐾' };
+    let gold = { type: 'sec', val: 45 + lvl, icon: 'paws_gold', lbl: '+' + (45 + lvl) + 'с 🐾' };
+
+    if (lvl % 5 === 0 && lvl < 50) {
+      free = { type: 'fish', val: 1, icon: 'fish_free', lbl: '+1 🐟' };
+      gold = { type: 'fish', val: lvl >= 30 ? 3 : 2, icon: 'fish_gold', lbl: '+' + (lvl >= 30 ? 3 : 2) + ' 🐟' };
+    }
+    if (lvl === 10 || lvl === 25 || lvl === 40) free = { type: 'box', kind: 'box_rare', fish: 1, sec: 35, icon: 'box_rare', lbl: 'Ящик Кафе' };
+    if (lvl === 8 || lvl === 18) gold = { type: 'box', kind: 'box_rare', fish: 2, sec: 60, icon: 'box_rare', lbl: 'Редкий Ящик' };
+    else if (lvl === 28 || lvl === 38) gold = { type: 'box', kind: 'box_epic', fish: 3, sec: 90, icon: 'box_epic', lbl: 'Эпик Ящик' };
+    else if (lvl === 45) gold = { type: 'box', kind: 'box_mythic', fish: 4, sec: 120, icon: 'box_mythic', lbl: 'Мифик Ящик' };
+    if (lvl === 15) gold = { type: 'sakura', icon: 'sakura', lbl: 'Неон Сакура' };
+    if (lvl === 30) gold = { type: 'fountain', icon: 'fountain', lbl: 'Золотой Фонтан' };
+    if (lvl === 50) {
+      free = { type: 'box', kind: 'box_epic', fish: 3, sec: 120, topPet: true, icon: 'box_epic', lbl: 'Финал Ящик' };
+      gold = { type: 'samurai', icon: 'samurai', lbl: 'Кибер-Самурай' };
+    }
+    return { free: free, gold: gold };
+  };
+  // 4. Выдача наград без халявы + анимация ящиков
+  window.claimPassStepV5 = function(track, lvl) {
+    const p = window.getP5();
+    const curLvl = Math.min(50, Math.floor(p.xp / 200) + 1);
+    if (lvl > curLvl) {
+      if (typeof toast === 'function') toast('Дойдите до ' + lvl + ' уровня!');
+      return;
+    }
+    if (track === 'gold' && !p.goldUnlocked) {
+      if (typeof buyGoldPassFor50Stars === 'function') buyGoldPassFor50Stars();
+      else alert('Чтобы купить Gold Pass за 50 Telegram Stars ⭐, напишите админу в ЛС или введите промокод GOLDPASS2026!');
+      return;
+    }
+    const arr = track === 'free' ? p.claimedFree : p.claimedGold;
+    if (arr.includes(lvl)) return;
+    const rw = window.getTierData5(lvl)[track];
+    arr.push(lvl);
+
+    const applyRw = function() {
+      const inc = typeof getTotalInc === 'function' ? (Number(getTotalInc()) || 25) : 25;
+      if (rw.type === 'sec' && typeof st !== 'undefined') st.bal += inc * rw.val;
+      else if (rw.type === 'fish' && typeof st !== 'undefined') st.fish = (st.fish || 0) + rw.val;
+      else if (rw.type === 'sakura') { p.sakuraOwned = true; p.sakuraOn = true; }
+      else if (rw.type === 'fountain') { p.fountainOwned = true; p.fountainOn = true; }
+      else if (rw.type === 'samurai') {
+        const hs = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || { activeId: 'cybersamurai', unlocked: [], levels: {}, mergesCharged: 0, lastUltTs: 0 };
+        if (!hs.unlocked.includes('cybersamurai')) hs.unlocked.push('cybersamurai');
+        hs.activeId = 'cybersamurai';
+        localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(hs));
+      } else if (rw.type === 'box' && typeof st !== 'undefined') {
+        st.bal += inc * (rw.sec || 60);
+        st.fish = (st.fish || 0) + (rw.fish || 1);
+        if (rw.topPet && Array.isArray(st.grid)) {
+          const emp = st.grid.indexOf(0);
+          if (emp !== -1) st.grid[emp] = Math.max(1, st.maxLvl || 1);
+        }
+      }
+      window.saveP5(p);
+      window.syncPassCafeDecor5();
+      if (typeof save === 'function') save();
+      if (typeof updUI === 'function') updUI();
+      if (typeof renderBoard === 'function') renderBoard();
+      window.openFull50CatPass('tracks');
+    };
+
+    if ((rw.type === 'box' || rw.type === 'samurai') && typeof window.playBrawlChestOpeningAnimation === 'function') {
+      const boxK = rw.type === 'samurai' ? 'box_legend' : rw.kind;
+      const pTxt = rw.type === 'samurai' ? 'Эксклюзивный Герой: Кибер-Самурай Кот!' : ('+' + rw.fish + ' 🐟 + Лапки' + (rw.topPet ? (' + Питомец ' + (st.maxLvl || 1) + ' ур.!') : ''));
+      window.playBrawlChestOpeningAnimation(boxK, rw.lbl, pTxt, applyRw);
+    } else {
+      applyRw();
+      if (typeof toast === 'function') toast('Получено: ' + rw.lbl);
+    }
+  };
+
+  // 5. Чистый экран «КОТО-ПАСС • СЕЗОН 1» (шапка + вкладки)
+  window.openFull50CatPass = function(tab) {
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    body.dataset.insideCatPassScreen = '1';
+
+    const mode = tab || 'tracks';
+    const p = window.getP5();
+    const curLvl = Math.min(50, Math.floor(p.xp / 200) + 1);
+    const inXp = p.xp % 200;
+    const pct = curLvl >= 50 ? 100 : Math.round((inXp / 200) * 100);
+
+    let html =
+      '<div data-pass-unlocked="1" onclick="exitCatPassToTablet()" style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;border:1.5px solid #38bdf8;border-radius:10px;padding:6px 10px;margin-bottom:7px;color:#fff;font-size:11px;font-weight:900;cursor:pointer">' +
+        '<span data-pass-unlocked="1">← В Планшет</span>' +
+        '<span data-pass-unlocked="1" style="color:#fde047">КОТО-ПАСС • СЕЗОН 1</span>' +
+      '</div>' +
+      '<div data-pass-unlocked="1" style="background:linear-gradient(135deg,#1e1b4b,#311042);border:2px solid #fbbf24;border-radius:14px;padding:9px 10px;margin-bottom:8px;color:#fff">' +
+        '<div data-pass-unlocked="1" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+          '<span data-pass-unlocked="1" style="font-size:12px;font-weight:900;color:#fde047">Этап: ' + curLvl + ' / 50</span>' +
+          '<span data-pass-unlocked="1" style="font-size:10px;font-weight:800;color:#bae6fd">' + inXp + ' / 200 XP</span>' +
+        '</div>' +
+        '<div data-pass-unlocked="1" style="width:100%;height:8px;background:rgba(255,255,255,0.15);border-radius:99px;overflow:hidden;margin-bottom:8px">' +
+          '<div data-pass-unlocked="1" style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#38bdf8,#fde047)"></div>' +
+        '</div>' +
+        '<div data-pass-unlocked="1" style="display:flex;gap:6px">' +
+          '<button type="button" data-pass-unlocked="1" onclick="openFull50CatPass(\'tracks\')" style="flex:1;background:' + (mode === 'tracks' ? '#0284c7' : '#334155') + ';color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:5px;font-size:10.5px;font-weight:900;cursor:pointer">Полосы наград</button>' +
+          '<button type="button" data-pass-unlocked="1" onclick="openFull50CatPass(\'quests\')" style="flex:1;background:' + (mode === 'quests' ? '#0284c7' : '#334155') + ';color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:5px;font-size:10.5px;font-weight:900;cursor:pointer">Квесты (+XP)</button>' +
+          (!p.goldUnlocked
+            ? '<button type="button" data-pass-unlocked="1" onclick="if(typeof buyGoldPassFor50Stars===\'function\')buyGoldPassFor50Stars();else alert(\'Для покупки Gold Pass за 50 Stars напишите админу в ЛС!\')" style="flex:1.25;background:linear-gradient(180deg,#fde047,#d97706);color:#451a03;border:1.5px solid #fff;border-radius:9px;padding:5px;font-size:10px;font-weight:900;cursor:pointer">Gold Pass 50 ⭐</button>'
+            : '<span data-pass-unlocked="1" style="background:#15803d;color:#fff;border-radius:9px;padding:5px 8px;font-size:10px;font-weight:900">GOLD АКТИВЕН</span>') +
+        '</div>' +
+      '</div>';
+    if (mode === 'tracks') {
+      html += '<div data-pass-unlocked="1" style="overflow-x:auto;padding-bottom:6px"><div data-pass-unlocked="1" style="display:flex;gap:6px;width:max-content">';
+      for (let lvl = 1; lvl <= 50; lvl++) {
+        const td = window.getTierData5(lvl);
+        const reached = lvl <= curLvl;
+        const fDone = p.claimedFree.includes(lvl);
+        const gDone = p.claimedGold.includes(lvl);
+
+        html +=
+          '<div data-pass-unlocked="1" style="width:76px;display:flex;flex-direction:column;gap:5px;text-align:center">' +
+            '<div data-pass-unlocked="1" onclick="claimPassStepV5(\'free\',' + lvl + ')" style="background:' + (fDone ? '#1e293b' : (reached ? '#0369a1' : '#0f172a')) + ';border:2px solid ' + (reached && !fDone ? '#38bdf8' : '#334155') + ';border-radius:11px;padding:6px 3px;cursor:pointer;color:#fff">' +
+              '<div data-pass-unlocked="1" style="font-size:8.5px;font-weight:900;color:#7dd3fc">FREE • ' + lvl + '</div>' +
+              '<div data-pass-unlocked="1" style="margin:2px 0;display:flex;justify-content:center">' + window.passIconSvg5(td.free.icon, 32) + '</div>' +
+              '<div data-pass-unlocked="1" style="font-size:8.5px;font-weight:900">' + (fDone ? 'Забрано' : td.free.lbl) + '</div>' +
+            '</div>' +
+            '<div data-pass-unlocked="1" onclick="claimPassStepV5(\'gold\',' + lvl + ')" style="background:' + (gDone ? '#292524' : (p.goldUnlocked && reached ? '#78350f' : '#1c1917')) + ';border:2px solid ' + (p.goldUnlocked && reached && !gDone ? '#fde047' : '#713f12') + ';border-radius:11px;padding:6px 3px;cursor:pointer;color:#fde047">' +
+              '<div data-pass-unlocked="1" style="font-size:8.5px;font-weight:900;color:#fbbf24">' + (p.goldUnlocked ? 'GOLD • ' + lvl : '🔒 GOLD') + '</div>' +
+              '<div data-pass-unlocked="1" style="margin:2px 0;display:flex;justify-content:center;' + (p.goldUnlocked ? '' : 'opacity:0.65') + '">' + window.passIconSvg5(td.gold.icon, 32) + '</div>' +
+              '<div data-pass-unlocked="1" style="font-size:8.5px;font-weight:900">' + (gDone ? 'Забрано' : td.gold.lbl) + '</div>' +
+            '</div>' +
+          '</div>';
+      }
+      html += '</div></div>';
+
+      if (p.sakuraOwned || p.fountainOwned) {
+        html += '<div data-pass-unlocked="1" style="display:flex;gap:6px;margin-top:6px">';
+        if (p.sakuraOwned) {
+          html += '<button type="button" data-pass-unlocked="1" onclick="var s=getP5();s.sakuraOn=!s.sakuraOn;saveP5(s);syncPassCafeDecor5();openFull50CatPass(\'tracks\')" style="flex:1;background:#be185d;color:#fff;border:1.5px solid #f472b6;border-radius:9px;padding:5px;font-size:10px;font-weight:900;cursor:pointer">' + (p.sakuraOn ? 'Снять Сакуру' : 'Надеть Сакуру') + '</button>';
+        }
+        if (p.fountainOwned) {
+          html += '<button type="button" data-pass-unlocked="1" onclick="var s=getP5();s.fountainOn=!s.fountainOn;saveP5(s);syncPassCafeDecor5();openFull50CatPass(\'tracks\')" style="flex:1;background:#0284c7;color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:5px;font-size:10px;font-weight:900;cursor:pointer">' + (p.fountainOn ? 'Снять Фонтан' : 'Надеть Фонтан') + '</button>';
+        }
+        html += '</div>';
+      }
+    } else {
+      const qs = [
+        { id: 'qm', t: 'Сделать 25 слияний питомцев', c: p.mergesToday, m: 25, xp: 200 },
+        { id: 'qt', t: 'Погладить питомцев 80 раз', c: p.tapsToday, m: 80, xp: 150 },
+        { id: 'qb', t: 'Открыть 2 посылки с парашюта', c: p.boxesToday, m: 2, xp: 250 }
+      ];
+      qs.forEach(function(q) {
+        const ok = q.c >= q.m, cl = p.claimedQuests.includes(q.id);
+        html +=
+          '<div data-pass-unlocked="1" style="background:#1e293b;border:2px solid ' + (ok && !cl ? '#4ade80' : '#334155') + ';border-radius:12px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;color:#fff">' +
+            '<div data-pass-unlocked="1"><div data-pass-unlocked="1" style="font-size:11px;font-weight:900">' + q.t + '</div><div data-pass-unlocked="1" style="font-size:10px;color:#94a3b8">' + Math.min(q.c, q.m) + '/' + q.m + ' • +' + q.xp + ' XP</div></div>' +
+            '<button type="button" data-pass-unlocked="1" onclick="var s=getP5();if(!s.claimedQuests.includes(\'' + q.id + '\')&&' + q.c + '>=' + q.m + '){s.claimedQuests.push(\'' + q.id + '\');s.xp+=' + q.xp + ';saveP5(s);openFull50CatPass(\'quests\');}" style="background:' + (cl ? '#475569' : (ok ? '#16a34a' : '#334155')) + ';color:#fff;border:none;border-radius:9px;padding:6px 10px;font-size:10px;font-weight:900;cursor:pointer">' + (cl ? 'Готово' : (ok ? 'Забрать' : 'В пути')) + '</button>' +
+          '</div>';
+      });
+    }
+
+    body.innerHTML = html;
+  };
+})();
+</script>
 </body>
 </html>
 
