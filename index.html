@@ -11475,9 +11475,32 @@ setInterval(() => {
   }, 500);
 })();
 </script>
+  <style>
+.remove-throne-hero-btn {
+  display: none !important;
+}
+</style>
+
+<script>
+(function removeTheRemoveThroneButton() {
+  const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+  if (saved && saved.removedFromThrone) {
+    saved.removedFromThrone = false;
+    if (!saved.activeId) saved.activeId = 'alchemist';
+    localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+  }
+
+  document.querySelectorAll('.remove-throne-hero-btn').forEach(function(btn) {
+    btn.remove();
+  });
+
+  if (saved && saved.activeId && typeof window.forceShowHeroThroneNow === 'function') {
+    window.forceShowHeroThroneNow(saved.activeId);
+  }
+})();
+</script>
 </body>
 </html>
-
 
 
 
