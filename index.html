@@ -11389,6 +11389,92 @@ setInterval(() => {
   }, true);
 })();
 </script>
+  <script>
+(function guaranteeRoyalThroneCreation() {
+  function ensureThroneDomExists() {
+    let bar = document.getElementById('royalHeroThroneBar');
+    if (bar) return bar;
+
+    const board = document.querySelector('.board-grid') || document.getElementById('board');
+    if (!board || !board.parentElement) return null;
+
+    bar = document.createElement('div');
+    bar.id = 'royalHeroThroneBar';
+    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#311042,#1e1b4b);border:2.5px solid #fbbf24;box-shadow:0 0 16px rgba(251,191,36,0.45);border-radius:16px;padding:6px 10px;margin:0 auto 8px auto;max-width:340px;width:96%;color:#fff;position:relative;z-index:20';
+    bar.innerHTML =
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        '<div class="royal-throne-pedestal" style="width:54px;height:54px;border-radius:14px;background:radial-gradient(circle,#581c87,#0f172a);border:2px solid #fde047;display:flex;align-items:center;justify-content:center;cursor:pointer"></div>' +
+        '<div>' +
+          '<div class="throne-hero-title" style="font-size:12px;font-weight:900;color:#fde047">Королевский Трон</div>' +
+          '<div class="throne-hero-sub" style="font-size:10px;font-weight:800;color:#bae6fd">Активный Герой</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:5px">' +
+        '<button type="button" onclick="if(typeof triggerHeroUlt===\'function\')triggerHeroUlt()" style="background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff;border:1.5px solid #fde047;border-radius:9px;padding:5px 8px;font-size:10px;font-weight:900;cursor:pointer">⚡ УЛЬТ</button>' +
+        '<button type="button" class="remove-throne-hero-btn" onclick="if(typeof removeHeroFromThrone===\'function\')removeHeroFromThrone()" style="background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;border:1.5px solid #7f1d1d;border-radius:8px;padding:5px 7px;font-size:10px;font-weight:900;cursor:pointer">✖</button>' +
+      '</div>';
+
+    board.parentElement.insertBefore(bar, board);
+    return bar;
+  }
+
+  function renderActiveHeroOnThrone(heroId) {
+    const bar = ensureThroneDomExists();
+    if (!bar) return;
+    bar.classList.remove('throne-hidden-by-user');
+    bar.classList.add('throne-force-visible');
+    bar.style.display = 'flex';
+
+    const h = (window.ROYAL_HEROES_DB || []).find(function(x) { return x.id === heroId; }) || (window.ROYAL_HEROES_DB || [])[0];
+    const titleEl = bar.querySelector('.throne-hero-title');
+    const subEl = bar.querySelector('.throne-hero-sub');
+    const ped = bar.querySelector('.royal-throne-pedestal');
+
+    if (h) {
+      if (titleEl) titleEl.textContent = h.name;
+      if (subEl) subEl.textContent = '+' + (h.baseBonus || 20) + '% доход • ' + (h.ultName || 'Ульт');
+      if (ped && typeof window.renderFullBodyArmedHero === 'function') {
+        ped.innerHTML = window.renderFullBodyArmedHero(h.id, 50);
+      }
+    }
+  }
+
+  // Перехватываем и выбор через панель MAKS2026, и посадку из Альбома
+  const prevAdminSelect = window.adminSelectHero;
+  window.adminSelectHero = function(heroId) {
+    if (typeof prevAdminSelect === 'function') prevAdminSelect(heroId);
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || {};
+    saved.activeId = heroId;
+    saved.removedFromThrone = false;
+    localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+    renderActiveHeroOnThrone(heroId);
+  };
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    const txt = (btn.textContent || '').toLowerCase();
+    const oc = btn.getAttribute('onclick') || '';
+    if (txt.includes('посадить') || oc.includes('selectRoyalHero')) {
+      const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || {};
+      const m = oc.match(/selectRoyalHero\('([^']+)'\)/);
+      const hid = m ? m[1] : (saved.activeId || 'alchemist');
+      saved.activeId = hid;
+      saved.removedFromThrone = false;
+      localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+      setTimeout(function() { renderActiveHeroOnThrone(hid); }, 30);
+    }
+  }, true);
+
+  // Восстанавливаем Трон при открытии игры, если Герой выбран и не убран
+  setTimeout(function() {
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+    if (saved && saved.activeId && !saved.removedFromThrone) {
+      renderActiveHeroOnThrone(saved.activeId);
+    }
+  }, 500);
+})();
+</script>
 </body>
 </html>
 
