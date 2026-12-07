@@ -11931,9 +11931,29 @@ setInterval(() => {
   setTimeout(spawnCafeGuestCats, 12000);
 })();
 </script>
+  <script>
+(function verifyAndBoostCatizenVisuals() {
+  // Добавляем в панель MAKS2026 кнопки мгновенного теста VIP-Утки и Гостей кафе
+  const prevMaks = window.openMaks2026Panel;
+  if (typeof prevMaks === 'function') {
+    window.openMaks2026Panel = function() {
+      prevMaks();
+      const box = document.querySelector('#maks2026AdminOverlay > div');
+      if (box && !box.querySelector('#testDuckGuestsRow')) {
+        const row = document.createElement('div');
+        row.id = 'testDuckGuestsRow';
+        row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px';
+        row.innerHTML =
+          '<button type="button" onclick="localStorage.removeItem(\'psygame_vip_duck_stats\');document.getElementById(\'maks2026AdminOverlay\').remove();toast(\'Утка выйдет через 3 сек!\')" style="background:#0284c7;color:#fff;border:1.5px solid #38bdf8;border-radius:10px;padding:7px 4px;font-size:10px;font-weight:900;cursor:pointer">🦆 Вызвать Утку</button>' +
+          '<button type="button" onclick="document.getElementById(\'maks2026AdminOverlay\').remove();toast(\'Гости скоро пробегут!\')" style="background:#059669;color:#fff;border:1.5px solid #34d399;border-radius:10px;padding:7px 4px;font-size:10px;font-weight:900;cursor:pointer">🐾 Гости кафе</button>';
+        box.insertBefore(row, box.lastElementChild);
+      }
+    };
+  }
+})();
+</script>
 </body>
 </html>
-
 
 
 
