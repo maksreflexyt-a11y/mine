@@ -11298,9 +11298,99 @@ setInterval(() => {
   }, 150);
 })();
 </script>
+  <style>
+.throne-force-visible {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+</style>
+
+<script>
+(function fixThroneAppearAndStopHeroClickFlicker() {
+  // 1. Гарантируем появление 13-го Трона при нажатии на кнопку «Посадить на Трон» в любом окне
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    const txt = (btn.textContent || '').toLowerCase();
+    const onclickAttr = btn.getAttribute('onclick') || '';
+
+    if (txt.includes('посадить') || onclickAttr.includes('selectRoyalHero')) {
+      const m = onclickAttr.match(/selectRoyalHero\('([^']+)'\)/);
+      const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || {
+        activeId: 'alchemist',
+        unlocked: new Array(),
+        levels: {},
+        mergesCharged: 0,
+        lastUltTs: 0,
+        boostEnd: 0,
+        boostMult: 1
+      };
+      const targetHeroId = m ? m[1] : (saved.activeId || 'alchemist');
+      const h = (window.ROYAL_HEROES_DB || []).find(function(x) { return x.id === targetHeroId; });
+      const curMax = typeof st !== 'undefined' ? (st.maxLvl || 1) : 1;
+
+      if (h && curMax < h.unlockLvl) {
+        if (typeof toast === 'function') toast('🔒 Этот Герой откроется на ' + h.unlockLvl + ' уровне питомца!');
+        return;
+      }
+
+      if (!saved.unlocked.includes(targetHeroId)) saved.unlocked.push(targetHeroId);
+      saved.activeId = targetHeroId;
+      saved.removedFromThrone = false;
+      localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+
+      const bar = document.getElementById('royalHeroThroneBar');
+      if (bar) {
+        bar.classList.remove('throne-hidden-by-user');
+        bar.classList.add('throne-force-visible');
+        bar.style.display = 'flex';
+        const ped = bar.querySelector('.royal-throne-pedestal');
+        if (ped && typeof window.renderFullBodyArmedHero === 'function') {
+          ped.innerHTML = window.renderFullBodyArmedHero(targetHeroId, 52);
+        }
+      }
+    }
+  }, true);
+
+  // 2. Синхронизируем состояние 13-го Трона без конфликта скрывающих классов
+  setInterval(function() {
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (!bar) return;
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+    if (saved && saved.removedFromThrone) {
+      bar.classList.remove('throne-force-visible');
+      bar.classList.add('throne-hidden-by-user');
+    } else if (saved && saved.activeId) {
+      bar.classList.remove('throne-hidden-by-user');
+      bar.classList.add('throne-force-visible');
+    }
+  }, 200);
+
+  // 3. Останавливаем мерцание карточек Героев при нажатии в Альбоме
+  const prevHeroesAlbum = window.renderHeroesInAlbum;
+  if (typeof prevHeroesAlbum === 'function') {
+    window.renderHeroesInAlbum = function() {
+      const body = document.getElementById('tabletBody');
+      if (body && body.dataset.heroesTabLocked === '1' && body.querySelector('.hero-album-glow-card')) {
+        return;
+      }
+      prevHeroesAlbum();
+      if (body) body.dataset.heroesTabLocked = '1';
+    };
+  }
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('button, .pad-back-bar') : null;
+    if (btn && !btn.classList.contains('album-heroes-tab-btn')) {
+      const body = document.getElementById('tabletBody');
+      if (body) delete body.dataset.heroesTabLocked;
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
-
 
 
 
