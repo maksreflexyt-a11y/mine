@@ -10955,8 +10955,274 @@ setInterval(() => {
   }, 18000);
 })();
 </script>
+  <style>
+@keyframes legendary750FlameBadge {
+  0%, 100% { box-shadow: 0 0 8px #ef4444, inset 0 0 6px #fde047; border-color: #fde047; }
+  50% { box-shadow: 0 0 16px #dc2626, inset 0 0 10px #f97316; border-color: #ffffff; }
+}
+.lvl-badge-rare-61    { background: linear-gradient(180deg,#10b981,#047857) !important; color: #fff !important; border: 1.5px solid #6ee7b7 !important; }
+.lvl-badge-epic-251   { background: linear-gradient(180deg,#9333ea,#581c87) !important; color: #f3e8ff !important; border: 1.5px solid #d8b4fe !important; }
+.lvl-badge-mythic-500 { background: linear-gradient(180deg,#f59e0b,#b45309) !important; color: #fffbeb !important; border: 1.5px solid #fde047 !important; }
+.lvl-badge-secret-741 { background: linear-gradient(180deg,#ec4899,#9d174d) !important; color: #fff !important; border: 1.5px solid #f9a8d4 !important; }
+.lvl-badge-legend-750 {
+  background: linear-gradient(180deg,#ef4444,#7f1d1d) !important;
+  color: #fde047 !important;
+  border: 2px solid #fde047 !important;
+  font-weight: 900 !important;
+  animation: legendary750FlameBadge 1.5s ease-in-out infinite !important;
+}
+</style>
+
+<script>
+(function loudMammothTrumpetAndRarityLevelBadges() {
+  // 1. Громкий, реалистичный трубный рёв Мамонта с ударом топота
+  window.playLoudMammothRoar = function() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!window.__heroAudioCtx) window.__heroAudioCtx = new AudioCtx();
+      const ctx = window.__heroAudioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const now = ctx.currentTime;
+
+      // Мощный удар топота о землю (низкий гул)
+      const sub = ctx.createOscillator();
+      const subGain = ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(125, now);
+      sub.frequency.exponentialRampToValueAtTime(32, now + 0.45);
+      subGain.gain.setValueAtTime(0.65, now);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      sub.connect(subGain);
+      subGain.connect(ctx.destination);
+      sub.start(now);
+      sub.stop(now + 0.52);
+
+      // Живой трубный рёв хобота (3 гармоники + дрожание + вокальный резонанс)
+      const freqs =;
+      freqs.forEach(function(baseF, idx) {
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const filt = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(baseF, now + 0.1);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 2.8, now + 0.36);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 2.2, now + 0.82);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 0.85, now + 1.35);
+
+        lfo.frequency.value = 16;
+        lfoGain.gain.value = baseF * 0.12;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(750, now + 0.1);
+        filt.frequency.exponentialRampToValueAtTime(1350, now + 0.4);
+        filt.frequency.exponentialRampToValueAtTime(520, now + 1.35);
+        filt.Q.value = 1.1;
+
+        const peak = idx === 0 ? 0.42 : (idx === 1 ? 0.25 : 0.15);
+        gain.gain.setValueAtTime(0.001, now + 0.1);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.26);
+        gain.gain.setValueAtTime(peak * 0.85, now + 0.85);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.38);
+
+        osc.connect(filt);
+        filt.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now + 0.1);
+        osc.stop(now + 1.4);
+        lfo.start(now + 0.1);
+        lfo.stop(now + 1.4);
+      });
+    } catch (e) {}
+  };
+
+  // Подменяем голос Мамонта в общем обработчике и при прямом клике на 13-й Трон
+  const prevVoice = window.playRoyalHeroVoice;
+  window.playRoyalHeroVoice = function(heroId) {
+    if (heroId === 'leviathan') {
+      window.playLoudMammothRoar();
+      return;
+    }
+    if (typeof prevVoice === 'function') prevVoice(heroId);
+  };
+
+  document.addEventListener('pointerdown', function(e) {
+    const ped = e.target && e.target.closest ? e.target.closest('.royal-throne-pedestal, #royalHeroThroneBar') : null;
+    if (ped) {
+      const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+      if (saved && saved.activeId === 'leviathan') {
+        window.playLoudMammothRoar();
+      }
+    }
+  }, true);
+
+  // 2. Раскраска плашек уровней на лежанках по редкости (750 ур. — Легендарный красный с огнём!)
+  setInterval(function() {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const stars = Number(localStorage.getItem('psygame_750_stars') || '0');
+    document.querySelectorAll('.bed-slot').forEach(function(slot, idx) {
+      const lvl = st.grid[idx];
+      if (!lvl) return;
+      const badge = slot.querySelector('div:last-child, span:last-child');
+      if (!badge || badge.querySelector('svg')) return;
+
+      badge.classList.remove('lvl-badge-rare-61', 'lvl-badge-epic-251', 'lvl-badge-mythic-500', 'lvl-badge-secret-741', 'lvl-badge-legend-750');
+      if (lvl === 750) {
+        badge.classList.add('lvl-badge-legend-750');
+        badge.textContent = stars > 0 ? ('750 ★' + stars) : '750';
+      } else if (lvl >= 741) {
+        badge.classList.add('lvl-badge-secret-741');
+      } else if (lvl >= 500) {
+        badge.classList.add('lvl-badge-mythic-500');
+      } else if (lvl >= 251) {
+        badge.classList.add('lvl-badge-epic-251');
+      } else if (lvl >= 61) {
+        badge.classList.add('lvl-badge-rare-61');
+      }
+    });
+  }, 350);
+})();
+</script>
+  <script>
+(function upgradeTallSinisterGorynych750() {
+  const prevBeast = window.buildFinalClassBeastSvg;
+  if (typeof prevBeast !== 'function') return;
+
+  window.buildFinalClassBeastSvg = function(lvl, size) {
+    const n = Number(lvl) || 1;
+    const baseSize = size || 56;
+
+    if (n === 750) {
+      // На лежанке делаем Горыныча высоким (вытянутым вверх), но компактным по ширине
+      const wSize = baseSize >= 50 ? Math.round(baseSize * 1.12) : baseSize;
+      const hSize = baseSize >= 50 ? Math.round(baseSize * 1.34) : baseSize;
+
+      return '<svg data-final-beast-locked="1" data-c3d-lvl="750" viewBox="0 0 150 156" width="' + wSize + '" height="' + hSize + '" style="overflow:visible;margin-top:-10px">' +
+        '<ellipse cx="75" cy="146" rx="48" ry="8" fill="rgba(220,38,38,0.5)"/>' +
+
+        '<g class="gorynych-fly-wrap" style="transform-origin:75px 95px">' +
+          // Длинный бронированный хвост с острыми шипами и пылающим наконечником
+          '<path d="M46,118 Q10,128 6,96 Q4,78 17,84 Q14,104 48,106 Z" fill="#991b1b" stroke="#2a0404" stroke-width="2.6" stroke-linejoin="round"/>' +
+          '<polygon points="17,84 3,66 24,75 20,88" fill="#f97316" stroke="#450a0a" stroke-width="1.9"/>' +
+
+          // Высоко поднятые острые драконьи крылья с когтями на сгибах
+          '<g class="gorynych-wing-l" style="transform-origin:60px 84px">' +
+            '<path d="M60,86 Q32,20 2,42 Q20,52 24,64 Q37,58 46,74 Q52,71 57,86 Z" fill="#b91c1c" stroke="#2a0404" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<path d="M52,82 Q30,36 10,48" fill="none" stroke="#f97316" stroke-width="2.2"/>' +
+          '</g>' +
+          '<g class="gorynych-wing-r" style="transform-origin:90px 84px">' +
+            '<path d="M90,86 Q118,20 148,42 Q130,52 126,64 Q113,58 104,74 Q98,71 93,86 Z" fill="#b91c1c" stroke="#2a0404" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<path d="M98,82 Q120,36 140,48" fill="none" stroke="#f97316" stroke-width="2.2"/>' +
+          '</g>' +
+
+          // Мощный мускулистый корпус, ребристое лавовое брюхо и хищные когтистые лапы
+          '<path d="M48,124 Q44,88 64,80 L86,80 Q106,88 102,124 Q75,134 48,124 Z" fill="#991b1b" stroke="#2a0404" stroke-width="2.8"/>' +
+          '<ellipse cx="75" cy="106" rx="16" ry="20" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/>' +
+          '<path d="M62,98 L88,98 M60,107 L90,107 M62,116 L88,116" stroke="#b45309" stroke-width="1.8"/>' +
+          '<path d="M54,122 L48,142 L64,142 L66,124 Z M84,124 L86,142 L102,142 L96,122 Z" fill="#7f1d1d" stroke="#2a0404" stroke-width="2.5"/>' +
+
+          // ТРИ ДЛИННЫЕ ВЫСОКИЕ ШЕИ С ОСТРЫМИ ШИПАМИ
+          '<path d="M62,84 Q40,58 32,42 L45,38 Q56,56 68,80 Z" fill="#b91c1c" stroke="#2a0404" stroke-width="2.5"/>' +
+          '<path d="M88,84 Q110,58 118,42 L105,38 Q94,56 82,80 Z" fill="#b91c1c" stroke="#2a0404" stroke-width="2.5"/>' +
+          '<path d="M68,82 L70,30 L80,30 L82,82 Z" fill="#dc2626" stroke="#2a0404" stroke-width="2.6"/>' +
+          // Шипы вдоль центральной шеи
+          '<polygon points="75,44 71,49 79,49" fill="#fde047"/><polygon points="75,58 71,63 79,63" fill="#fde047"/>' +
+
+          // 1. ЛЕВАЯ ЗЛОВЕЩАЯ ГОЛОВА (острый рог, прищуренный глаз, клыки и пламя)
+          '<path d="M14,38 Q18,22 34,22 L47,31 Q46,43 32,44 L16,43 Z" fill="#dc2626" stroke="#2a0404" stroke-width="2.4" stroke-linejoin="round"/>' +
+          '<polygon points="32,22 41,7 42,24" fill="#fde047" stroke="#450a0a" stroke-width="1.6"/>' +
+          '<polygon points="22,29 33,31 30,36 22,35" fill="#fef08a" stroke="#2a0404" stroke-width="1.3"/>' +
+          '<circle cx="27" cy="32.5" r="1.4" fill="#0f172a"/>' +
+          '<polygon class="gorynych-flame-jet" style="transform-origin:16px 40px" points="16,36 -8,28 3,39 -10,48 16,43" fill="#f97316"/>' +
+
+          // 2. ПРАВАЯ ЗЛОВЕЩАЯ ГОЛОВА (острый рог, прищуренный глаз, клыки и пламя)
+          '<path d="M136,38 Q132,22 116,22 L103,31 Q104,43 118,44 L134,43 Z" fill="#dc2626" stroke="#2a0404" stroke-width="2.4" stroke-linejoin="round"/>' +
+          '<polygon points="118,22 109,7 108,24" fill="#fde047" stroke="#450a0a" stroke-width="1.6"/>' +
+          '<polygon points="128,29 117,31 120,36 128,35" fill="#fef08a" stroke="#2a0404" stroke-width="1.3"/>' +
+          '<circle cx="123" cy="32.5" r="1.4" fill="#0f172a"/>' +
+          '<polygon class="gorynych-flame-jet" style="transform-origin:134px 40px" points="134,36 158,28 147,39 160,48 134,43" fill="#f97316"/>' +
+
+          // 3. ЦЕНТРАЛЬНАЯ ГЛАВНАЯ ГОЛОВА ПОВЕЛИТЕЛЯ ОГНЯ (зловещий прищур, острые рога, корона и пламя)
+          '<polygon points="62,14 53,0 67,11" fill="#fde047" stroke="#450a0a" stroke-width="1.7"/>' +
+          '<polygon points="88,14 97,0 83,11" fill="#fde047" stroke="#450a0a" stroke-width="1.7"/>' +
+          '<path d="M58,28 Q60,12 75,12 Q90,12 92,28 L97,37 Q86,45 75,45 Q64,45 53,37 Z" fill="#dc2626" stroke="#2a0404" stroke-width="2.7" stroke-linejoin="round"/>' +
+          '<polygon points="62,13 68,2 75,10 82,2 88,13 84,17 66,17" fill="#fde047" stroke="#78350f" stroke-width="1.9"/>' +
+          '<circle cx="75" cy="9" r="2.2" fill="#ef4444"/>' +
+          // Грозные прищуренные раскалённые глаза
+          '<polygon points="61,23 72,26 70,31 61,30" fill="#fef08a" stroke="#2a0404" stroke-width="1.4"/>' +
+          '<circle cx="66.5" cy="27.5" r="1.5" fill="#0f172a"/>' +
+          '<polygon points="89,23 78,26 80,31 89,30" fill="#fef08a" stroke="#2a0404" stroke-width="1.4"/>' +
+          '<circle cx="83.5" cy="27.5" r="1.5" fill="#0f172a"/>' +
+          // Оскал с острыми белыми клыками и языком пламени
+          '<path d="M63,36 Q75,32 87,36" fill="none" stroke="#2a0404" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<polygon points="66,35 69,41 72,35 M78,35 81,41 84,35" fill="#ffffff"/>' +
+          '<polygon class="gorynych-flame-jet" style="transform-origin:75px 41px" points="69,40 75,64 81,40" fill="#fde047"/>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    return prevBeast(n, baseSize);
+  };
+})();
+</script>
+  <script>
+(function addRemoveFromThroneButton() {
+  window.removeHeroFromThrone = function() {
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || {};
+    saved.activeId = '';
+    saved.removedFromThrone = true;
+    localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (bar) bar.style.display = 'none';
+    if (typeof toast === 'function') toast('Герой убран с 13-го Трона! Вернуть можно в Альбоме -> Герои.');
+  };
+
+  // При выборе любого Героя заново снимаем флаг removedFromThrone
+  const prevSelect = window.selectRoyalHero;
+  window.selectRoyalHero = function(heroId) {
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || {};
+    saved.removedFromThrone = false;
+    saved.activeId = heroId;
+    localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+    if (typeof prevSelect === 'function') prevSelect(heroId);
+  };
+
+  setInterval(function() {
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (!bar) return;
+
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+    if (saved && saved.removedFromThrone) {
+      bar.style.display = 'none';
+      return;
+    }
+
+    if (bar.style.display !== 'none' && !bar.querySelector('.remove-throne-hero-btn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'remove-throne-hero-btn';
+      btn.innerText = '✖ Убрать';
+      btn.style.cssText = 'margin-left:6px;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;border:1.5px solid #7f1d1d;border-radius:8px;padding:3px 7px;font-size:9.5px;font-weight:900;cursor:pointer;flex-shrink:0';
+      btn.onclick = function(e) {
+        e.stopPropagation();
+        window.removeHeroFromThrone();
+      };
+      bar.appendChild(btn);
+    }
+  }, 400);
+})();
+</script>
 </body>
 </html>
+
 
 
 
