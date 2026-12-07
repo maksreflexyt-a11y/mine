@@ -12099,8 +12099,48 @@ setInterval(() => {
   }
 })();
 </script>
+  <script>
+(function cleanGlowOnlyNoHandNoDuck() {
+  window.spawnCafeVipDuckNow = function() {};
+  window.spawnCafeGuestsNow = function() {};
+  document.querySelectorAll('.cz-duck, .cz-guest, .cafe-vip-duck, .cafe-guest-runner, #czAdminBtns, #czHand, #catizenIdleHand, .cz-arrow').forEach(function(el) { el.remove(); });
+
+  const stGlow = document.createElement('style');
+  stGlow.textContent =
+    '.cz-arrow, #czHand, #catizenIdleHand { display: none !important; opacity: 0 !important; }' +
+    '@keyframes czBedGlow { 0%, 100% { box-shadow: 0 0 10px #38bdf8, inset 0 0 8px #38bdf8; border-color: #38bdf8; } 50% { box-shadow: 0 0 18px #0ea5e9, inset 0 0 12px #7dd3fc; border-color: #ffffff; } }' +
+    '.cz-pair-glow { animation: czBedGlow .8s ease-in-out infinite !important; border-radius: 16px !important; }';
+  document.head.appendChild(stGlow);
+
+  function clearPairGlow() {
+    document.querySelectorAll('.cz-pair-glow').forEach(function(el) { el.classList.remove('cz-pair-glow'); });
+  }
+
+  function highlightMatchingBeds(e) {
+    clearPairGlow();
+    const slot = e.target && e.target.closest ? e.target.closest('.bed-slot') : null;
+    if (!slot || typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const slots = Array.from(document.querySelectorAll('.bed-slot'));
+    const idx = slots.indexOf(slot);
+    const lvl = idx !== -1 ? st.grid[idx] : 0;
+    if (!lvl) return;
+
+    slots.forEach(function(s, i) {
+      if (i !== idx && st.grid[i] === lvl) {
+        s.classList.add('cz-pair-glow');
+      }
+    });
+  }
+
+  document.addEventListener('pointerdown', highlightMatchingBeds, true);
+  document.addEventListener('touchstart', highlightMatchingBeds, true);
+  document.addEventListener('pointerup', clearPairGlow, true);
+  document.addEventListener('touchend', clearPairGlow, true);
+})();
+</script>
 </body>
 </html>
+
 
 
 
