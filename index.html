@@ -13338,8 +13338,25 @@ setInterval(() => {
   }, 500);
 })();
 </script>
+  <script>
+(function findClosedTileAnywhere() {
+  document.addEventListener('click', function(e) {
+    const all = document.querySelectorAll('div, button, span');
+    for (let i = 0; i < all.length; i++) {
+      const el = all[i];
+      if (el.children.length > 3) continue;
+      const t = (el.textContent || '').trim();
+      if ((t.includes('Кото пропуск') || t.includes('Закрыто')) && t.length < 40) {
+        alert('НАШЁЛ:\nРодитель: ' + (el.parentElement ? el.parentElement.id || el.parentElement.className : 'нет') + '\nHTML: ' + el.outerHTML.slice(0, 220));
+        break;
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
+
 
 
 
