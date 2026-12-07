@@ -11220,8 +11220,89 @@ setInterval(() => {
   }, 400);
 })();
 </script>
+  <script>
+(function bindMamont5Audio() {
+  const mamontAudio = new Audio('mamont-5.mp3');
+  mamontAudio.preload = 'auto';
+  mamontAudio.volume = 0.9;
+
+  window.playLoudMammothRoar = function() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+      if (saved && saved.removedFromThrone) return;
+      mamontAudio.currentTime = 0;
+      const p = mamontAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(function() {});
+    } catch (e) {}
+  };
+
+  const prevVoice = window.playRoyalHeroVoice;
+  window.playRoyalHeroVoice = function(heroId) {
+    if (heroId === 'leviathan') {
+      window.playLoudMammothRoar();
+      return;
+    }
+    if (typeof prevVoice === 'function') prevVoice(heroId);
+  };
+})();
+</script>
+  <style>
+.throne-hidden-by-user {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+</style>
+
+<script>
+(function stopRemovedThroneFlicker() {
+  window.removeHeroFromThrone = function() {
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || {};
+    saved.activeId = '';
+    saved.removedFromThrone = true;
+    localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (bar) {
+      bar.classList.add('throne-hidden-by-user');
+      bar.style.display = 'none';
+    }
+    if (typeof toast === 'function') toast('Герой убран с 13-го Трона! Вернуть можно в Альбоме -> Герои.');
+  };
+
+  const prevSelect = window.selectRoyalHero;
+  window.selectRoyalHero = function(heroId) {
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || {};
+    saved.removedFromThrone = false;
+    saved.activeId = heroId;
+    localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(saved));
+
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (bar) {
+      bar.classList.remove('throne-hidden-by-user');
+      bar.style.display = 'flex';
+    }
+    if (typeof prevSelect === 'function') prevSelect(heroId);
+  };
+
+  // Сразу при загрузке проверяем, не убран ли Герой с Трона
+  setInterval(function() {
+    const bar = document.getElementById('royalHeroThroneBar');
+    if (!bar) return;
+    const saved = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null');
+    if (saved && saved.removedFromThrone) {
+      bar.classList.add('throne-hidden-by-user');
+    } else {
+      bar.classList.remove('throne-hidden-by-user');
+    }
+  }, 150);
+})();
+</script>
 </body>
 </html>
+
+
+
 
 
 
