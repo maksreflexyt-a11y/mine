@@ -13110,8 +13110,37 @@ setInterval(() => {
   document.addEventListener('click', function() { setTimeout(lockGoldPassTileInTablet, 25); setTimeout(lockGoldPassTileInTablet, 140); }, true);
 })();
 </script>
+  <script>
+(function forceSwitchToMasterPassV3() {
+  // 1. Перехватываем любой клик по плитке Кото-Пасса в Планшете раньше всех старых скриптов
+  window.addEventListener('click', function(e) {
+    const body = document.getElementById('tabletBody');
+    if (!body || !body.contains(e.target) || body.dataset.catpassOpen === '1') return;
+    const tile = e.target.closest('div, button');
+    if (!tile) return;
+    const txt = (tile.textContent || '').trim();
+    if ((txt.includes('КОТО-ПАСС') || txt.includes('Кото пропуск') || txt.includes('Кото-Пасс')) && txt.length < 40) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (typeof window.openMasterPassV3 === 'function') {
+        window.openMasterPassV3('tracks');
+      }
+    }
+  }, true);
+
+  // 2. Переопределяем старую функцию на новую V3 с Мифик-Кейсами и Героем Кибер-Самураем на 50 ур.
+  setTimeout(function() {
+    if (typeof window.openMasterPassV3 === 'function') {
+      window.renderUltimateCatPass = window.openMasterPassV3;
+      window.openCleanPassWindow = window.openMasterPassV3;
+      window.openNewCatPassUI = window.openMasterPassV3;
+    }
+  }, 200);
+})();
+</script>
 </body>
 </html>
+
 
 
 
