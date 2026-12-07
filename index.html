@@ -13529,6 +13529,14 @@ setInterval(() => {
   setInterval(nukeClosedTileEverywhere, 300);
 })();
 </script>
+  <script>
+document.addEventListener('click', function(e) {
+  const el = e.target;
+  const info = 'TAG:' + el.tagName + ' | ID:' + el.id + ' | CLASS:' + el.className + ' | PARENT:' + (el.parentElement ? el.parentElement.outerHTML.slice(0, 260) : '');
+  if (navigator.clipboard) navigator.clipboard.writeText(info).catch(function(){});
+  prompt('Скопируй эту строку и отправь мне:', info);
+}, true);
+</script>
 </body>
 </html>
 
