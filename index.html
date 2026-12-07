@@ -12962,6 +12962,154 @@ setInterval(() => {
   passTileGuard.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+  <script>
+(function rebuildMasterPassFinalV3() {
+  const KEY = 'psygame_clean_pass_final_v2';
+
+  function getP() {
+    const t = new Date().toDateString();
+    let d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!d) d = { xp: 0, gold: false, freeGot: [], goldGot: [], day: t, merges: 0, taps: 0, boxes: 0, qGot: [] };
+    if (d.day !== t) { d.day = t; d.merges = 0; d.taps = 0; d.boxes = 0; d.qGot = []; }
+    return d;
+  }
+  function saveP(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+
+  // 3D-иконки: монеты-лапки, пакетики с рыбками, Сияющий Мифик-Кейс и Герой Кибер-Самурай на 50 ур.
+  window.passSvgV3 = function(ic, sz) {
+    const s = sz || 32;
+    if (ic === 'pf' || ic === 'pg') {
+      const g = ic === 'pg';
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="' + (g ? '#fde047' : '#38bdf8') + '" stroke="' + (g ? '#b45309' : '#0369a1') + '" stroke-width="4"/><ellipse cx="32" cy="37" rx="8" ry="6" fill="' + (g ? '#b45309' : '#0369a1') + '"/><circle cx="22" cy="25" r="3.5" fill="' + (g ? '#b45309' : '#0369a1') + '"/><circle cx="32" cy="21" r="3.5" fill="' + (g ? '#b45309' : '#0369a1') + '"/><circle cx="42" cy="25" r="3.5" fill="' + (g ? '#b45309' : '#0369a1') + '"/></svg>';
+    }
+    if (ic === 'ff' || ic === 'fg') {
+      const g = ic === 'fg';
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><path d="M22,15H42L38,22H26Z" fill="#fde047"/><path d="M18,22Q12,48 22,56H42Q52,48 46,22Z" fill="' + (g ? '#f59e0b' : '#0284c7') + '" stroke="#0f172a" stroke-width="2.5"/><ellipse cx="33" cy="40" rx="10" ry="6" fill="#38bdf8"/><polygon points="22,40 16,35 16,45" fill="#38bdf8"/></svg>';
+    }
+    if (ic === 'mystic') {
+      return '<svg class="mystic-chest-glow" width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><polygon points="32,2 38,14 52,8 44,20 60,24 46,32 58,44 42,42 46,58 32,48 18,58 22,42 6,44 18,32 4,24 20,20 12,8 26,14" fill="rgba(253,224,71,0.4)"/><rect x="11" y="27" width="42" height="27" rx="5" fill="#7f1d1d" stroke="#fde047" stroke-width="2.4"/><path d="M9,27Q13,12 32,12Q51,12 55,27Z" fill="#ef4444" stroke="#fde047" stroke-width="2.4"/><rect x="27" y="13" width="10" height="40" fill="#fde047"/></svg>';
+    }
+    if (ic === 'samurai') {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="rgba(56,189,248,0.28)"/><line x1="10" y1="54" x2="54" y2="10" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="34" r="18" fill="#f8fafc" stroke="#1e1b4b" stroke-width="2.5"/><polygon points="16,22 14,8 26,18" fill="#1e1b4b"/><polygon points="48,22 50,8 38,18" fill="#1e1b4b"/><rect x="20" y="29" width="24" height="7" rx="3.5" fill="#38bdf8"/></svg>';
+    }
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="28" rx="5" fill="#065f46" stroke="#0f172a" stroke-width="2.5"/><path d="M8,26Q12,12 32,12Q52,12 56,26Z" fill="#34d399" stroke="#0f172a" stroke-width="2.5"/><rect x="27" y="13" width="10" height="40" fill="#fde047"/></svg>';
+  };
+
+  window.tierInfoV3 = function(lvl) {
+    let f = { t: 'sec', v: 15 + Math.floor(lvl * 0.5), ic: 'pf', lb: '+' + (15 + Math.floor(lvl * 0.5)) + 'с 🐾' };
+    let g = { t: 'sec', v: 45 + lvl, ic: 'pg', lb: '+' + (45 + lvl) + 'с 🐾' };
+    if (lvl % 5 === 0 && lvl < 50) { f = { t: 'fish', v: 1, ic: 'ff', lb: '+1 🐟' }; g = { t: 'fish', v: lvl >= 30 ? 3 : 2, ic: 'fg', lb: '+' + (lvl >= 30 ? 3 : 2) + ' 🐟' }; }
+    if (lvl === 15 || lvl === 35) f = { t: 'box_f', fish: 1, sec: 40, ic: 'box_f', lb: 'Ящик Кафе' };
+    if (lvl === 10 || lvl === 20 || lvl === 30 || lvl === 40 || lvl === 45) g = { t: 'mystic', fish: lvl >= 30 ? 4 : 3, sec: 90, topPet: lvl >= 30, ic: 'mystic', lb: 'Мифик Кейс' };
+    if (lvl === 50) { f = { t: 'box_f', fish: 3, sec: 120, topPet: true, ic: 'box_f', lb: 'Финал Ящик' }; g = { t: 'samurai', ic: 'samurai', lb: 'Герой Самурай' }; }
+    return { f: f, g: g };
+  };
+
+  window.claimPassV3 = function(tr, lvl) {
+    const p = getP(), cur = Math.min(50, Math.floor(p.xp / 200) + 1);
+    if (lvl > cur) { if (typeof toast === 'function') toast('Дойдите до ' + lvl + ' уровня!'); return; }
+    if (tr === 'gold' && !p.gold) { alert('Для покупки Gold Pass за 50 Telegram Stars ⭐ напишите админу в личные сообщения!'); return; }
+    const arr = tr === 'free' ? p.freeGot : p.goldGot;
+    if (arr.includes(lvl)) return;
+    arr.push(lvl);
+
+    const rw = window.tierInfoV3(lvl)[tr === 'free' ? 'f' : 'g'];
+    const doneFn = function() {
+      const inc = typeof getTotalInc === 'function' ? (Number(getTotalInc()) || 25) : 25;
+      if (rw.t === 'sec' && typeof st !== 'undefined') st.bal += inc * rw.v;
+      else if (rw.t === 'fish' && typeof st !== 'undefined') st.fish = (st.fish || 0) + rw.v;
+      else if (rw.t === 'samurai') {
+        const hs = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || { activeId: 'cybersamurai', unlocked: [], levels: {}, mergesCharged: 0, lastUltTs: 0 };
+        if (!hs.unlocked.includes('cybersamurai')) hs.unlocked.push('cybersamurai');
+        hs.activeId = 'cybersamurai'; hs.removedFromThrone = false;
+        localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(hs));
+        if (typeof window.selectRoyalHero === 'function') window.selectRoyalHero('cybersamurai');
+      } else if ((rw.t === 'mystic' || rw.t === 'box_f') && typeof st !== 'undefined') {
+        st.bal += inc * (rw.sec || 60); st.fish = (st.fish || 0) + (rw.fish || 2);
+        if (rw.topPet && Array.isArray(st.grid)) { const e = st.grid.indexOf(0); if (e !== -1) st.grid[e] = Math.max(1, st.maxLvl || 1); }
+      }
+      saveP(p);
+      if (typeof save === 'function') save(); if (typeof updUI === 'function') updUI(); if (typeof renderBoard === 'function') renderBoard();
+      window.openMasterPassV3('tracks');
+    };
+
+    if ((rw.t === 'mystic' || rw.t === 'samurai') && typeof window.openMysticBoxAnimationV2 === 'function') {
+      const txt = rw.t === 'samurai' ? 'Эксклюзивный Герой: Кибер-Самурай Кот (+35% доход)!' : ('+' + rw.fish + ' 🐟 + Лапки' + (rw.topPet ? (' + Кот ' + (st.maxLvl || 1) + ' ур.!') : ''));
+      window.openMysticBoxAnimationV2(rw.lb, txt, doneFn);
+    } else {
+      doneFn();
+      if (typeof toast === 'function') toast('Получено: ' + rw.lb);
+    }
+  };
+  window.openMasterPassV3 = function(tab) {
+    const body = document.getElementById('tabletBody');
+    if (!body) return;
+    body.dataset.catpassOpen = '1';
+
+    const mode = tab || 'tracks', p = getP();
+    const cur = Math.min(50, Math.floor(p.xp / 200) + 1), inXp = p.xp % 200;
+    const pct = cur >= 50 ? 100 : Math.round((inXp / 200) * 100);
+
+    let h =
+      '<div onclick="var b=document.getElementById(\'tabletBody\');if(b)delete b.dataset.catpassOpen;if(typeof openTabletMenu===\'function\')openTabletMenu();else{var t=document.querySelector(\'[onclick*=winTablet],[onclick*=Tablet]\');if(t)t.click();}" style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;border:1.5px solid #38bdf8;border-radius:10px;padding:7px 10px;margin-bottom:7px;color:#fff;font-size:11px;font-weight:900;cursor:pointer"><span>← В Планшет</span><span style="color:#fde047">КОТО-ПАСС • СЕЗОН 1</span></div>' +
+      '<div style="background:linear-gradient(135deg,#1e1b4b,#311042);border:2px solid #fbbf24;border-radius:14px;padding:9px 10px;margin-bottom:8px;color:#fff">' +
+        '<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:900;color:#fde047">Этап: ' + cur + ' / 50</span><span style="font-size:10px;color:#bae6fd">' + inXp + ' / 200 XP</span></div>' +
+        '<div style="width:100%;height:8px;background:rgba(255,255,255,0.15);border-radius:99px;overflow:hidden;margin-bottom:8px"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#38bdf8,#fde047)"></div></div>' +
+        '<div style="display:flex;gap:6px">' +
+          '<button type="button" onclick="openMasterPassV3(\'tracks\')" style="flex:1;background:' + (mode === 'tracks' ? '#0284c7' : '#334155') + ';color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:5px;font-size:10.5px;font-weight:900;cursor:pointer">Полосы</button>' +
+          '<button type="button" onclick="openMasterPassV3(\'quests\')" style="flex:1;background:' + (mode === 'quests' ? '#0284c7' : '#334155') + ';color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:5px;font-size:10.5px;font-weight:900;cursor:pointer">Квесты</button>' +
+          (!p.gold ? '<button type="button" onclick="alert(\'Для покупки Gold Pass за 50 Telegram Stars ⭐ напишите админу в личные сообщения!\')" style="flex:1.25;background:linear-gradient(180deg,#fde047,#d97706);color:#451a03;border:1.5px solid #fff;border-radius:9px;padding:5px;font-size:10px;font-weight:900;cursor:pointer">Gold 50 ⭐</button>' : '<span style="background:#15803d;color:#fff;border-radius:9px;padding:5px 8px;font-size:10px;font-weight:900">GOLD</span>') +
+        '</div>' +
+      '</div>';
+
+    if (mode === 'tracks') {
+      h += '<div style="overflow-x:auto;padding-bottom:6px"><div style="display:flex;gap:6px;width:max-content">';
+      for (let i = 1; i <= 50; i++) {
+        const td = window.tierInfoV3(i), ok = i <= cur, fd = p.freeGot.includes(i), gd = p.goldGot.includes(i);
+        h +=
+          '<div style="width:76px;display:flex;flex-direction:column;gap:5px;text-align:center">' +
+            '<div onclick="claimPassV3(\'free\',' + i + ')" style="background:' + (fd ? '#1e293b' : (ok ? '#0369a1' : '#0f172a')) + ';border:2px solid ' + (ok && !fd ? '#38bdf8' : '#334155') + ';border-radius:11px;padding:6px 3px;cursor:pointer;color:#fff"><div style="font-size:8.5px;font-weight:900;color:#7dd3fc">FREE • ' + i + '</div><div style="margin:2px 0;display:flex;justify-content:center">' + window.passSvgV3(td.f.ic, 32) + '</div><div style="font-size:8.5px;font-weight:900">' + (fd ? 'Забрано' : td.f.lb) + '</div></div>' +
+            '<div onclick="claimPassV3(\'gold\',' + i + ')" style="background:' + (gd ? '#292524' : (p.gold && ok ? '#78350f' : '#1c1917')) + ';border:2px solid ' + (p.gold && ok && !gd ? '#fde047' : '#713f12') + ';border-radius:11px;padding:6px 3px;cursor:pointer;color:#fde047"><div style="font-size:8.5px;font-weight:900;color:#fbbf24">' + (p.gold ? 'GOLD • ' + i : '🔒 GOLD') + '</div><div style="margin:2px 0;display:flex;justify-content:center">' + window.passSvgV3(td.g.ic, 32) + '</div><div style="font-size:8.5px;font-weight:900">' + (gd ? 'Забрано' : td.g.lb) + '</div></div>' +
+          '</div>';
+      }
+      h += '</div></div>';
+    } else {
+      const qs = [{ id: 'qm', t: 'Сделать 25 слияний', c: p.merges, m: 25, xp: 200 }, { id: 'qt', t: 'Погладить котов 80 раз', c: p.taps, m: 80, xp: 150 }, { id: 'qb', t: 'Открыть 2 посылки', c: p.boxes, m: 2, xp: 250 }];
+      qs.forEach(function(q) {
+        const ok = q.c >= q.m, cl = p.qGot.includes(q.id);
+        h += '<div style="background:#1e293b;border:2px solid ' + (ok && !cl ? '#4ade80' : '#334155') + ';border-radius:12px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;color:#fff"><div><div style="font-size:11px;font-weight:900">' + q.t + '</div><div style="font-size:10px;color:#94a3b8">' + Math.min(q.c, q.m) + '/' + q.m + ' • +' + q.xp + ' XP</div></div><button type="button" onclick="var s=JSON.parse(localStorage.getItem(\'' + KEY + '\'));if(!s.qGot.includes(\'' + q.id + '\')&&' + q.c + '>=' + q.m + '){s.qGot.push(\'' + q.id + '\');s.xp+=' + q.xp + ';localStorage.setItem(\'' + KEY + '\',JSON.stringify(s));openMasterPassV3(\'quests\');}" style="background:' + (cl ? '#475569' : (ok ? '#16a34a' : '#334155')) + ';color:#fff;border:none;border-radius:9px;padding:6px 10px;font-size:10px;font-weight:900;cursor:pointer">' + (cl ? 'Готово' : (ok ? 'Забрать' : 'В пути')) + '</button></div>';
+      });
+    }
+    body.innerHTML = h;
+  };
+
+  window.renderUltimateCatPass = window.openMasterPassV3;
+
+  const BIG_PAW_V3 =
+    '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))"><polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/><ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/><ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/><circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/></svg>';
+
+  function lockGoldPassTileInTablet() {
+    const body = document.getElementById('tabletBody');
+    if (!body || body.dataset.catpassOpen === '1') return;
+    const tiles = body.querySelectorAll('div, button');
+    for (let i = 0; i < tiles.length; i++) {
+      const tile = tiles[i];
+      const txt = (tile.textContent || '').trim();
+      if ((txt.includes('Кото пропуск') || txt.includes('Кото-Пасс') || txt.includes('Пропуск')) && txt.length < 40) {
+        if (tile.dataset.v3PawBound !== '1') {
+          tile.dataset.v3PawBound = '1';
+          tile.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309) !important;border:2.5px solid #fde047 !important;border-radius:16px !important;padding:8px 4px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:3px !important;color:#fff !important;opacity:1 !important;filter:none !important;cursor:pointer !important;box-shadow:0 4px 12px rgba(251,191,36,0.45) !important';
+          tile.innerHTML = BIG_PAW_V3 + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
+          tile.onclick = function(e) { e.stopImmediatePropagation(); e.preventDefault(); window.openMasterPassV3('tracks'); };
+        }
+        break;
+      }
+    }
+  }
+
+  document.addEventListener('click', function() { setTimeout(lockGoldPassTileInTablet, 25); setTimeout(lockGoldPassTileInTablet, 140); }, true);
+})();
+</script>
 </body>
 </html>
 
