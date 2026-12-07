@@ -11952,8 +11952,156 @@ setInterval(() => {
   }
 })();
 </script>
+  <script>
+(function standAloneCatizenLiveCafe() {
+  if (window.__catizenLiveLoaded) return;
+  window.__catizenLiveLoaded = true;
+
+  // 1. Стили для голубых стрелок, руки-подсказки, Утки и гостей
+  const stTag = document.createElement('style');
+  stTag.textContent =
+    '@keyframes czArrow{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-8px)}}' +
+    '@keyframes czWalk{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-3px)}}' +
+    '.cz-arrow{position:absolute;top:-22px;left:50%;z-index:80;pointer-events:none;animation:czArrow .7s infinite}' +
+    '.cz-duck,.cz-guest{position:fixed;bottom:88px;z-index:1300;cursor:pointer;animation:czWalk .5s infinite;filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}' +
+    '#czHand{position:fixed;z-index:2600;pointer-events:none;font-size:30px;transition:all .8s ease;opacity:0}';
+  document.head.appendChild(stTag);
+
+  // 2. Голубые стрелки при удержании питомца + рука-подсказка через 7 сек бездействия
+  let lastMove = Date.now(), handTimer = null;
+  function clearArrows() { document.querySelectorAll('.cz-arrow').forEach(function(e) { e.remove(); }); }
+  function hideHand() { const h = document.getElementById('czHand'); if (h) h.style.opacity = '0'; if (handTimer) { clearInterval(handTimer); handTimer = null; } }
+  function bumpIdle() { lastMove = Date.now(); hideHand(); }
+
+  function onHoldPet(e) {
+    bumpIdle();
+    clearArrows();
+    const slot = e.target && e.target.closest ? e.target.closest('.bed-slot') : null;
+    if (!slot || typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    const slots = Array.from(document.querySelectorAll('.bed-slot'));
+    const idx = slots.indexOf(slot);
+    const lvl = idx !== -1 ? st.grid[idx] : 0;
+    if (!lvl) return;
+
+    slots.forEach(function(s, i) {
+      if (i !== idx && st.grid[i] === lvl) {
+        if (getComputedStyle(s).position === 'static') s.style.position = 'relative';
+        const d = document.createElement('div');
+        d.className = 'cz-arrow';
+        d.innerHTML = '<svg width="26" height="26" viewBox="0 0 28 28"><path d="M10,3H18V14H24L14,25L4,14H10Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.2"/></svg>';
+        s.appendChild(d);
+      }
+    });
+  }
+
+  document.addEventListener('pointerdown', onHoldPet, true);
+  document.addEventListener('touchstart', onHoldPet, true);
+  document.addEventListener('pointerup', clearArrows, true);
+  document.addEventListener('touchend', clearArrows, true);
+
+  setInterval(function() {
+    if (Date.now() - lastMove < 7000 || handTimer || typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    if (document.querySelector('#winTablet[style*="flex"], #maks2026AdminOverlay')) return;
+    const slots = document.querySelectorAll('.bed-slot');
+    let a = -1, b = -1;
+    for (let i = 0; i < st.grid.length; i++) {
+      if (st.grid[i] > 0) {
+        for (let j = i + 1; j < st.grid.length; j++) if (st.grid[i] === st.grid[j]) { a = i; b = j; break; }
+      }
+      if (a !== -1) break;
+    }
+    if (a === -1 || !slots[a] || !slots[b]) return;
+    let h = document.getElementById('czHand');
+    if (!h) { h = document.createElement('div'); h.id = 'czHand'; h.textContent = '👆'; document.body.appendChild(h); }
+    const r1 = slots[a].getBoundingClientRect(), r2 = slots[b].getBoundingClientRect();
+    let flip = false;
+    h.style.left = (r1.left + r1.width / 2) + 'px'; h.style.top = (r1.top + r1.height / 2) + 'px'; h.style.opacity = '1';
+    handTimer = setInterval(function() {
+      flip = !flip;
+      const r = flip ? r2 : r1;
+      h.style.left = (r.left + r.width / 2) + 'px'; h.style.top = (r.top + r.height / 2) + 'px';
+    }, 900);
+  }, 1000);
+
+  // 3. VIP-Утка (раз в ~5 мин, максимум 5/5 в день без халявы)
+  window.spawnCafeVipDuckNow = function() {
+    if (document.querySelector('.cz-duck')) return;
+    const day = new Date().toDateString();
+    const raw = JSON.parse(localStorage.getItem('cz_duck_v2') || 'null');
+    const info = (!raw || raw.day !== day) ? { day: day, cnt: 0, ts: 0 } : raw;
+    if (info.cnt >= 5) return;
+    info.ts = Date.now();
+    localStorage.setItem('cz_duck_v2', JSON.stringify(info));
+
+    const duck = document.createElement('div');
+    duck.className = 'cz-duck';
+    duck.style.left = '-70px';
+    duck.style.transition = 'left 8s linear';
+    duck.innerHTML = '<svg width="62" height="66" viewBox="0 0 100 104"><ellipse cx="48" cy="70" rx="25" ry="21" fill="#fff" stroke="#0369a1" stroke-width="2.5"/><circle cx="54" cy="36" r="18" fill="#fff" stroke="#0369a1" stroke-width="2.5"/><polygon points="42,19 47,7 54,16 61,7 66,19" fill="#fde047" stroke="#78350f" stroke-width="1.8"/><ellipse cx="70" cy="40" rx="12" ry="6" fill="#f97316" stroke="#7c2d12" stroke-width="2"/><rect x="44" y="29" width="22" height="7" rx="2" fill="#0f172a"/></svg>';
+    duck.onclick = function() {
+      const cur = JSON.parse(localStorage.getItem('cz_duck_v2') || 'null') || { day: day, cnt: 0, ts: Date.now() };
+      if (cur.cnt >= 5) { duck.remove(); return; }
+      cur.cnt += 1;
+      localStorage.setItem('cz_duck_v2', JSON.stringify(cur));
+      duck.remove();
+      if (typeof st !== 'undefined') {
+        const inc = typeof getTotalInc === 'function' ? (Number(getTotalInc()) || 20) : 20;
+        if (Math.random() < 0.15) { st.fish = (st.fish || 0) + 1; if (typeof toast === 'function') toast('VIP-Утка (' + cur.cnt + '/5): +1 рыбка 🐟!'); }
+        else { st.bal += inc * 45; if (typeof toast === 'function') toast('VIP-Утка (' + cur.cnt + '/5): +45 сек дохода!'); }
+        if (typeof save === 'function') save(); if (typeof updUI === 'function') updUI();
+      }
+    };
+    document.body.appendChild(duck);
+    requestAnimationFrame(function() { duck.style.left = (window.innerWidth + 80) + 'px'; });
+    setTimeout(function() { if (duck.parentElement) duck.remove(); }, 8300);
+  };
+
+  setInterval(function() {
+    const day = new Date().toDateString();
+    const info = JSON.parse(localStorage.getItem('cz_duck_v2') || 'null');
+    if (!info || info.day !== day || (info.cnt < 5 && Date.now() - info.ts >= 295000)) window.spawnCafeVipDuckNow();
+  }, 15000);
+
+  // 4. Пробегающие котики-гости (чисто декоративные, без халявы)
+  window.spawnCafeGuestsNow = function() {
+    const cols = ['#fb923c', '#94a3b8', '#f472b6', '#38bdf8'];
+    for (let i = 0; i < 3; i++) {
+      setTimeout(function() {
+        const c = document.createElement('div');
+        c.className = 'cz-guest';
+        c.style.left = '-55px'; c.style.bottom = (80 + i * 7) + 'px'; c.style.transition = 'left 6s linear';
+        c.innerHTML = '<svg width="40" height="42" viewBox="0 0 80 80"><path d="M24,68Q20,44 32,34H48Q60,44 56,68Z" fill="' + cols[i] + '" stroke="#1e293b" stroke-width="2.4"/><circle cx="40" cy="26" r="15" fill="' + cols[i] + '" stroke="#1e293b" stroke-width="2.4"/><polygon points="26,15 24,3 35,12" fill="' + cols[i] + '" stroke="#1e293b" stroke-width="2"/><polygon points="54,15 56,3 45,12" fill="' + cols[i] + '" stroke="#1e293b" stroke-width="2"/></svg>';
+        c.onclick = function() { c.remove(); if (typeof toast === 'function') toast('Мяу! Гость заглянул в ваше кафе 🐾'); };
+        document.body.appendChild(c);
+        requestAnimationFrame(function() { c.style.left = (window.innerWidth + 60) + 'px'; });
+        setTimeout(function() { if (c.parentElement) c.remove(); }, 6200);
+      }, i * 700);
+    }
+  };
+  setInterval(window.spawnCafeGuestsNow, 50000);
+
+  // 5. Кнопки мгновенного теста Утки и Гостей в панели MAKS2026
+  const prevMaks = window.openMaks2026Panel;
+  if (typeof prevMaks === 'function') {
+    window.openMaks2026Panel = function() {
+      prevMaks();
+      const box = document.querySelector('#maks2026AdminOverlay > div');
+      if (box && !box.querySelector('#czAdminBtns')) {
+        const row = document.createElement('div');
+        row.id = 'czAdminBtns';
+        row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px';
+        row.innerHTML =
+          '<button type="button" onclick="localStorage.removeItem(\'cz_duck_v2\');document.getElementById(\'maks2026AdminOverlay\').remove();spawnCafeVipDuckNow()" style="background:#0284c7;color:#fff;border:1.5px solid #38bdf8;border-radius:10px;padding:7px 4px;font-size:10px;font-weight:900;cursor:pointer">🦆 Тест Утки</button>' +
+          '<button type="button" onclick="document.getElementById(\'maks2026AdminOverlay\').remove();spawnCafeGuestsNow()" style="background:#059669;color:#fff;border:1.5px solid #34d399;border-radius:10px;padding:7px 4px;font-size:10px;font-weight:900;cursor:pointer">🐾 Тест Гостей</button>';
+        box.insertBefore(row, box.lastElementChild);
+      }
+    };
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
 
