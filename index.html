@@ -12614,27 +12614,42 @@ setInterval(() => {
 }
 .mystic-chest-glow { animation: mysticChestPulse 1.4s ease-in-out infinite; }
 .mystic-chest-opening { animation: mysticChestOpenShake 0.45s ease-in-out infinite; }
+<style>
+.cz-duck, .cz-guest, .cafe-vip-duck, .cafe-guest-runner, #czHand, #catizenIdleHand, .cz-arrow {
+  display: none !important;
+  pointer-events: none !important;
+}
+@keyframes mysticGlowPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px #f97316) drop-shadow(0 0 14px #fde047); }
+  50% { transform: scale(1.1); filter: drop-shadow(0 0 16px #ec4899) drop-shadow(0 0 24px #fde047); }
+}
+@keyframes mysticShakeAnim {
+  0%, 100% { transform: scale(1.05) rotate(0deg); }
+  25% { transform: scale(1.15) rotate(-8deg); }
+  50% { transform: scale(1.2) rotate(8deg); }
+  75% { transform: scale(1.15) rotate(-6deg); }
+}
+.mystic-glow-icon { animation: mysticGlowPulse 1.4s ease-in-out infinite; }
+.mystic-shake-box { animation: mysticShakeAnim 0.45s ease-in-out infinite; }
 </style>
 
 <script>
-(function initUltimateCatPass2026() {
-  // 1. Наглухо блокируем и удаляем Утку и бегающих котов
+(function cleanMasterCatPass2026Final() {
   window.spawnCafeVipDuckNow = function() {};
   window.spawnCafeGuestsNow = function() {};
-  document.querySelectorAll('.cz-duck, .cz-guest, .cafe-vip-duck, .cafe-guest-runner, #czHand, #catizenIdleHand, .cz-arrow').forEach(function(el) { el.remove(); });
 
-  const PASS_KEY = 'psygame_clean_pass_final_v2';
-  window.getPassV2 = function() {
-    const today = new Date().toDateString();
-    let d = JSON.parse(localStorage.getItem(PASS_KEY) || 'null');
-    if (!d) d = { xp: 0, gold: false, freeGot: [], goldGot: [], day: today, merges: 0, taps: 0, boxes: 0, qGot: [] };
-    if (d.day !== today) { d.day = t = today; d.merges = 0; d.taps = 0; d.boxes = 0; d.qGot = []; }
+  const DB = 'psygame_clean_pass_final_v2';
+  window.getPassDB26 = function() {
+    const t = new Date().toDateString();
+    let d = JSON.parse(localStorage.getItem(DB) || 'null');
+    if (!d) d = { xp: 0, gold: false, freeGot: [], goldGot: [], day: t, merges: 0, taps: 0, boxes: 0, qGot: [] };
+    if (d.day !== t) { d.day = t; d.merges = 0; d.taps = 0; d.boxes = 0; d.qGot = []; }
     return d;
   };
-  window.savePassV2 = function(d) { localStorage.setItem(PASS_KEY, JSON.stringify(d)); };
+  window.savePassDB26 = function(d) { localStorage.setItem(DB, JSON.stringify(d)); };
 
-  // 2. Добавляем эксклюзивного Героя «Кибер-Самурай Кот» прямо в коллекцию Героев
-  function ensureSamuraiInHeroesDB() {
+  // Добавляем эксклюзивного 3D-Героя «Кибер-Самурай Кот» в коллекцию Героев
+  function regSamuraiHero() {
     if (!Array.isArray(window.ROYAL_HEROES_DB)) window.ROYAL_HEROES_DB = [];
     if (!window.ROYAL_HEROES_DB.some(function(h) { return h.id === 'cybersamurai'; })) {
       window.ROYAL_HEROES_DB.push({
@@ -12644,15 +12659,13 @@ setInterval(() => {
         baseBonus: 35,
         ultName: 'Неоновый Разрез',
         ultDesc: 'Мгновенно приносит x5 дохода на 45 сек и +2 рыбки!',
-        glow: '#38bdf8',
-        passExclusive: true
+        glow: '#38bdf8'
       });
     }
   }
-  ensureSamuraiInHeroesDB();
-  setTimeout(ensureSamuraiInHeroesDB, 800);
+  regSamuraiHero();
+  setTimeout(regSamuraiHero, 800);
 
-  // 3D-модель Кибер-Самурая в Альбоме и на 13-м Троне
   const prevHeroRender = window.renderFullBodyArmedHero;
   window.renderFullBodyArmedHero = function(heroId, size) {
     if (heroId === 'cybersamurai') {
@@ -12670,313 +12683,41 @@ setInterval(() => {
           '<polygon points="80,24 84,6 68,18" fill="#1e1b4b" stroke="#38bdf8" stroke-width="2"/>' +
           '<polygon points="44,18 60,6 76,18 60,22" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
           '<rect x="44" y="30" width="32" height="8" rx="4" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>' +
-        '</svg>' +
-      '</div>';
+        '</svg></div>';
     }
     return typeof prevHeroRender === 'function' ? prevHeroRender(heroId, size) : '';
   };
 
-  // Трекер квестов пропуска
+  // Трекинг квестов
   document.addEventListener('pointerdown', function(e) {
     if (e.target && e.target.closest && e.target.closest('.bed-slot')) {
-      const p = window.getPassV2(); p.taps += 1; window.savePassV2(p);
+      const p = window.getPassDB26(); p.taps += 1; window.savePassDB26(p);
     }
   }, true);
-
   document.addEventListener('click', function(e) {
     if (e.target && e.target.closest && e.target.closest('[data-clean-para-slot], .para-box')) {
-      const p = window.getPassV2(); p.boxes += 1; window.savePassV2(p);
+      const p = window.getPassDB26(); p.boxes += 1; window.savePassDB26(p);
     }
   }, true);
-
-  let mFrom = -1;
+  let dragIdx = -1;
   document.addEventListener('pointerdown', function(e) {
     const s = e.target && e.target.closest ? e.target.closest('.bed-slot') : null;
-    mFrom = s ? Array.from(document.querySelectorAll('.bed-slot')).indexOf(s) : -1;
+    dragIdx = s ? Array.from(document.querySelectorAll('.bed-slot')).indexOf(s) : -1;
   }, true);
   document.addEventListener('pointerup', function(e) {
-    if (mFrom !== -1 && typeof st !== 'undefined' && Array.isArray(st.grid)) {
+    if (dragIdx !== -1 && typeof st !== 'undefined' && Array.isArray(st.grid)) {
       const pt = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e;
       const el = document.elementFromPoint(pt.clientX, pt.clientY);
       const s2 = el && el.closest ? el.closest('.bed-slot') : null;
       const to = s2 ? Array.from(document.querySelectorAll('.bed-slot')).indexOf(s2) : -1;
-      if (to !== -1 && to !== mFrom && st.grid[mFrom] > 0 && st.grid[mFrom] === st.grid[to]) {
-        const p = window.getPassV2(); p.merges += 1; window.savePassV2(p);
+      if (to !== -1 && to !== dragIdx && st.grid[dragIdx] > 0 && st.grid[dragIdx] === st.grid[to]) {
+        const p = window.getPassDB26(); p.merges += 1; window.savePassDB26(p);
       }
     }
-    mFrom = -1;
+    dragIdx = -1;
   }, true);
-  // 3. Векторные 3D-иконки наград (Сияющий Мифик-Ящик и Герой Кибер-Самурай на 50 ур.)
-  window.getPassRewardSvgV2 = function(kind, size) {
-    const s = size || 34;
-    if (kind === 'pf' || kind === 'pg') {
-      const g = kind === 'pg';
-      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64">' +
-        '<circle cx="32" cy="32" r="25" fill="' + (g ? '#fde047' : '#38bdf8') + '" stroke="' + (g ? '#b45309' : '#0369a1') + '" stroke-width="4"/>' +
-        '<ellipse cx="32" cy="37" rx="8" ry="6" fill="' + (g ? '#b45309' : '#0369a1') + '"/>' +
-        '<circle cx="22" cy="25" r="3.5" fill="' + (g ? '#b45309' : '#0369a1') + '"/>' +
-        '<circle cx="32" cy="21" r="3.5" fill="' + (g ? '#b45309' : '#0369a1') + '"/>' +
-        '<circle cx="42" cy="25" r="3.5" fill="' + (g ? '#b45309' : '#0369a1') + '"/>' +
-      '</svg>';
-    }
-    if (kind === 'ff' || kind === 'fg') {
-      const g = kind === 'fg';
-      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64">' +
-        '<path d="M22,15H42L38,22H26Z" fill="#fde047" stroke="#0f172a" stroke-width="2"/>' +
-        '<path d="M18,22Q12,48 22,56H42Q52,48 46,22Z" fill="' + (g ? '#f59e0b' : '#0284c7') + '" stroke="#0f172a" stroke-width="2.5"/>' +
-        '<ellipse cx="33" cy="40" rx="10" ry="6" fill="#38bdf8" stroke="#0f172a" stroke-width="1.8"/>' +
-        '<polygon points="22,40 16,35 16,45" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>' +
-      '</svg>';
-    }
-    if (kind === 'mystic_box') {
-      return '<svg class="mystic-chest-glow" width="' + s + '" height="' + s + '" viewBox="0 0 64 64">' +
-        '<polygon points="32,2 38,14 52,8 44,20 60,24 46,32 58,44 42,42 46,58 32,48 18,58 22,42 6,44 18,32 4,24 20,20 12,8 26,14" fill="rgba(253,224,71,0.35)"/>' +
-        '<rect x="11" y="27" width="42" height="27" rx="5" fill="#7f1d1d" stroke="#fde047" stroke-width="2.4"/>' +
-        '<path d="M9,27Q13,12 32,12Q51,12 55,27Z" fill="#ef4444" stroke="#fde047" stroke-width="2.4"/>' +
-        '<rect x="27" y="13" width="10" height="40" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>' +
-        '<circle cx="32" cy="30" r="5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.8"/>' +
-      '</svg>';
-    }
-    if (kind === 'samurai_hero') {
-      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64">' +
-        '<circle cx="32" cy="32" r="28" fill="rgba(56,189,248,0.25)"/>' +
-        '<line x1="10" y1="54" x2="54" y2="10" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>' +
-        '<circle cx="32" cy="34" r="18" fill="#f8fafc" stroke="#1e1b4b" stroke-width="2.5"/>' +
-        '<polygon points="16,22 14,8 26,18" fill="#1e1b4b" stroke="#38bdf8" stroke-width="1.5"/>' +
-        '<polygon points="48,22 50,8 38,18" fill="#1e1b4b" stroke="#38bdf8" stroke-width="1.5"/>' +
-        '<rect x="20" y="29" width="24" height="7" rx="3.5" fill="#38bdf8"/>' +
-      '</svg>';
-    }
-    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64">' +
-      '<rect x="10" y="26" width="44" height="28" rx="5" fill="#065f46" stroke="#0f172a" stroke-width="2.5"/>' +
-      '<path d="M8,26Q12,12 32,12Q52,12 56,26Z" fill="#34d399" stroke="#0f172a" stroke-width="2.5"/>' +
-      '<rect x="27" y="13" width="10" height="40" fill="#fde047"/>' +
-    '</svg>';
-  };
 
-  // 4. Анимация открытия Сияющего Мифик-Ящика
-  window.openMysticBoxAnimationV2 = function(titleText, rewardText, onFinish) {
-    const ov = document.createElement('div');
-    ov.style.cssText = 'position:fixed;inset:0;background:radial-gradient(circle,#450a0a 0%,#090d16 90%);z-index:5800;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff';
-    ov.innerHTML =
-      '<div style="font-size:14px;font-weight:900;color:#fde047;letter-spacing:1px;margin-bottom:14px">' + titleText + '</div>' +
-      '<div id="mysticAnimBoxEl" class="mystic-chest-opening" style="cursor:pointer">' + window.getPassRewardSvgV2('mystic_box', 120) + '</div>' +
-      '<div id="mysticAnimSubEl" style="font-size:12px;font-weight:800;color:#bae6fd;margin-top:14px">Нажми на сияющий ящик!</div>';
-    document.body.appendChild(ov);
-
-    let done = false;
-    ov.onclick = function() {
-      if (done) return;
-      done = true;
-      const box = document.getElementById('mysticAnimBoxEl');
-      const sub = document.getElementById('mysticAnimSubEl');
-      setTimeout(function() {
-        if (box) {
-          box.className = '';
-          box.innerHTML =
-            '<div style="background:linear-gradient(180deg,#1e1b4b,#0f172a);border:3px solid #fde047;box-shadow:0 0 30px #f59e0b;border-radius:20px;padding:18px 24px">' +
-              '<div style="font-size:11px;font-weight:900;color:#38bdf8;margin-bottom:6px">ИЗ МИФИК-ЯЩИКА ВЫПАЛО</div>' +
-              '<div style="font-size:17px;font-weight:900;color:#fde047">' + rewardText + '</div>' +
-            '</div>';
-        }
-        if (sub) sub.textContent = 'Нажми в любом месте, чтобы забрать';
-        if (typeof onFinish === 'function') onFinish();
-        ov.onclick = function() { ov.remove(); };
-      }, 380);
-    };
-  };
-
-  // 5. Таблица 50 уровней (50 ур. Gold Pass -> Герой Кибер-Самурай, 10/20/30/40/45 ур. -> Сияющий Мифик-Ящик)
-  window.getPassTierV2 = function(lvl) {
-    let f = { t: 'sec', v: 15 + Math.floor(lvl * 0.5), ic: 'pf', lb: '+' + (15 + Math.floor(lvl * 0.5)) + 'с 🐾' };
-    let g = { t: 'sec', v: 45 + lvl, ic: 'pg', lb: '+' + (45 + lvl) + 'с 🐾' };
-
-    if (lvl % 5 === 0 && lvl < 50) {
-      f = { t: 'fish', v: 1, ic: 'ff', lb: '+1 🐟' };
-      g = { t: 'fish', v: lvl >= 30 ? 3 : 2, ic: 'fg', lb: '+' + (lvl >= 30 ? 3 : 2) + ' 🐟' };
-    }
-    if (lvl === 15 || lvl === 35) {
-      f = { t: 'box_free', fish: 1, sec: 40, ic: 'box_free', lb: 'Ящик Кафе' };
-    }
-    if (lvl === 10 || lvl === 20 || lvl === 30 || lvl === 40 || lvl === 45) {
-      g = { t: 'mystic', fish: lvl >= 30 ? 4 : 3, sec: 90, topPet: lvl >= 30, ic: 'mystic_box', lb: 'Мифик Ящик' };
-    }
-    if (lvl === 50) {
-      f = { t: 'box_free', fish: 3, sec: 120, topPet: true, ic: 'box_free', lb: 'Финал Ящик' };
-      g = { t: 'samurai', ic: 'samurai_hero', lb: 'Герой Самурай' };
-    }
-    return { f: f, g: g };
-  };
-  // 6. Выдача наград (включая Героя Кибер-Самурая в коллекцию и на 13-й Трон)
-  window.claimUltimatePassCell = function(track, lvl) {
-    const p = window.getPassV2();
-    const cur = Math.min(50, Math.floor(p.xp / 200) + 1);
-    if (lvl > cur) {
-      if (typeof toast === 'function') toast('Дойдите до ' + lvl + ' уровня!');
-      return;
-    }
-    if (track === 'gold' && !p.gold) {
-      alert('Для покупки Gold Pass за 50 Telegram Stars ⭐ напишите админу в личные сообщения!');
-      return;
-    }
-    const arr = track === 'free' ? p.freeGot : p.goldGot;
-    if (arr.includes(lvl)) return;
-    arr.push(lvl);
-
-    const rw = window.getPassTierV2(lvl)[track === 'free' ? 'f' : 'g'];
-    const applyPrize = function() {
-      const inc = typeof getTotalInc === 'function' ? (Number(getTotalInc()) || 25) : 25;
-      if (rw.t === 'sec' && typeof st !== 'undefined') st.bal += inc * rw.v;
-      else if (rw.t === 'fish' && typeof st !== 'undefined') st.fish = (st.fish || 0) + rw.v;
-      else if (rw.t === 'samurai') {
-        const hs = JSON.parse(localStorage.getItem('psygame_royal_heroes_save_v1') || 'null') || {
-          activeId: 'cybersamurai', unlocked: [], levels: {}, mergesCharged: 0, lastUltTs: 0
-        };
-        if (!hs.unlocked.includes('cybersamurai')) hs.unlocked.push('cybersamurai');
-        hs.activeId = 'cybersamurai';
-        hs.removedFromThrone = false;
-        localStorage.setItem('psygame_royal_heroes_save_v1', JSON.stringify(hs));
-        if (typeof window.selectRoyalHero === 'function') window.selectRoyalHero('cybersamurai');
-      } else if ((rw.t === 'mystic' || rw.t === 'box_free') && typeof st !== 'undefined') {
-        st.bal += inc * (rw.sec || 60);
-        st.fish = (st.fish || 0) + (rw.fish || 2);
-        if (rw.topPet && Array.isArray(st.grid)) {
-          const emp = st.grid.indexOf(0);
-          if (emp !== -1) st.grid[emp] = Math.max(1, st.maxLvl || 1);
-        }
-      }
-      window.savePassV2(p);
-      if (typeof save === 'function') save();
-      if (typeof updUI === 'function') updUI();
-      if (typeof renderBoard === 'function') renderBoard();
-      window.renderUltimateCatPass('tracks');
-    };
-
-    if ((rw.t === 'mystic' || rw.t === 'samurai') && typeof window.openMysticBoxAnimationV2 === 'function') {
-      const pTxt = rw.t === 'samurai'
-        ? 'Эксклюзивный Герой: Кибер-Самурай Кот (+35% доход)!'
-        : ('+' + rw.fish + ' 🐟 + Лапки' + (rw.topPet ? (' + Кот ' + (st.maxLvl || 1) + ' ур.!') : ''));
-      window.openMysticBoxAnimationV2(rw.lb, pTxt, applyPrize);
-    } else {
-      applyPrize();
-      if (typeof toast === 'function') toast('Получено: ' + rw.lb);
-    }
-  };
-
-  // 7. Экран 50-уровневого Кото-Пропуска (шапка + вкладки)
-  window.renderUltimateCatPass = function(tab) {
-    const body = document.getElementById('tabletBody');
-    if (!body) return;
-    body.dataset.catpassOpen = '1';
-
-    const mode = tab || 'tracks';
-    const p = window.getPassV2();
-    const cur = Math.min(50, Math.floor(p.xp / 200) + 1);
-    const inXp = p.xp % 200;
-    const pct = cur >= 50 ? 100 : Math.round((inXp / 200) * 100);
-
-    let h =
-      '<div onclick="var b=document.getElementById(\'tabletBody\');if(b)delete b.dataset.catpassOpen;if(typeof openTabletMenu===\'function\')openTabletMenu();else{var t=document.querySelector(\'[onclick*=winTablet],[onclick*=Tablet]\');if(t)t.click();}" style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;border:1.5px solid #38bdf8;border-radius:10px;padding:7px 10px;margin-bottom:7px;color:#fff;font-size:11px;font-weight:900;cursor:pointer">' +
-        '<span>← В Планшет</span><span style="color:#fde047">КОТО-ПАСС • СЕЗОН 1</span>' +
-      '</div>' +
-      '<div style="background:linear-gradient(135deg,#1e1b4b,#311042);border:2px solid #fbbf24;border-radius:14px;padding:9px 10px;margin-bottom:8px;color:#fff">' +
-        '<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:900;color:#fde047">Этап: ' + cur + ' / 50</span><span style="font-size:10px;color:#bae6fd">' + inXp + ' / 200 XP</span></div>' +
-        '<div style="width:100%;height:8px;background:rgba(255,255,255,0.15);border-radius:99px;overflow:hidden;margin-bottom:8px"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#38bdf8,#fde047)"></div></div>' +
-        '<div style="display:flex;gap:6px">' +
-          '<button type="button" onclick="renderUltimateCatPass(\'tracks\')" style="flex:1;background:' + (mode === 'tracks' ? '#0284c7' : '#334155') + ';color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:5px;font-size:10.5px;font-weight:900;cursor:pointer">Полосы</button>' +
-          '<button type="button" onclick="renderUltimateCatPass(\'quests\')" style="flex:1;background:' + (mode === 'quests' ? '#0284c7' : '#334155') + ';color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:5px;font-size:10.5px;font-weight:900;cursor:pointer">Квесты</button>' +
-          (!p.gold
-            ? '<button type="button" onclick="alert(\'Для покупки Gold Pass за 50 Telegram Stars ⭐ напишите админу в личные сообщения!\')" style="flex:1.25;background:linear-gradient(180deg,#fde047,#d97706);color:#451a03;border:1.5px solid #fff;border-radius:9px;padding:5px;font-size:10px;font-weight:900;cursor:pointer">Gold 50 ⭐</button>'
-            : '<span style="background:#15803d;color:#fff;border-radius:9px;padding:5px 8px;font-size:10px;font-weight:900">GOLD</span>') +
-        '</div>' +
-      '</div>';
-    if (mode === 'tracks') {
-      h += '<div style="overflow-x:auto;padding-bottom:6px"><div style="display:flex;gap:6px;width:max-content">';
-      for (let i = 1; i <= 50; i++) {
-        const td = window.getPassTierV2(i), ok = i <= cur, fd = p.freeGot.includes(i), gd = p.goldGot.includes(i);
-        h +=
-          '<div style="width:76px;display:flex;flex-direction:column;gap:5px;text-align:center">' +
-            '<div onclick="claimUltimatePassCell(\'free\',' + i + ')" style="background:' + (fd ? '#1e293b' : (ok ? '#0369a1' : '#0f172a')) + ';border:2px solid ' + (ok && !fd ? '#38bdf8' : '#334155') + ';border-radius:11px;padding:6px 3px;cursor:pointer;color:#fff">' +
-              '<div style="font-size:8.5px;font-weight:900;color:#7dd3fc">FREE • ' + i + '</div>' +
-              '<div style="margin:2px 0;display:flex;justify-content:center">' + window.getPassRewardSvgV2(td.f.ic, 32) + '</div>' +
-              '<div style="font-size:8.5px;font-weight:900">' + (fd ? 'Забрано' : td.f.lb) + '</div>' +
-            '</div>' +
-            '<div onclick="claimUltimatePassCell(\'gold\',' + i + ')" style="background:' + (gd ? '#292524' : (p.gold && ok ? '#78350f' : '#1c1917')) + ';border:2px solid ' + (p.gold && ok && !gd ? '#fde047' : '#713f12') + ';border-radius:11px;padding:6px 3px;cursor:pointer;color:#fde047">' +
-              '<div style="font-size:8.5px;font-weight:900;color:#fbbf24">' + (p.gold ? 'GOLD • ' + i : '🔒 GOLD') + '</div>' +
-              '<div style="margin:2px 0;display:flex;justify-content:center">' + window.getPassRewardSvgV2(td.g.ic, 32) + '</div>' +
-              '<div style="font-size:8.5px;font-weight:900">' + (gd ? 'Забрано' : td.g.lb) + '</div>' +
-            '</div>' +
-          '</div>';
-      }
-      h += '</div></div>';
-    } else {
-      const qs = [
-        { id: 'qm', t: 'Сделать 25 слияний', c: p.merges, m: 25, xp: 200 },
-        { id: 'qt', t: 'Погладить котов 80 раз', c: p.taps, m: 80, xp: 150 },
-        { id: 'qb', t: 'Открыть 2 посылки', c: p.boxes, m: 2, xp: 250 }
-      ];
-      qs.forEach(function(q) {
-        const ok = q.c >= q.m, cl = p.qGot.includes(q.id);
-        h += '<div style="background:#1e293b;border:2px solid ' + (ok && !cl ? '#4ade80' : '#334155') + ';border-radius:12px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;color:#fff">' +
-          '<div><div style="font-size:11px;font-weight:900">' + q.t + '</div><div style="font-size:10px;color:#94a3b8">' + Math.min(q.c, q.m) + '/' + q.m + ' • +' + q.xp + ' XP</div></div>' +
-          '<button type="button" onclick="var s=getPassV2();if(!s.qGot.includes(\'' + q.id + '\')&&' + q.c + '>=' + q.m + '){s.qGot.push(\'' + q.id + '\');s.xp+=' + q.xp + ';savePassV2(s);renderUltimateCatPass(\'quests\');}" style="background:' + (cl ? '#475569' : (ok ? '#16a34a' : '#334155')) + ';color:#fff;border:none;border-radius:9px;padding:6px 10px;font-size:10px;font-weight:900;cursor:pointer">' + (cl ? 'Готово' : (ok ? 'Забрать' : 'В пути')) + '</button>' +
-        '</div>';
-      });
-    }
-    body.innerHTML = h;
-  };
-
-  // 8. Постоянная золотая плитка с большой 3D-Лапкой в Планшете (никогда не пропадает и не мерцает)
-  const BIG_PAW_TILE_SVG =
-    '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))">' +
-      '<polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
-      '<ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/>' +
-      '<ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/>' +
-      '<circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="21" cy="36" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="3.5" fill="#fbbf24"/>' +
-    '</svg>';
-
-  const passTileGuard = new MutationObserver(function() {
-    const body = document.getElementById('tabletBody');
-    if (!body || body.dataset.catpassOpen === '1') return;
-    const tiles = body.querySelectorAll('div, button');
-    for (let i = 0; i < tiles.length; i++) {
-      const tile = tiles[i];
-      if (tile.dataset.finalPawBound === '1') continue;
-      const txt = (tile.textContent || '').trim();
-      if ((txt.includes('Кото пропуск') || txt.includes('Кото-Пасс') || txt.includes('Пропуск')) && txt.length < 38) {
-        tile.dataset.finalPawBound = '1';
-        tile.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309) !important;border:2.5px solid #fde047 !important;border-radius:16px !important;padding:8px 4px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:3px !important;color:#fff !important;opacity:1 !important;filter:none !important;cursor:pointer !important;box-shadow:0 4px 12px rgba(251,191,36,0.45) !important';
-        tile.innerHTML = BIG_PAW_TILE_SVG + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
-        tile.onclick = function(e) {
-          e.stopImmediatePropagation();
-          e.preventDefault();
-          window.renderUltimateCatPass('tracks');
-        };
-        break;
-      }
-    }
-  });
-  passTileGuard.observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-  <script>
-(function rebuildMasterPassFinalV3() {
-  const KEY = 'psygame_clean_pass_final_v2';
-
-  function getP() {
-    const t = new Date().toDateString();
-    let d = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (!d) d = { xp: 0, gold: false, freeGot: [], goldGot: [], day: t, merges: 0, taps: 0, boxes: 0, qGot: [] };
-    if (d.day !== t) { d.day = t; d.merges = 0; d.taps = 0; d.boxes = 0; d.qGot = []; }
-    return d;
-  }
-  function saveP(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
-
-  // 3D-иконки: монеты-лапки, пакетики с рыбками, Сияющий Мифик-Кейс и Герой Кибер-Самурай на 50 ур.
-  window.passSvgV3 = function(ic, sz) {
+  window.getPassIcon26 = function(ic, sz) {
     const s = sz || 32;
     if (ic === 'pf' || ic === 'pg') {
       const g = ic === 'pg';
@@ -12987,15 +12728,15 @@ setInterval(() => {
       return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><path d="M22,15H42L38,22H26Z" fill="#fde047"/><path d="M18,22Q12,48 22,56H42Q52,48 46,22Z" fill="' + (g ? '#f59e0b' : '#0284c7') + '" stroke="#0f172a" stroke-width="2.5"/><ellipse cx="33" cy="40" rx="10" ry="6" fill="#38bdf8"/><polygon points="22,40 16,35 16,45" fill="#38bdf8"/></svg>';
     }
     if (ic === 'mystic') {
-      return '<svg class="mystic-chest-glow" width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><polygon points="32,2 38,14 52,8 44,20 60,24 46,32 58,44 42,42 46,58 32,48 18,58 22,42 6,44 18,32 4,24 20,20 12,8 26,14" fill="rgba(253,224,71,0.4)"/><rect x="11" y="27" width="42" height="27" rx="5" fill="#7f1d1d" stroke="#fde047" stroke-width="2.4"/><path d="M9,27Q13,12 32,12Q51,12 55,27Z" fill="#ef4444" stroke="#fde047" stroke-width="2.4"/><rect x="27" y="13" width="10" height="40" fill="#fde047"/></svg>';
+      return '<svg class="mystic-glow-icon" width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><polygon points="32,2 38,14 52,8 44,20 60,24 46,32 58,44 42,42 46,58 32,48 18,58 22,42 6,44 18,32 4,24 20,20 12,8 26,14" fill="rgba(253,224,71,0.45)"/><rect x="11" y="27" width="42" height="27" rx="5" fill="#7f1d1d" stroke="#fde047" stroke-width="2.4"/><path d="M9,27Q13,12 32,12Q51,12 55,27Z" fill="#ef4444" stroke="#fde047" stroke-width="2.4"/><rect x="27" y="13" width="10" height="40" fill="#fde047"/></svg>';
     }
     if (ic === 'samurai') {
-      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="rgba(56,189,248,0.28)"/><line x1="10" y1="54" x2="54" y2="10" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="34" r="18" fill="#f8fafc" stroke="#1e1b4b" stroke-width="2.5"/><polygon points="16,22 14,8 26,18" fill="#1e1b4b"/><polygon points="48,22 50,8 38,18" fill="#1e1b4b"/><rect x="20" y="29" width="24" height="7" rx="3.5" fill="#38bdf8"/></svg>';
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="rgba(56,189,248,0.3)"/><line x1="10" y1="54" x2="54" y2="10" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="34" r="18" fill="#f8fafc" stroke="#1e1b4b" stroke-width="2.5"/><polygon points="16,22 14,8 26,18" fill="#1e1b4b"/><polygon points="48,22 50,8 38,18" fill="#1e1b4b"/><rect x="20" y="29" width="24" height="7" rx="3.5" fill="#38bdf8"/></svg>';
     }
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="28" rx="5" fill="#065f46" stroke="#0f172a" stroke-width="2.5"/><path d="M8,26Q12,12 32,12Q52,12 56,26Z" fill="#34d399" stroke="#0f172a" stroke-width="2.5"/><rect x="27" y="13" width="10" height="40" fill="#fde047"/></svg>';
   };
 
-  window.tierInfoV3 = function(lvl) {
+  window.getPassTier26 = function(lvl) {
     let f = { t: 'sec', v: 15 + Math.floor(lvl * 0.5), ic: 'pf', lb: '+' + (15 + Math.floor(lvl * 0.5)) + 'с 🐾' };
     let g = { t: 'sec', v: 45 + lvl, ic: 'pg', lb: '+' + (45 + lvl) + 'с 🐾' };
     if (lvl % 5 === 0 && lvl < 50) { f = { t: 'fish', v: 1, ic: 'ff', lb: '+1 🐟' }; g = { t: 'fish', v: lvl >= 30 ? 3 : 2, ic: 'fg', lb: '+' + (lvl >= 30 ? 3 : 2) + ' 🐟' }; }
@@ -13004,17 +12745,40 @@ setInterval(() => {
     if (lvl === 50) { f = { t: 'box_f', fish: 3, sec: 120, topPet: true, ic: 'box_f', lb: 'Финал Ящик' }; g = { t: 'samurai', ic: 'samurai', lb: 'Герой Самурай' }; }
     return { f: f, g: g };
   };
+  window.playMysticChest26 = function(titleText, prizeText, onDone) {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:radial-gradient(circle,#450a0a 0%,#090d16 90%);z-index:5900;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff';
+    ov.innerHTML =
+      '<div style="font-size:14px;font-weight:900;color:#fde047;margin-bottom:14px">' + titleText + '</div>' +
+      '<div id="mcBox26" class="mystic-shake-box" style="cursor:pointer">' + window.getPassIcon26('mystic', 115) + '</div>' +
+      '<div id="mcSub26" style="font-size:12px;font-weight:800;color:#bae6fd;margin-top:14px">Нажми на сияющий кейс!</div>';
+    document.body.appendChild(ov);
+    let opened = false;
+    ov.onclick = function() {
+      if (opened) return;
+      opened = true;
+      setTimeout(function() {
+        const b = document.getElementById('mcBox26'), s = document.getElementById('mcSub26');
+        if (b) {
+          b.className = '';
+          b.innerHTML = '<div style="background:linear-gradient(180deg,#1e1b4b,#0f172a);border:3px solid #fde047;box-shadow:0 0 28px #f59e0b;border-radius:20px;padding:18px 24px"><div style="font-size:11px;font-weight:900;color:#38bdf8;margin-bottom:6px">ВАША НАГРАДА</div><div style="font-size:17px;font-weight:900;color:#fde047">' + prizeText + '</div></div>';
+        }
+        if (s) s.textContent = 'Нажми в любом месте, чтобы забрать';
+        if (typeof onDone === 'function') onDone();
+        ov.onclick = function() { ov.remove(); };
+      }, 360);
+    };
+  };
 
-  window.claimPassV3 = function(tr, lvl) {
-    const p = getP(), cur = Math.min(50, Math.floor(p.xp / 200) + 1);
+  window.claimPassCell26 = function(tr, lvl) {
+    const p = window.getPassDB26(), cur = Math.min(50, Math.floor(p.xp / 200) + 1);
     if (lvl > cur) { if (typeof toast === 'function') toast('Дойдите до ' + lvl + ' уровня!'); return; }
     if (tr === 'gold' && !p.gold) { alert('Для покупки Gold Pass за 50 Telegram Stars ⭐ напишите админу в личные сообщения!'); return; }
     const arr = tr === 'free' ? p.freeGot : p.goldGot;
     if (arr.includes(lvl)) return;
     arr.push(lvl);
-
-    const rw = window.tierInfoV3(lvl)[tr === 'free' ? 'f' : 'g'];
-    const doneFn = function() {
+    const rw = window.getPassTier26(lvl)[tr === 'free' ? 'f' : 'g'];
+    const applyFn = function() {
       const inc = typeof getTotalInc === 'function' ? (Number(getTotalInc()) || 25) : 25;
       if (rw.t === 'sec' && typeof st !== 'undefined') st.bal += inc * rw.v;
       else if (rw.t === 'fish' && typeof st !== 'undefined') st.fish = (st.fish || 0) + rw.v;
@@ -13028,48 +12792,54 @@ setInterval(() => {
         st.bal += inc * (rw.sec || 60); st.fish = (st.fish || 0) + (rw.fish || 2);
         if (rw.topPet && Array.isArray(st.grid)) { const e = st.grid.indexOf(0); if (e !== -1) st.grid[e] = Math.max(1, st.maxLvl || 1); }
       }
-      saveP(p);
+      window.savePassDB26(p);
       if (typeof save === 'function') save(); if (typeof updUI === 'function') updUI(); if (typeof renderBoard === 'function') renderBoard();
-      window.openMasterPassV3('tracks');
+      window.openPassModal26('tracks');
     };
-
-    if ((rw.t === 'mystic' || rw.t === 'samurai') && typeof window.openMysticBoxAnimationV2 === 'function') {
-      const txt = rw.t === 'samurai' ? 'Эксклюзивный Герой: Кибер-Самурай Кот (+35% доход)!' : ('+' + rw.fish + ' 🐟 + Лапки' + (rw.topPet ? (' + Кот ' + (st.maxLvl || 1) + ' ур.!') : ''));
-      window.openMysticBoxAnimationV2(rw.lb, txt, doneFn);
+    if (rw.t === 'mystic' || rw.t === 'samurai') {
+      const txt = rw.t === 'samurai' ? 'Герой: Кибер-Самурай Кот (+35% доход)!' : ('+' + rw.fish + ' 🐟 + Лапки' + (rw.topPet ? (' + Кот ' + (st.maxLvl || 1) + ' ур.!') : ''));
+      window.playMysticChest26(rw.lb, txt, applyFn);
     } else {
-      doneFn();
+      applyFn();
       if (typeof toast === 'function') toast('Получено: ' + rw.lb);
     }
   };
-  window.openMasterPassV3 = function(tab) {
-    const body = document.getElementById('tabletBody');
-    if (!body) return;
-    body.dataset.catpassOpen = '1';
 
-    const mode = tab || 'tracks', p = getP();
+  window.openPassModal26 = function(tab) {
+    let ov = document.getElementById('catPassModal26');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'catPassModal26';
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(9,13,22,0.9);z-index:5200;display:flex;align-items:center;justify-content:center;padding:12px';
+      document.body.appendChild(ov);
+    }
+    const mode = tab || 'tracks', p = window.getPassDB26();
     const cur = Math.min(50, Math.floor(p.xp / 200) + 1), inXp = p.xp % 200;
     const pct = cur >= 50 ? 100 : Math.round((inXp / 200) * 100);
 
     let h =
-      '<div onclick="var b=document.getElementById(\'tabletBody\');if(b)delete b.dataset.catpassOpen;if(typeof openTabletMenu===\'function\')openTabletMenu();else{var t=document.querySelector(\'[onclick*=winTablet],[onclick*=Tablet]\');if(t)t.click();}" style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;border:1.5px solid #38bdf8;border-radius:10px;padding:7px 10px;margin-bottom:7px;color:#fff;font-size:11px;font-weight:900;cursor:pointer"><span>← В Планшет</span><span style="color:#fde047">КОТО-ПАСС • СЕЗОН 1</span></div>' +
-      '<div style="background:linear-gradient(135deg,#1e1b4b,#311042);border:2px solid #fbbf24;border-radius:14px;padding:9px 10px;margin-bottom:8px;color:#fff">' +
-        '<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:900;color:#fde047">Этап: ' + cur + ' / 50</span><span style="font-size:10px;color:#bae6fd">' + inXp + ' / 200 XP</span></div>' +
-        '<div style="width:100%;height:8px;background:rgba(255,255,255,0.15);border-radius:99px;overflow:hidden;margin-bottom:8px"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#38bdf8,#fde047)"></div></div>' +
-        '<div style="display:flex;gap:6px">' +
-          '<button type="button" onclick="openMasterPassV3(\'tracks\')" style="flex:1;background:' + (mode === 'tracks' ? '#0284c7' : '#334155') + ';color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:5px;font-size:10.5px;font-weight:900;cursor:pointer">Полосы</button>' +
-          '<button type="button" onclick="openMasterPassV3(\'quests\')" style="flex:1;background:' + (mode === 'quests' ? '#0284c7' : '#334155') + ';color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:5px;font-size:10.5px;font-weight:900;cursor:pointer">Квесты</button>' +
-          (!p.gold ? '<button type="button" onclick="alert(\'Для покупки Gold Pass за 50 Telegram Stars ⭐ напишите админу в личные сообщения!\')" style="flex:1.25;background:linear-gradient(180deg,#fde047,#d97706);color:#451a03;border:1.5px solid #fff;border-radius:9px;padding:5px;font-size:10px;font-weight:900;cursor:pointer">Gold 50 ⭐</button>' : '<span style="background:#15803d;color:#fff;border-radius:9px;padding:5px 8px;font-size:10px;font-weight:900">GOLD</span>') +
+      '<div style="background:#0f172a;border:2.5px solid #fbbf24;border-radius:20px;padding:12px;max-width:390px;width:100%;color:#fff;box-shadow:0 12px 35px rgba(0,0,0,0.8)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+          '<button type="button" onclick="var m=document.getElementById(\'catPassModal26\');if(m)m.remove();var tw=document.getElementById(\'tabletWin\');if(tw)tw.style.display=\'flex\';" style="background:#0284c7;color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:5px 10px;font-size:11px;font-weight:900;cursor:pointer">← В Планшет</button>' +
+          '<span style="font-size:12.5px;font-weight:900;color:#fde047">КОТО-ПАСС • СЕЗОН 1</span>' +
         '</div>' +
-      '</div>';
-
+        '<div style="background:linear-gradient(135deg,#1e1b4b,#311042);border:1.5px solid #fbbf24;border-radius:14px;padding:9px 10px;margin-bottom:8px">' +
+          '<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:900;color:#fde047">Этап: ' + cur + ' / 50</span><span style="font-size:10px;color:#bae6fd">' + inXp + ' / 200 XP</span></div>' +
+          '<div style="width:100%;height:8px;background:rgba(255,255,255,0.15);border-radius:99px;overflow:hidden;margin-bottom:8px"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#38bdf8,#fde047)"></div></div>' +
+          '<div style="display:flex;gap:6px">' +
+            '<button type="button" onclick="openPassModal26(\'tracks\')" style="flex:1;background:' + (mode === 'tracks' ? '#0284c7' : '#334155') + ';color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:6px;font-size:11px;font-weight:900;cursor:pointer">Полосы</button>' +
+            '<button type="button" onclick="openPassModal26(\'quests\')" style="flex:1;background:' + (mode === 'quests' ? '#0284c7' : '#334155') + ';color:#fff;border:1.5px solid #38bdf8;border-radius:9px;padding:6px;font-size:11px;font-weight:900;cursor:pointer">Квесты</button>' +
+            (!p.gold ? '<button type="button" onclick="alert(\'Для покупки Gold Pass за 50 Telegram Stars ⭐ напишите админу в личные сообщения!\')" style="flex:1.25;background:linear-gradient(180deg,#fde047,#d97706);color:#451a03;border:1.5px solid #fff;border-radius:9px;padding:6px;font-size:10.5px;font-weight:900;cursor:pointer">Gold 50 ⭐</button>' : '<span style="background:#15803d;color:#fff;border-radius:9px;padding:6px 8px;font-size:10px;font-weight:900">GOLD</span>') +
+          '</div>' +
+        '</div>';
     if (mode === 'tracks') {
       h += '<div style="overflow-x:auto;padding-bottom:6px"><div style="display:flex;gap:6px;width:max-content">';
       for (let i = 1; i <= 50; i++) {
-        const td = window.tierInfoV3(i), ok = i <= cur, fd = p.freeGot.includes(i), gd = p.goldGot.includes(i);
+        const td = window.getPassTier26(i), ok = i <= cur, fd = p.freeGot.includes(i), gd = p.goldGot.includes(i);
         h +=
           '<div style="width:76px;display:flex;flex-direction:column;gap:5px;text-align:center">' +
-            '<div onclick="claimPassV3(\'free\',' + i + ')" style="background:' + (fd ? '#1e293b' : (ok ? '#0369a1' : '#0f172a')) + ';border:2px solid ' + (ok && !fd ? '#38bdf8' : '#334155') + ';border-radius:11px;padding:6px 3px;cursor:pointer;color:#fff"><div style="font-size:8.5px;font-weight:900;color:#7dd3fc">FREE • ' + i + '</div><div style="margin:2px 0;display:flex;justify-content:center">' + window.passSvgV3(td.f.ic, 32) + '</div><div style="font-size:8.5px;font-weight:900">' + (fd ? 'Забрано' : td.f.lb) + '</div></div>' +
-            '<div onclick="claimPassV3(\'gold\',' + i + ')" style="background:' + (gd ? '#292524' : (p.gold && ok ? '#78350f' : '#1c1917')) + ';border:2px solid ' + (p.gold && ok && !gd ? '#fde047' : '#713f12') + ';border-radius:11px;padding:6px 3px;cursor:pointer;color:#fde047"><div style="font-size:8.5px;font-weight:900;color:#fbbf24">' + (p.gold ? 'GOLD • ' + i : '🔒 GOLD') + '</div><div style="margin:2px 0;display:flex;justify-content:center">' + window.passSvgV3(td.g.ic, 32) + '</div><div style="font-size:8.5px;font-weight:900">' + (gd ? 'Забрано' : td.g.lb) + '</div></div>' +
+            '<div onclick="claimPassCell26(\'free\',' + i + ')" style="background:' + (fd ? '#1e293b' : (ok ? '#0369a1' : '#1e293b')) + ';border:2px solid ' + (ok && !fd ? '#38bdf8' : '#334155') + ';border-radius:11px;padding:6px 3px;cursor:pointer"><div style="font-size:8.5px;font-weight:900;color:#7dd3fc">FREE • ' + i + '</div><div style="margin:2px 0;display:flex;justify-content:center">' + window.getPassIcon26(td.f.ic, 32) + '</div><div style="font-size:8.5px;font-weight:900">' + (fd ? 'Забрано' : td.f.lb) + '</div></div>' +
+            '<div onclick="claimPassCell26(\'gold\',' + i + ')" style="background:' + (gd ? '#292524' : (p.gold && ok ? '#78350f' : '#1c1917')) + ';border:2px solid ' + (p.gold && ok && !gd ? '#fde047' : '#713f12') + ';border-radius:11px;padding:6px 3px;cursor:pointer;color:#fde047"><div style="font-size:8.5px;font-weight:900;color:#fbbf24">' + (p.gold ? 'GOLD • ' + i : '🔒 GOLD') + '</div><div style="margin:2px 0;display:flex;justify-content:center">' + window.getPassIcon26(td.g.ic, 32) + '</div><div style="font-size:8.5px;font-weight:900">' + (gd ? 'Забрано' : td.g.lb) + '</div></div>' +
           '</div>';
       }
       h += '</div></div>';
@@ -13077,468 +12847,37 @@ setInterval(() => {
       const qs = [{ id: 'qm', t: 'Сделать 25 слияний', c: p.merges, m: 25, xp: 200 }, { id: 'qt', t: 'Погладить котов 80 раз', c: p.taps, m: 80, xp: 150 }, { id: 'qb', t: 'Открыть 2 посылки', c: p.boxes, m: 2, xp: 250 }];
       qs.forEach(function(q) {
         const ok = q.c >= q.m, cl = p.qGot.includes(q.id);
-        h += '<div style="background:#1e293b;border:2px solid ' + (ok && !cl ? '#4ade80' : '#334155') + ';border-radius:12px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;color:#fff"><div><div style="font-size:11px;font-weight:900">' + q.t + '</div><div style="font-size:10px;color:#94a3b8">' + Math.min(q.c, q.m) + '/' + q.m + ' • +' + q.xp + ' XP</div></div><button type="button" onclick="var s=JSON.parse(localStorage.getItem(\'' + KEY + '\'));if(!s.qGot.includes(\'' + q.id + '\')&&' + q.c + '>=' + q.m + '){s.qGot.push(\'' + q.id + '\');s.xp+=' + q.xp + ';localStorage.setItem(\'' + KEY + '\',JSON.stringify(s));openMasterPassV3(\'quests\');}" style="background:' + (cl ? '#475569' : (ok ? '#16a34a' : '#334155')) + ';color:#fff;border:none;border-radius:9px;padding:6px 10px;font-size:10px;font-weight:900;cursor:pointer">' + (cl ? 'Готово' : (ok ? 'Забрать' : 'В пути')) + '</button></div>';
+        h += '<div style="background:#1e293b;border:2px solid ' + (ok && !cl ? '#4ade80' : '#334155') + ';border-radius:12px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;font-weight:900">' + q.t + '</div><div style="font-size:10px;color:#94a3b8">' + Math.min(q.c, q.m) + '/' + q.m + ' • +' + q.xp + ' XP</div></div><button type="button" onclick="var s=getPassDB26();if(!s.qGot.includes(\'' + q.id + '\')&&' + q.c + '>=' + q.m + '){s.qGot.push(\'' + q.id + '\');s.xp+=' + q.xp + ';savePassDB26(s);openPassModal26(\'quests\');}" style="background:' + (cl ? '#475569' : (ok ? '#16a34a' : '#334155')) + ';color:#fff;border:none;border-radius:9px;padding:6px 10px;font-size:10px;font-weight:900;cursor:pointer">' + (cl ? 'Готово' : (ok ? 'Забрать' : 'В пути')) + '</button></div>';
       });
     }
-    body.innerHTML = h;
+    h += '</div>';
+    ov.innerHTML = h;
   };
 
-  window.renderUltimateCatPass = window.openMasterPassV3;
-
-  const BIG_PAW_V3 =
-    '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))"><polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/><ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/><ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/><circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/></svg>';
-
-  function lockGoldPassTileInTablet() {
-    const body = document.getElementById('tabletBody');
-    if (!body || body.dataset.catpassOpen === '1') return;
-    const tiles = body.querySelectorAll('div, button');
-    for (let i = 0; i < tiles.length; i++) {
-      const tile = tiles[i];
-      const txt = (tile.textContent || '').trim();
-      if ((txt.includes('Кото пропуск') || txt.includes('Кото-Пасс') || txt.includes('Пропуск')) && txt.length < 40) {
-        if (tile.dataset.v3PawBound !== '1') {
-          tile.dataset.v3PawBound = '1';
-          tile.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309) !important;border:2.5px solid #fde047 !important;border-radius:16px !important;padding:8px 4px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:3px !important;color:#fff !important;opacity:1 !important;filter:none !important;cursor:pointer !important;box-shadow:0 4px 12px rgba(251,191,36,0.45) !important';
-          tile.innerHTML = BIG_PAW_V3 + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
-          tile.onclick = function(e) { e.stopImmediatePropagation(); e.preventDefault(); window.openMasterPassV3('tracks'); };
-        }
-        break;
-      }
-    }
-  }
-
-  document.addEventListener('click', function() { setTimeout(lockGoldPassTileInTablet, 25); setTimeout(lockGoldPassTileInTablet, 140); }, true);
-})();
-</script>
-  <script>
-(function forceSwitchToMasterPassV3() {
-  // 1. Перехватываем любой клик по плитке Кото-Пасса в Планшете раньше всех старых скриптов
-  window.addEventListener('click', function(e) {
-    const body = document.getElementById('tabletBody');
-    if (!body || !body.contains(e.target) || body.dataset.catpassOpen === '1') return;
-    const tile = e.target.closest('div, button');
-    if (!tile) return;
-    const txt = (tile.textContent || '').trim();
-    if ((txt.includes('КОТО-ПАСС') || txt.includes('Кото пропуск') || txt.includes('Кото-Пасс')) && txt.length < 40) {
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      if (typeof window.openMasterPassV3 === 'function') {
-        window.openMasterPassV3('tracks');
-      }
-    }
-  }, true);
-
-  // 2. Переопределяем старую функцию на новую V3 с Мифик-Кейсами и Героем Кибер-Самураем на 50 ур.
-  setTimeout(function() {
-    if (typeof window.openMasterPassV3 === 'function') {
-      window.renderUltimateCatPass = window.openMasterPassV3;
-      window.openCleanPassWindow = window.openMasterPassV3;
-      window.openNewCatPassUI = window.openMasterPassV3;
-    }
-  }, 200);
-})();
-</script>
-  <script>
-(function pinGoldenCatPassTileForever() {
-  const PAW_ICON =
-    '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))"><polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/><ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/><ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/><circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/></svg>';
-
-  function enforceTileNow() {
-    const body = document.getElementById('tabletBody');
-    if (!body || body.dataset.catpassOpen === '1') return;
-
-    const tiles = body.querySelectorAll('div, button');
-    for (let i = 0; i < tiles.length; i++) {
-      const tile = tiles[i];
-      const txt = (tile.textContent || '').trim();
-      if ((txt.includes('Кото пропуск') || txt.includes('Кото-Пасс') || txt.includes('Закрыто')) && txt.length < 40) {
-        if (tile.dataset.v3PawBound !== '1') {
-          tile.dataset.v3PawBound = '1';
-          tile.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309) !important;border:2.5px solid #fde047 !important;border-radius:16px !important;padding:8px 4px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:3px !important;color:#fff !important;opacity:1 !important;filter:none !important;cursor:pointer !important;box-shadow:0 4px 12px rgba(251,191,36,0.45) !important';
-          tile.innerHTML = PAW_ICON + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
-          tile.onclick = function(e) {
-            e.stopImmediatePropagation();
-            e.preventDefault();
-            if (typeof window.openMasterPassV3 === 'function') window.openMasterPassV3('tracks');
-          };
-        }
-        break;
-      }
-    }
-  }
-
-  const mo = new MutationObserver(enforceTileNow);
-  mo.observe(document.body, { childList: true, subtree: true, characterData: true });
-  setInterval(enforceTileNow, 250);
-})();
-</script>
-  <script>
-(function preventClosedTextInsidePassTile() {
-  const PAW_ICON =
-    '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))"><polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/><ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/><ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/><circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/></svg>';
+  const BIG_PAW_26 = '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))"><polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/><ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/><ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/><circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/></svg>';
 
   setInterval(function() {
-    const body = document.getElementById('tabletBody');
-    if (!body || body.dataset.catpassOpen === '1') return;
-
-    const tiles = body.querySelectorAll('div, button');
-    for (let i = 0; i < tiles.length; i++) {
-      const tile = tiles[i];
-      const txt = (tile.textContent || '').trim();
-      // Срабатывает ТОЛЬКО если игра снова вернула старую надпись «Кото пропуск» или «Закрыто»
-      if ((txt.includes('Кото пропуск') || txt.includes('Закрыто')) && txt.length < 40) {
-        tile.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309) !important;border:2.5px solid #fde047 !important;border-radius:16px !important;padding:8px 4px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:3px !important;color:#fff !important;opacity:1 !important;filter:none !important;cursor:pointer !important;box-shadow:0 4px 12px rgba(251,191,36,0.45) !important';
-        tile.innerHTML = PAW_ICON + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
-        tile.onclick = function(e) {
-          e.stopImmediatePropagation();
-          e.preventDefault();
-          if (typeof window.openMasterPassV3 === 'function') window.openMasterPassV3('tracks');
-        };
-        break;
-      }
-    }
-  }, 150);
-})();
-</script>
-  <script>
-(function mountIndependentCatPassTileForever() {
-  const PAW_SVG =
-    '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))">' +
-      '<polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
-      '<ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/>' +
-      '<ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/>' +
-      '<circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="21" cy="36" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="3.5" fill="#fbbf24"/>' +
-    '</svg>';
-
-  setInterval(function() {
-    const body = document.getElementById('tabletBody');
-    if (!body || body.dataset.catpassOpen === '1') return;
-
-    // 1. Прячем старую системную плитку «Кото пропуск / Закрыто»
-    let gridContainer = null;
-    body.querySelectorAll('div, button').forEach(function(el) {
-      if (el.id === 'myCustomGoldCatPassTile') return;
-      const t = (el.textContent || '').trim();
-      if ((t.includes('Кото пропуск') || t.includes('Закрыто')) && t.length < 40) {
-        if (el.parentElement) gridContainer = el.parentElement;
-        el.style.display = 'none';
-      }
-    });
-
-    // 2. Вставляем нашу независимую золотую плитку с большой 3D-Лапкой (если её ещё нет)
-    if (gridContainer && !document.getElementById('myCustomGoldCatPassTile')) {
-      const card = document.createElement('div');
-      card.id = 'myCustomGoldCatPassTile';
-      card.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309);border:2.5px solid #fde047;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(251,191,36,0.45)';
-      card.innerHTML = PAW_SVG + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
-      card.onclick = function(e) {
-        e.stopPropagation();
-        if (typeof window.openMasterPassV3 === 'function') window.openMasterPassV3('tracks');
-      };
-      gridContainer.appendChild(card);
-    }
-  }, 200);
-})();
-</script>
-  <script>
-(function singleReplacedGoldPassTileOnly() {
-  const BIG_PAW_CARD_INNER =
-    '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))">' +
-      '<polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
-      '<ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/>' +
-      '<ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/>' +
-      '<circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="21" cy="36" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="3.5" fill="#fbbf24"/>' +
-    '</svg>' +
-    '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
-
-  function replaceClosedTileInPlace() {
-    const body = document.getElementById('tabletBody');
-    if (!body) return;
-
-    // 1. Удаляем лишние дубликаты, если ранее добавлялась вторая карточка
-    const extra = document.getElementById('myCustomGoldCatPassTile');
-    if (extra) extra.remove();
-
-    // 2. Ищем прямого потомка сетки меню Планшета, внутри которого есть «Кото пропуск» или «Закрыто»
-    const grid = body.firstElementChild;
-    if (!grid) return;
-
-    Array.from(grid.children).forEach(function(slot) {
-      const txt = (slot.textContent || '').trim();
-      if (txt.includes('Кото пропуск') || txt.includes('Закрыто') || txt.includes('КОТО-ПАСС')) {
-        if (slot.dataset.singlePawReplaced !== '1' || txt.includes('Закрыто')) {
-          slot.dataset.singlePawReplaced = '1';
-          slot.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309) !important;border:2.5px solid #fde047 !important;border-radius:16px !important;padding:8px 4px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:3px !important;color:#fff !important;opacity:1 !important;filter:none !important;cursor:pointer !important;box-shadow:0 4px 12px rgba(251,191,36,0.45) !important';
-          slot.innerHTML = BIG_PAW_CARD_INNER;
-          slot.onclick = function(e) {
-            e.stopImmediatePropagation();
-            e.preventDefault();
-            if (typeof window.openPurePassUI === 'function') window.openPurePassUI('tracks');
-            else if (typeof window.openMasterPassV3 === 'function') window.openMasterPassV3('tracks');
-          };
-        }
-      }
-    });
-  }
-
-  const obs = new MutationObserver(replaceClosedTileInPlace);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-  <script>
-(function interceptInnerHTMLForCatPass() {
-  const PAW_TILE_HTML =
-    '<div id="pureGoldPassTile" onclick="event.stopPropagation();if(typeof openPurePassUI===\'function\')openPurePassUI(\'tracks\');else if(typeof openMasterPassV3===\'function\')openMasterPassV3(\'tracks\');" style="background:linear-gradient(135deg,#f59e0b,#b45309);border:2.5px solid #fde047;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(251,191,36,0.45)">' +
-      '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))">' +
-        '<polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
-        '<ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/>' +
-        '<ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/>' +
-        '<circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="21" cy="36" r="3.5" fill="#fbbf24"/>' +
-        '<circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="3.5" fill="#fbbf24"/>' +
-        '<circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="3.5" fill="#fbbf24"/>' +
-        '<circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="3.5" fill="#fbbf24"/>' +
-      '</svg>' +
-      '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>' +
-    '</div>';
-
-  const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
-  if (desc && desc.set) {
-    Object.defineProperty(Element.prototype, 'innerHTML', {
-      get: desc.get,
-      set: function(val) {
-        if (this.id === 'tabletBody' && typeof val === 'string' && (val.includes('Кото пропуск') || val.includes('Закрыто')) && !val.includes('КОТО-ПАСС • СЕЗОН 1')) {
-          // Подменяем блок старой закрытой плитки прямо в строке HTML до вставки в DOM
-          val = val.replace(/<div[^>]*>(?:(?!<\/div>).)*?(?:Кото пропуск|Закрыто)(?:(?!<\/div>).)*?<\/div>/gi, PAW_TILE_HTML);
-        }
-        return desc.set.call(this, val);
-      }
-    });
-  }
-})();
-</script>
-  <script>
-(function revealClosedTileSelector() {
-  setTimeout(function() {
-    document.addEventListener('click', function(e) {
-      const body = document.getElementById('tabletBody');
-      if (!body) return;
-      const html = body.innerHTML;
-      const idx = html.search(/пропуск|закрыт|pass/i);
-      if (idx !== -1) {
-        const snippet = html.slice(Math.max(0, idx - 120), Math.min(html.length, idx + 150));
-        alert('СКОПИРУЙ ЭТО МНЕ:\n\n' + snippet);
-      }
-    }, { once: true });
-  }, 500);
-})();
-</script>
-  <script>
-(function findClosedTileAnywhere() {
-  document.addEventListener('click', function(e) {
-    const all = document.querySelectorAll('div, button, span');
-    for (let i = 0; i < all.length; i++) {
-      const el = all[i];
-      if (el.children.length > 3) continue;
-      const t = (el.textContent || '').trim();
-      if ((t.includes('Кото пропуск') || t.includes('Закрыто')) && t.length < 40) {
-        alert('НАШЁЛ:\nРодитель: ' + (el.parentElement ? el.parentElement.id || el.parentElement.className : 'нет') + '\nHTML: ' + el.outerHTML.slice(0, 220));
-        break;
-      }
-    }
-  }, true);
-})();
-</script>
-  <script>
-(function finalPermanentPassLock2026() {
-  const PAW_HTML =
-    '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))">' +
-      '<polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
-      '<ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/>' +
-      '<ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/>' +
-      '<circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="21" cy="36" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="3.5" fill="#fbbf24"/>' +
-    '</svg>' +
-    '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
-
-  function openOurPass() {
-    if (typeof window.openPurePassUI === 'function') window.openPurePassUI('tracks');
-    else if (typeof window.openMasterPassV3 === 'function') window.openMasterPassV3('tracks');
-  }
-
-  // 1. Постоянная защита всех плиток в Планшете от отката в «Закрыто»
-  function fixAllPassTilesNow() {
-    document.querySelectorAll('div, button').forEach(function(el) {
-      if (el.children.length > 3) return;
-      const t = (el.textContent || '').trim();
-      if ((t.includes('Кото пропуск') || t.includes('Закрыто')) && t.length < 36) {
-        el.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309) !important;border:2.5px solid #fde047 !important;border-radius:16px !important;padding:8px 4px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:3px !important;color:#fff !important;opacity:1 !important;filter:none !important;cursor:pointer !important;box-shadow:0 4px 12px rgba(251,191,36,0.45) !important';
-        el.innerHTML = PAW_HTML;
-        el.onclick = function(e) { e.stopImmediatePropagation(); e.preventDefault(); openOurPass(); };
-      }
-    });
-  }
-
-  // 2. Перехват любого клика по элементу, который пытается показать «Скоро» или «Закрыто»
-  document.addEventListener('click', function(e) {
-    const el = e.target && e.target.closest ? e.target.closest('div, button') : null;
-    if (!el) return;
-    const t = (el.textContent || '').trim();
-    if ((t.includes('Кото пропуск') || t.includes('КОТО-ПАСС') || t.includes('Закрыто')) && t.length < 40) {
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      openOurPass();
-    }
-    setTimeout(fixAllPassTilesNow, 20);
-    setTimeout(fixAllPassTilesNow, 120);
-  }, true);
-
-  setInterval(fixAllPassTilesNow, 250);
-})();
-</script>
-  <script>
-(function tabletPassWithBackButtonAndLock() {
-  const BIG_PAW_SVG =
-    '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))">' +
-      '<polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
-      '<ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/>' +
-      '<ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/>' +
-      '<circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="21" cy="36" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="3.5" fill="#fbbf24"/>' +
-    '</svg>';
-
-  // 1. Заменяем кнопку «✕ Закрыть» внутри окна пропуска на «← В Планшет»
-  const prevOpenModal = window.openStandaloneCatPassModal;
-  if (typeof prevOpenModal === 'function') {
-    window.openStandaloneCatPassModal = function(tab) {
-      prevOpenModal(tab);
-      const modal = document.getElementById('standaloneCatPassOverlay');
-      if (!modal) return;
-      const closeBtn = modal.querySelector('button[onclick*="standaloneCatPassOverlay"]');
-      if (closeBtn) {
-        closeBtn.textContent = '← В Планшет';
-        closeBtn.style.background = '#0284c7';
-        closeBtn.style.borderColor = '#38bdf8';
-      }
-    };
-  }
-
-  // 2. Жёстко прячем старую закрытую ячейку и держим только нашу плитку «КОТО-ПАСС» в Планшете
-  function syncTabletPassTileOnly() {
-    const body = document.getElementById('tabletBody');
-    if (!body) return;
-
+    const tw = document.getElementById('tabletWin');
+    if (!tw) return;
     let grid = null;
-    body.querySelectorAll('div, button').forEach(function(el) {
-      if (el.id === 'strictTabletGoldPassTile') return;
+    tw.querySelectorAll('div, button').forEach(function(el) {
+      if (el.id === 'goldPassCard26' || el.children.length > 4) return;
       const t = (el.textContent || '').trim();
       if ((t.includes('Кото пропуск') || t.includes('Закрыто')) && t.length < 40) {
         if (el.parentElement) grid = el.parentElement;
         el.style.setProperty('display', 'none', 'important');
       }
     });
-
-    if (grid && !document.getElementById('strictTabletGoldPassTile')) {
-      const tile = document.createElement('div');
-      tile.id = 'strictTabletGoldPassTile';
-      tile.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309);border:2.5px solid #fde047;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(251,191,36,0.45)';
-      tile.innerHTML = BIG_PAW_SVG + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
-      tile.onclick = function(e) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        if (typeof window.openStandaloneCatPassModal === 'function') {
-          window.openStandaloneCatPassModal('tracks');
-        }
-      };
-      grid.appendChild(tile);
+    if (grid && !document.getElementById('goldPassCard26')) {
+      const card = document.createElement('div');
+      card.id = 'goldPassCard26';
+      card.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309);border:2.5px solid #fde047;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(251,191,36,0.45)';
+      card.innerHTML = BIG_PAW_26 + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
+      card.onclick = function(e) { e.stopImmediatePropagation(); e.preventDefault(); window.openPassModal26('tracks'); };
+      grid.appendChild(card);
     }
-  }
-
-  // Запускаем при любом клике по экрану (сразу и после анимации вкладок) и при изменении DOM
-  document.addEventListener('click', function() {
-    syncTabletPassTileOnly();
-    setTimeout(syncTabletPassTileOnly, 40);
-    setTimeout(syncTabletPassTileOnly, 180);
-  }, true);
-
-  const obs = new MutationObserver(syncTabletPassTileOnly);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
+  }, 200);
 })();
-</script>
-  <script>
-(function globalPassCleanerAndLocker() {
-  const BIG_PAW_SVG =
-    '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))">' +
-      '<polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
-      '<ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/>' +
-      '<ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/>' +
-      '<circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="21" cy="36" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="3.5" fill="#fbbf24"/>' +
-      '<circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="3.5" fill="#fbbf24"/>' +
-    '</svg>';
-
-  function nukeClosedTileEverywhere() {
-    // 1. Ищем по ВСЕМУ экрану (не только в tabletBody) любую карточку со словами «Кото пропуск» или «Закрыто»
-    const allEls = document.querySelectorAll('div, button, li, a');
-    for (let i = 0; i < allEls.length; i++) {
-      const el = allEls[i];
-      if (el.id === 'globalGoldCatPassCard' || el.closest('#standaloneCatPassOverlay')) continue;
-      if (el.children.length > 4) continue;
-
-      const txt = (el.textContent || '').trim();
-      if ((txt.includes('Кото пропуск') || txt.includes('Закрыто')) && txt.length < 45) {
-        const parent = el.parentElement;
-        el.style.setProperty('display', 'none', 'important');
-
-        // Ставим нашу золотую плитку прямо в того же родителя (если её там ещё нет)
-        if (parent && !parent.querySelector('#globalGoldCatPassCard')) {
-          const card = document.createElement('div');
-          card.id = 'globalGoldCatPassCard';
-          card.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309);border:2.5px solid #fde047;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(251,191,36,0.45)';
-          card.innerHTML = BIG_PAW_SVG + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
-          card.onclick = function(e) {
-            e.stopImmediatePropagation();
-            e.preventDefault();
-            if (typeof window.openStandaloneCatPassModal === 'function') {
-              window.openStandaloneCatPassModal('tracks');
-            }
-          };
-          parent.appendChild(card);
-        }
-      }
-    }
-  }
-
-  // Запускаем при любом изменении экрана и каждом клике
-  const globalObs = new MutationObserver(nukeClosedTileEverywhere);
-  globalObs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  document.addEventListener('click', function() {
-    nukeClosedTileEverywhere();
-    setTimeout(nukeClosedTileEverywhere, 50);
-  }, true);
-  setInterval(nukeClosedTileEverywhere, 300);
-})();
-</script>
-  <script>
-document.addEventListener('click', function(e) {
-  const el = e.target;
-  const info = 'TAG:' + el.tagName + ' | ID:' + el.id + ' | CLASS:' + el.className + ' | PARENT:' + (el.parentElement ? el.parentElement.outerHTML.slice(0, 260) : '');
-  if (navigator.clipboard) navigator.clipboard.writeText(info).catch(function(){});
-  prompt('Скопируй эту строку и отправь мне:', info);
-}, true);
 </script>
 </body>
 </html>
-
-
-
