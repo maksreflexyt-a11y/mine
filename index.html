@@ -12924,5 +12924,84 @@ setInterval(() => {
   }, 200);
 })();
 </script>
+  <style>
+/* Строго один крестик в шапке Планшета */
+#tabletWin .win-head button:not(:first-of-type),
+#tabletWin .win-head .btn-x:nth-of-type(n+2) {
+  display: none !important;
+}
+</style>
+
+<script>
+(function masterStabilizeTabletAndSinglePass() {
+  // 1. Очищаем старые лишние таймеры, которые вызывали мерцание и дублирование
+  for (let id = 1; id < 9999; id++) {
+    try { clearInterval(id); } catch (e) {}
+  }
+
+  // 2. Восстанавливаем штатную работу открытия/закрытия Планшета (#tabletWin)
+  const tw = document.getElementById('tabletWin');
+  if (tw) {
+    tw.style.removeProperty('display');
+    const xBtns = tw.querySelectorAll('.win-head button, .btn-x');
+    xBtns.forEach(function(btn, idx) {
+      if (idx > 0) {
+        btn.remove(); // Удаляем лишний второй крестик физически
+      } else {
+        btn.style.removeProperty('display');
+        btn.onclick = function(e) {
+          e.stopPropagation();
+          if (typeof window.closeWin === 'function') window.closeWin('tabletWin');
+          tw.style.display = 'none';
+        };
+      }
+    });
+  }
+
+  // Гарантируем, что любая кнопка открытия Планшета снова делает его видимым
+  document.addEventListener('click', function(e) {
+    const t = e.target && e.target.closest ? e.target.closest('button, div') : null;
+    if (!t) return;
+    const txt = (t.textContent || '').trim();
+    const oc = t.getAttribute('onclick') || '';
+    if (oc.includes('tabletWin') || txt === 'Планшет' || txt.includes('📱')) {
+      const win = document.getElementById('tabletWin');
+      if (win) {
+        win.style.display = 'flex';
+        if (typeof window.openWin === 'function') window.openWin('tabletWin');
+      }
+    }
+  }, true);
+
+  // 3. Одноразово (без setInterval и без мерцания!) оставляем ровно ОДНУ плитку КОТО-ПАСС
+  const obs = new MutationObserver(function() {
+    const win = document.getElementById('tabletWin');
+    if (!win) return;
+
+    // Удаляем лишние крестики, если появились
+    const xs = win.querySelectorAll('.win-head button, .btn-x');
+    for (let i = 1; i < xs.length; i++) xs[i].remove();
+
+    // Удаляем дубликаты плитки КОТО-ПАСС (оставляем только самую первую)
+    const cards = Array.from(win.querySelectorAll('#goldPassTile32, [id^="goldPass"]'));
+    for (let i = 1; i < cards.length; i++) cards[i].remove();
+
+    // Если открыта вкладка Коллекция / Магазин / Настройки — скрываем плитку пропуска
+    const mainPass = cards[0];
+    if (mainPass) {
+      const inSubTab = Array.from(win.querySelectorAll('button, div')).some(function(el) {
+        if (el.children.length > 2) return false;
+        const s = (el.textContent || '').trim();
+        return (s === '← Назад' || s === 'Назад' || s.includes('← В меню')) && el.offsetParent !== null;
+      });
+      mainPass.style.display = inSubTab ? 'none' : 'flex';
+    }
+  });
+
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
+
+
