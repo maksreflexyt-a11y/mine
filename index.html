@@ -13340,6 +13340,69 @@ setInterval(() => {
   }, 30000);
 })();
 </script>
+  <style>
+/* Наглухо скрываем любые карточки пропуска по ID и возвращаем штатный крестик в шапке Планшета */
+#goldPassTile32, #goldPassTile31, #goldPassCard29, #goldPassCard28, #goldPassCard27,
+#finalTabletPassCard, #strictTabletGoldPassTile, #globalGoldCatPassCard, #myCustomGoldCatPassTile,
+#tabletHeaderPassBanner30, #catPassModal32, #catPassModal27, #catPassModal26, #standaloneCatPassOverlay {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#tabletWin .win-head .btn-x,
+#tabletWin .win-head .pad-close-x {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
+}
+</style>
+
+<script>
+(function purgeAllPassTilesAndKeepCloseX() {
+  function cleanTabletNow() {
+    const tw = document.getElementById('tabletWin');
+    if (!tw) return;
+
+    // 1. Физически удаляем любую плитку со словами КОТО-ПАСС, Кото пропуск или Закрыто
+    tw.querySelectorAll('div, button, span, li, a').forEach(function(el) {
+      if (el.closest('.win-head') || el.children.length > 4) return;
+      const t = (el.textContent || '').trim();
+      if ((t.includes('КОТО-ПАСС') || t.includes('Кото пропуск') || t.includes('Закрыто')) && t.length < 45) {
+        let card = el;
+        while (card && card.parentElement && card.parentElement !== tw && card.parentElement.children.length < 4) {
+          card = card.parentElement;
+        }
+        if (card && card !== tw) card.remove();
+      }
+    });
+
+    // 2. Убеждаемся, что в шапке Планшета есть рабочий крестик закрытия «✖»
+    const head = tw.querySelector('.win-head');
+    if (head && !head.querySelector('#guaranteedTabletExitX')) {
+      const btn = document.createElement('button');
+      btn.id = 'guaranteedTabletExitX';
+      btn.type = 'button';
+      btn.textContent = '✖';
+      btn.style.cssText = 'background:#ef4444;color:#fff;border:2px solid #fca5a5;border-radius:9px;padding:3px 10px;font-size:13px;font-weight:900;cursor:pointer;margin-left:auto;z-index:9999';
+      btn.onclick = function(e) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        tw.style.display = 'none';
+        tw.classList.remove('open', 'active', 'show');
+        if (typeof window.closeWin === 'function') window.closeWin('tabletWin');
+      };
+      head.appendChild(btn);
+    }
+  }
+
+  const mo = new MutationObserver(cleanTabletNow);
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(cleanTabletNow, 200);
+})();
+</script>
 </body>
 </html>
 
