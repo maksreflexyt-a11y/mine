@@ -13403,6 +13403,70 @@ setInterval(() => {
   setInterval(cleanTabletNow, 200);
 })();
 </script>
+  <style>
+#goldPassTile32, #goldPassTile31, #goldPassCard29, #goldPassCard28, #goldPassCard27,
+#finalTabletPassCard, #strictTabletGoldPassTile, #globalGoldCatPassCard, #myCustomGoldCatPassTile,
+#tabletHeaderPassBanner30, #catPassModal32, #catPassModal27, #catPassModal26, #standaloneCatPassOverlay {
+  display: none !important;
+}
+#tabletWin .win-head .btn-x,
+#tabletWin .win-head .pad-close-x {
+  display: inline-flex !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+</style>
+
+<script>
+(function safeLightBootAndClean() {
+  // 1. Быстрая и лёгкая загрузка стартового экрана до 100%
+  let p = 0;
+  const bootTimer = setInterval(function() {
+    p += 20;
+    if (p > 100) p = 100;
+    const fill = document.getElementById('winterLoadFill');
+    const txt = document.getElementById('winterLoadTxt');
+    const btn = document.getElementById('playStartBtn');
+    if (fill) fill.style.width = p + '%';
+    if (txt) txt.textContent = p < 100 ? ('Загружаем Кафе... ' + p + '%') : 'Кафе готово! 100%';
+    if (p >= 100) {
+      if (btn) btn.style.display = 'block';
+      clearInterval(bootTimer);
+    }
+  }, 120);
+
+  // 2. Раз в секунду мягко прячем старые плитки пропуска/закрыто в Планшете и держим крестик ✖
+  setInterval(function() {
+    const tw = document.getElementById('tabletWin');
+    if (!tw) return;
+
+    tw.querySelectorAll('div, button, span').forEach(function(el) {
+      if (el.closest('.win-head') || el.children.length > 3) return;
+      const t = (el.textContent || '').trim();
+      if ((t === 'КОТО-ПАСС' || t === 'Кото пропуск' || t === 'Закрыто') && t.length < 30) {
+        const card = el.parentElement && el.parentElement !== tw && el.parentElement.children.length <= 3 ? el.parentElement : el;
+        card.style.display = 'none';
+      }
+    });
+
+    const head = tw.querySelector('.win-head');
+    if (head && !head.querySelector('#safeExitX')) {
+      const x = document.createElement('button');
+      x.id = 'safeExitX';
+      x.type = 'button';
+      x.textContent = '✖';
+      x.style.cssText = 'background:#ef4444;color:#fff;border:2px solid #fca5a5;border-radius:9px;padding:3px 10px;font-size:13px;font-weight:900;cursor:pointer;margin-left:auto';
+      x.onclick = function(e) {
+        e.stopPropagation();
+        tw.style.display = 'none';
+        tw.classList.remove('open', 'active', 'show');
+        if (typeof window.closeWin === 'function') window.closeWin('tabletWin');
+      };
+      head.appendChild(x);
+    }
+  }, 1000);
+})();
+</script>
 </body>
 </html>
 
