@@ -12855,5 +12855,74 @@ setInterval(() => {
   }, 150);
 })();
 </script>
+  <style>
+/* Оставляем строго один аккуратный крестик закрытия в шапке Планшета */
+#tabletWin .win-head .btn-x:not(.pad-close-x) {
+  display: none !important;
+}
+#tabletWin .win-head .pad-close-x {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+</style>
+
+<script>
+(function fixTabletReopenSingleXAndSinglePass() {
+  // 1. Возвращаем нормальное открытие Планшета, если ранее завис inline-стиль display:none
+  const twInit = document.getElementById('tabletWin');
+  if (twInit && twInit.style.display === 'none') {
+    twInit.style.removeProperty('display');
+    twInit.classList.remove('open', 'active', 'show');
+  }
+
+  // Перехватываем клик по кнопке открытия Планшета внизу экрана, чтобы гарантированно снимать display:none
+  document.addEventListener('click', function(e) {
+    const opener = e.target && e.target.closest ? e.target.closest('[onclick*="tabletWin"], [data-win="tabletWin"], #btnPad, .pad-btn') : null;
+    if (opener) {
+      const tw = document.getElementById('tabletWin');
+      if (tw) tw.style.removeProperty('display');
+    }
+  }, true);
+
+  setInterval(function() {
+    const tw = document.getElementById('tabletWin');
+    if (!tw) return;
+
+    // 2. Чиним единственный крестик закрытия (закрываем штатно, не ломая повторное открытие)
+    const xBtn = tw.querySelector('.win-head .pad-close-x') || tw.querySelector('.win-head .btn-x');
+    if (xBtn && !xBtn.dataset.cleanCloseBound) {
+      xBtn.dataset.cleanCloseBound = '1';
+      xBtn.onclick = function(e) {
+        e.stopPropagation();
+        tw.style.removeProperty('display');
+        tw.classList.remove('open', 'active', 'show');
+        if (typeof window.closeWin === 'function') window.closeWin('tabletWin');
+      };
+    }
+
+    // 3. Оставляем строго ОДНУ плитку КОТО-ПАСС (удаляем любые дубликаты по тексту или ID)
+    let foundPassCount = 0;
+    tw.querySelectorAll('div, button').forEach(function(el) {
+      if (el.closest('.win-head') || el.children.length > 4) return;
+      const t = (el.textContent || '').trim();
+      if (t === 'КОТО-ПАСС' || el.id === 'goldPassTile32') {
+        const card = (el.id === 'goldPassTile32') ? el : (el.parentElement && el.parentElement.id === 'goldPassTile32' ? el.parentElement : el);
+        if (card.dataset.countedPassFrame === '1') return;
+        card.dataset.countedPassFrame = '1';
+        foundPassCount++;
+        if (foundPassCount > 1) {
+          card.remove();
+        }
+      }
+    });
+    tw.querySelectorAll('[data-counted-pass-frame]').forEach(function(el) {
+      delete el.dataset.countedPassFrame;
+    });
+  }, 200);
+})();
+</script>
 </body>
 </html>
