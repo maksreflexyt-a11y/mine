@@ -13001,6 +13001,24 @@ setInterval(() => {
   obs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+  <script>
+(function forceFinishWinterLoad() {
+  let p = 10;
+  const t = setInterval(function() {
+    p += 15;
+    if (p > 100) p = 100;
+    const fill = document.getElementById('winterLoadFill');
+    const txt = document.getElementById('winterLoadTxt');
+    const btn = document.getElementById('playStartBtn');
+    if (fill) fill.style.width = p + '%';
+    if (txt) txt.textContent = p < 100 ? ('Загружаем Кафе... ' + p + '%') : 'Кафе готово к открытию! 100%';
+    if (p >= 100) {
+      if (btn) btn.style.display = 'block';
+      clearInterval(t);
+    }
+  }, 150);
+})();
+</script>
 </body>
 </html>
 
