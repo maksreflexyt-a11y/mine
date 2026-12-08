@@ -12805,5 +12805,55 @@ setInterval(() => {
   }, 200);
 })();
 </script>
+  <style>
+/* Возвращаем рабочий крестик выхода из Планшета */
+#tabletWin .win-head .btn-x,
+#tabletWin .pad-close-x {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: auto !important;
+  z-index: 99 !important;
+  cursor: pointer !important;
+}
+</style>
+
+<script>
+(function fixSinglePassTileAndTabletCloseBtn() {
+  setInterval(function() {
+    const tw = document.getElementById('tabletWin');
+    if (!tw) return;
+
+    // 1. Чиним крестик выхода из Планшета
+    tw.querySelectorAll('.win-head button, .btn-x').forEach(function(xBtn) {
+      xBtn.style.setProperty('display', 'inline-flex', 'important');
+      xBtn.onclick = function(e) {
+        e.stopPropagation();
+        if (typeof window.closeWin === 'function') window.closeWin('tabletWin');
+        tw.style.display = 'none';
+      };
+    });
+
+    // 2. Удаляем любые дубликаты плитки КОТО-ПАСС (оставляем строго 1)
+    const allPassCards = tw.querySelectorAll('#goldPassTile32, #goldPassTile31, #goldPassCard29, #goldPassCard28, #goldPassCard27');
+    if (allPassCards.length > 1) {
+      for (let i = 1; i < allPassCards.length; i++) {
+        allPassCards[i].remove();
+      }
+    }
+
+    // 3. Если открыта вкладка «Коллекция / Альбом / Магазин» (есть кнопка «Назад»), прячем плитку пропуска, чтобы она не мешала внутри вкладки
+    const mainCard = allPassCards[0];
+    if (mainCard) {
+      const hasBackBtn = Array.from(tw.querySelectorAll('button, div')).some(function(el) {
+        if (el.children.length > 2) return false;
+        const t = (el.textContent || '').trim();
+        return (t === '← Назад' || t === 'Назад' || t.includes('← В меню')) && el.offsetParent !== null;
+      });
+      mainCard.style.setProperty('display', hasBackBtn ? 'none' : 'flex', 'important');
+    }
+  }, 150);
+})();
+</script>
 </body>
 </html>
