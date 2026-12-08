@@ -13019,6 +13019,102 @@ setInterval(() => {
   }, 150);
 })();
 </script>
+  <style>
+/* Возвращаем крестик закрытия в шапку Планшета */
+#tabletWin .win-head .btn-x,
+#tabletWin .win-head button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
+}
+</style>
+
+<script>
+(function fixTabletMenuCloseAndAdminCode() {
+  // 1. При нажатии на кнопку Планшета всегда открываем главное меню с плитками (а не Коллекцию) и возвращаем крестик
+  document.addEventListener('click', function(e) {
+    const opener = e.target && e.target.closest ? e.target.closest('[onclick*="tabletWin"], [data-win="tabletWin"], #btnPad, .pad-btn') : null;
+    if (!opener) return;
+    setTimeout(function() {
+      const tw = document.getElementById('tabletWin');
+      if (!tw) return;
+      tw.style.display = 'flex';
+      // Если внутри открыта вкладка Коллекции/Магазина — нажимаем её кнопку «Назад», чтобы вернуться в главное меню плиток
+      const backBtn = Array.from(tw.querySelectorAll('button, div')).find(function(el) {
+        if (el.children.length > 2) return false;
+        const s = (el.textContent || '').trim();
+        return (s === '← Назад' || s === 'Назад' || s.includes('← В меню')) && el.offsetParent !== null;
+      });
+      if (backBtn) backBtn.click();
+      else if (typeof window.openTabletMenu === 'function') window.openTabletMenu();
+    }, 30);
+  }, true);
+
+  // 2. Крестик закрытия вверху Планшета всегда закрывает #tabletWin
+  setInterval(function() {
+    const tw = document.getElementById('tabletWin');
+    if (!tw) return;
+    let head = tw.querySelector('.win-head');
+    if (head && !head.querySelector('.btn-x, button')) {
+      const x = document.createElement('button');
+      x.className = 'btn-x';
+      x.textContent = '✖';
+      x.style.cssText = 'background:#ef4444;color:#fff;border:none;border-radius:8px;padding:3px 9px;font-weight:900;cursor:pointer';
+      head.appendChild(x);
+    }
+    const xBtn = head && head.querySelector('.btn-x, button');
+    if (xBtn) {
+      xBtn.onclick = function(e) {
+        e.stopPropagation();
+        tw.style.display = 'none';
+        if (typeof window.closeWin === 'function') window.closeWin('tabletWin');
+      };
+    }
+  }, 250);
+
+  // 3. Восстанавливаем твой личный админ-код MAKS2026 (работает в любом регистре: maks2026 / MAKS2026)
+  function checkAndOpenAdminPanel(val) {
+    if (String(val || '').trim().toUpperCase() === 'MAKS2026') {
+      if (typeof window.openMaksAdminPanel === 'function') {
+        window.openMaksAdminPanel();
+      } else {
+        // Резервная панель, если основная функция не найдена
+        const p = typeof window.getPass32 === 'function' ? window.getPass32() : null;
+        if (p) {
+          p.gold = true;
+          p.xp += 1000;
+          if (typeof window.savePass32 === 'function') window.savePass32(p);
+        }
+        if (typeof st !== 'undefined') {
+          st.fish = (st.fish || 0) + 50;
+          if (typeof save === 'function') save();
+          if (typeof updUI === 'function') updUI();
+        }
+        alert('👑 Админ-доступ MAKS2026 активирован! Выдан Gold Pass + 1000 XP + 50 🐟');
+      }
+      return true;
+    }
+    return false;
+  }
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    const t = (btn.textContent || '').trim();
+    if (t.includes('Активировать') || t.includes('Применить') || t.includes('Ввести')) {
+      const inp = document.querySelector('#tabletWin input, #promoInput, input[type="text"]');
+      if (inp && checkAndOpenAdminPanel(inp.value)) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        inp.value = '';
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
 
