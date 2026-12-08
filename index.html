@@ -12879,5 +12879,42 @@ setInterval(() => {
   }, 200);
 })();
 </script>
+  <script>
+(function physicallyRemoveClosedPassTile() {
+  const BIG_PAW_26 = '<svg width="42" height="42" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))"><polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/><ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/><ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/><circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/></svg>';
+
+  function purgeClosedAndMountGold() {
+    const tw = document.getElementById('tabletWin');
+    if (!tw) return;
+    let grid = null;
+
+    tw.querySelectorAll('div, button').forEach(function(el) {
+      if (el.id === 'goldPassCard26' || el.children.length > 5) return;
+      const t = (el.textContent || '').trim();
+      if ((t.includes('Кото пропуск') || t.includes('Закрыто')) && t.length < 60) {
+        if (el.parentElement) grid = el.parentElement;
+        el.remove(); // Физически удаляем родную ячейку из DOM!
+      }
+    });
+
+    if (grid && !document.getElementById('goldPassCard26')) {
+      const card = document.createElement('div');
+      card.id = 'goldPassCard26';
+      card.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309);border:2.5px solid #fde047;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(251,191,36,0.45)';
+      card.innerHTML = BIG_PAW_26 + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
+      card.onclick = function(e) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        if (typeof window.openPassModal26 === 'function') window.openPassModal26('tracks');
+      };
+      grid.appendChild(card);
+    }
+  }
+
+  const mo = new MutationObserver(purgeClosedAndMountGold);
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(purgeClosedAndMountGold, 200);
+})();
+</script>
 </body>
 </html>
