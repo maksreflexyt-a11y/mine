@@ -13015,5 +13015,66 @@ setInterval(() => {
   }, 200);
 })();
 </script>
+  <script>
+(function mountExactGridPassTile31() {
+  // 1. Убираем предыдущие тестовые блоки
+  ['goldPassCard29', 'tabletHeaderPassBanner30', 'goldPassCard28', 'goldPassCard27'].forEach(function(id) {
+    const old = document.getElementById(id);
+    if (old) old.remove();
+  });
+
+  const BIG_PAW_31 =
+    '<svg width="40" height="40" viewBox="0 0 80 80" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))">' +
+      '<polygon points="26,18 32,6 40,15 48,6 54,18 50,22 30,22" fill="#fde047" stroke="#78350f" stroke-width="2.2"/>' +
+      '<ellipse cx="40" cy="52" rx="17" ry="13" fill="#fffbeb" stroke="#78350f" stroke-width="3"/>' +
+      '<ellipse cx="40" cy="53" rx="11" ry="8" fill="#fbbf24"/>' +
+      '<circle cx="21" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="21" cy="36" r="3.5" fill="#fbbf24"/>' +
+      '<circle cx="33" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="33" cy="28" r="3.5" fill="#fbbf24"/>' +
+      '<circle cx="47" cy="28" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="47" cy="28" r="3.5" fill="#fbbf24"/>' +
+      '<circle cx="59" cy="36" r="6.5" fill="#fffbeb" stroke="#78350f" stroke-width="2.6"/><circle cx="59" cy="36" r="3.5" fill="#fbbf24"/>' +
+    '</svg>';
+
+  function insertIntoTabletGrid() {
+    const tw = document.getElementById('tabletWin');
+    if (!tw || document.getElementById('goldPassTile31')) return;
+
+    // Ищем любую плитку в сетке Планшета (Магазин, Альбом, Колесо, Промокоды, Статистика)
+    const items = tw.querySelectorAll('div, button');
+    let siblingTile = null;
+    for (let i = 0; i < items.length; i++) {
+      const el = items[i];
+      if (el.closest('.win-head') || el.children.length > 4) continue;
+      const t = (el.textContent || '').trim();
+      if (/Магазин|Альбом|Колесо|Промокоды|Рейтинг|Лиги/i.test(t) && t.length < 30) {
+        // Берём саму карточку в сетке
+        siblingTile = (el.parentElement && el.parentElement.children.length <= 3 && el.parentElement.parentElement && el.parentElement.parentElement.children.length >= 2)
+          ? el.parentElement
+          : el;
+        break;
+      }
+    }
+
+    if (siblingTile && siblingTile.parentElement) {
+      const card = document.createElement('div');
+      card.id = 'goldPassTile31';
+      card.className = siblingTile.className || '';
+      card.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#b45309) !important;border:2.5px solid #fde047 !important;border-radius:16px !important;padding:8px 4px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:3px !important;color:#fff !important;cursor:pointer !important;box-shadow:0 4px 12px rgba(251,191,36,0.45) !important';
+      card.innerHTML = BIG_PAW_31 + '<div style="font-size:10.5px;font-weight:900;letter-spacing:0.3px;text-shadow:0 1px 2px #451a03">КОТО-ПАСС</div>';
+      card.onclick = function(e) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        if (typeof window.openPass27 === 'function') window.openPass27('tracks');
+      };
+      siblingTile.parentElement.appendChild(card);
+    }
+  }
+
+  document.addEventListener('click', function() {
+    setTimeout(insertIntoTabletGrid, 30);
+    setTimeout(insertIntoTabletGrid, 150);
+  }, true);
+  setInterval(insertIntoTabletGrid, 300);
+})();
+</script>
 </body>
 </html>
