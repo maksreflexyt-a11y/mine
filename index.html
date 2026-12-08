@@ -13467,8 +13467,53 @@ setInterval(() => {
   }, 1000);
 })();
 </script>
+  <script>
+(function instantBootAndCleanTablet() {
+  // 1. Сразу доводим загрузку до 100% и показываем кнопку «▶️ Играть»
+  const fill = document.getElementById('winterLoadFill');
+  const txt = document.getElementById('winterLoadTxt');
+  const btn = document.getElementById('playStartBtn');
+  if (fill) fill.style.width = '100%';
+  if (txt) txt.textContent = 'Кафе готово к открытию! 100%';
+  if (btn) btn.style.display = 'block';
+
+  // 2. Когда открывается Планшет — прячем в нём плитку пропуска/закрыто и ставим рабочий крестик ✖
+  document.addEventListener('click', function() {
+    setTimeout(function() {
+      const tw = document.getElementById('tabletWin');
+      if (!tw) return;
+
+      tw.querySelectorAll('div, button, span').forEach(function(el) {
+        if (el.closest('.win-head') || el.children.length > 3) return;
+        const t = (el.textContent || '').trim();
+        if ((t.includes('Кото пропуск') || t.includes('КОТО-ПАСС') || t.includes('Закрыто')) && t.length < 35) {
+          const card = el.parentElement && el.parentElement !== tw && el.parentElement.children.length <= 3 ? el.parentElement : el;
+          card.style.display = 'none';
+        }
+      });
+
+      const head = tw.querySelector('.win-head');
+      if (head && !head.querySelector('#cleanTabletCloseX')) {
+        const x = document.createElement('button');
+        x.id = 'cleanTabletCloseX';
+        x.type = 'button';
+        x.textContent = '✖';
+        x.style.cssText = 'background:#ef4444;color:#fff;border:2px solid #fca5a5;border-radius:9px;padding:3px 10px;font-size:13px;font-weight:900;cursor:pointer;margin-left:auto';
+        x.onclick = function(e) {
+          e.stopPropagation();
+          tw.style.display = 'none';
+          tw.classList.remove('open', 'active', 'show');
+          if (typeof window.closeWin === 'function') window.closeWin('tabletWin');
+        };
+        head.appendChild(x);
+      }
+    }, 50);
+  }, true);
+})();
+</script>
 </body>
 </html>
+
 
 
 
