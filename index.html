@@ -13271,6 +13271,75 @@ setInterval(() => {
   }, 45000);
 })();
 </script>
+  <script>
+(function emergencyResetAndFix() {
+  // 1. Удаляем все дублирующиеся и битые элементы пропуска
+  const trashIds = [
+    'catPassModal32', 'catPassModal27', 'catPassModal26', 'standaloneCatPassOverlay',
+    'goldPassTile32', 'goldPassTile31', 'goldPassCard29', 'goldPassCard28', 'goldPassCard27',
+    'finalTabletPassCard', 'strictTabletGoldPassTile', 'globalGoldCatPassCard',
+    'myCustomGoldCatPassTile', 'mainScreenGoldPassBtn', 'tabletHeaderPassBanner30',
+    'xrayDebugBanner', 'ultraTabletCloseBtn', 'ultraPassCloseBtn'
+  ];
+  trashIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  });
+
+  // 2. Возвращаем нормальное закрытие и открытие Планшета (#tabletWin)
+  const tw = document.getElementById('tabletWin');
+  if (tw) {
+    // Создаем надежный крестик в правом верхнем углу экрана
+    const closeBtn = document.createElement('button');
+    closeBtn.innerHTML = '✖';
+    closeBtn.style.cssText = 'position:fixed;top:14px;right:14px;width:36px;height:36px;border-radius:12px;background:#ef4444;color:#fff;border:2px solid #fff;font-size:16px;font-weight:900;z-index:999999;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.5)';
+    closeBtn.onclick = function() {
+      tw.style.display = 'none';
+      tw.classList.remove('open', 'active', 'show');
+      if (typeof window.closeWin === 'function') window.closeWin('tabletWin');
+      closeBtn.style.display = 'none';
+    };
+    document.body.appendChild(closeBtn);
+
+    // Следим за состоянием Планшета, чтобы показывать/прятать крестик
+    setInterval(() => {
+      const isVisible = tw.style.display === 'flex' || tw.classList.contains('open') || tw.offsetParent !== null;
+      closeBtn.style.display = isVisible ? 'flex' : 'none';
+    }, 200);
+  }
+
+  // 3. Возвращаем приземление воздушных посылок (раз в 30 секунд на пустую лежанку)
+  setInterval(() => {
+    if (typeof st === 'undefined' || !Array.isArray(st.grid)) return;
+    if (document.querySelector('.emergency-para-box')) return;
+    
+    const empty = [];
+    st.grid.forEach((v, i) => { if (v === 0) empty.push(i); });
+    if (!empty.length) return;
+
+    const idx = empty[Math.floor(Math.random() * empty.length)];
+    const slot = document.querySelectorAll('.bed-slot')[idx];
+    if (!slot) return;
+
+    slot.style.position = 'relative';
+    const box = document.createElement('div');
+    box.className = 'emergency-para-box';
+    box.style.cssText = 'position:absolute;inset:4px;z-index:100;background:linear-gradient(135deg,#fde047,#f59e0b);border:2px solid #fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.4)';
+    box.innerHTML = '<span style="font-size:22px">🪂</span><span style="font-size:8px;font-weight:900;color:#451a03">ПОСЫЛКА</span>';
+    box.onclick = (e) => {
+      e.stopPropagation();
+      box.remove();
+      if (st.grid[idx] === 0) {
+        st.grid[idx] = Math.max(1, (st.maxLvl || 1) - 1);
+        if (typeof save === 'function') save();
+        if (typeof renderBoard === 'function') renderBoard();
+        if (typeof toast === 'function') toast('🎁 Посылка открыта! Получен котик!');
+      }
+    };
+    slot.appendChild(box);
+  }, 30000);
+})();
+</script>
 </body>
 </html>
 
